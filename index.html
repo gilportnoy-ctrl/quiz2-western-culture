@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#161619" />
+  <title>בוחן 2 · תרבות המערב</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- סרגל עליון שקט ללא כפילויות -->
+    <header class="topbar" role="banner">
+      <div class="topbar-start">
+        <button type="button" id="btnBackLobby" class="nav-back-btn" aria-label="חזרה למסך הראשי" hidden>
+          <span aria-hidden="true">→</span>
+          <span>חזרה</span>
+        </button>
+        <div id="lobbyWordmark" class="wordmark">
+          <span class="wordmark-main">בוחן 2 · תרבות המערב</span>
+          <span class="wordmark-tag">בוחן 2</span>
+        </div>
+        <span id="modeTopLabel" class="topbar-mode-label" hidden></span>
+      </div>
+
+      <div class="topbar-end">
+        <button type="button" id="btnTheme" class="circle-icon-btn" aria-label="החלפה למצב בהיר">
+          <svg id="iconSun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="btnSound" class="circle-icon-btn" aria-label="כיבוי צלילים" aria-pressed="false">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ מסך 1: לובי רגוע ונקי ============ -->
+    <main id="screen-lobby" class="screen is-active" aria-label="מסך ראשי">
+      <div class="lobby-scene-card">
+        <canvas id="lobbyCanvas" aria-label="ינשוף אתנה דואה אל שער המקדש"></canvas>
+        <span id="lobbyBadgeProgress" class="scene-progress-badge">0 / 72 שערים</span>
+      </div>
+
+      <div class="lobby-intro">
+        <h1 class="lobby-title">מתרגלים לבוחן בלי רעש</h1>
+        <p class="lobby-subtitle">תשובה נכונה מעבירה את הינשוף בשער. טעות מקבלת הסבר קצר וחוזרת בהמשך עד שנסגרת.</p>
+      </div>
+
+      <button type="button" id="btnPlaySmart" class="btn-primary-tactile">
+        <span>התחל לשחק</span>
+        <span class="btn-primary-sub">10 שאלות חכמות ←</span>
+      </button>
+
+      <div class="lobby-tiles" aria-label="כלים מרכזיים">
+        <button type="button" id="btnOpenTopics" class="lobby-tile">
+          <span class="tile-name">נושאים</span>
+          <span class="tile-hint">9 פרקי הבוחן</span>
+        </button>
+
+        <button type="button" id="btnOpenConcepts" class="lobby-tile">
+          <span class="tile-name">מושגים</span>
+          <span class="tile-hint">אימון 25 נק׳</span>
+        </button>
+
+        <button type="button" id="btnOpenCheat" class="lobby-tile">
+          <span class="tile-name">שליף</span>
+          <span class="tile-hint">סיכום מהיר</span>
+        </button>
+      </div>
+
+      <button type="button" id="btnOpenMoreSheet" class="more-modes-trigger">
+        <span>עוד מצבי תרגול (דיון, מרתון, זוגות וכרטיסיות)</span>
+        <span aria-hidden="true">←</span>
+      </button>
+    </main>
+
+    <!-- ============ מסך 2: 9 הנושאים ============ -->
+    <section id="screen-topics" class="screen" aria-label="תשעת נושאי הבוחן">
+      <div id="topicsContainer" class="clean-topics-list"></div>
+    </section>
+
+    <!-- ============ מסך 3: בוחן 2 · תרבות המערב ============ -->
+    <section id="screen-game" class="screen screen-game" aria-label="זירת המשחק">
+      <div class="flight-status-row">
+        <div class="flight-progress-track" role="progressbar" id="flightBar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1" aria-label="התקדמות בגיחה">
+          <div id="flightBarFill" class="flight-progress-fill"></div>
+        </div>
+        <span id="hudStreak" class="streak-chip" hidden>רצף 2</span>
+        <div id="hudHearts" class="hearts-row" role="img" aria-label="לבבות שנותרו"></div>
+      </div>
+
+      <div id="timerWrap" class="timer-slim" hidden>
+        <div id="timerFill" class="timer-slim-fill"></div>
+      </div>
+
+      <div class="scene-frame">
+        <canvas id="gameCanvas" aria-label="מעוף הינשוף אל שער המקדש"></canvas>
+      </div>
+
+      <div class="open-question-block" aria-live="polite">
+        <div class="kicker-line">
+          <span id="qTopicTag">נושא</span>
+          <span id="qRepeatTag" class="kicker-repeat" hidden>· סבב חיזוק</span>
+        </div>
+        <h2 id="questionText" class="question-hero-text"></h2>
+      </div>
+
+      <div id="answersContainer" class="choices-stack" role="group" aria-label="תשובות אפשריות"></div>
+
+      <div id="feedbackBox" class="calm-feedback" aria-live="polite" hidden>
+        <p id="explainText" class="calm-explain"></p>
+        <button type="button" id="btnNextGate" class="btn-continue">לשער הבא ←</button>
+      </div>
+    </section>
+
+    <!-- ============ מסך 4: בונה מושגים (25 נק׳) — פסקה אחת נקייה ============ -->
+    <section id="screen-concepts" class="screen" aria-label="בניית מושג לבוחן">
+      <div class="picker-top-row">
+        <button type="button" id="btnPickConcept" class="clean-picker-pill" aria-label="בחירת מושג אחר">
+          <span id="conceptPickerLabel">1 / 10 · החלף מושג</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div id="conceptSegments" class="step-segments" aria-hidden="true"></div>
+      </div>
+
+      <article class="notebook-sheet" aria-live="polite">
+        <h2 id="conceptTitle" class="notebook-term"></h2>
+        <p id="conceptParagraph" class="notebook-paragraph"></p>
+      </article>
+
+      <div id="conceptStepArea" style="display:flex;flex-direction:column;gap:11px;">
+        <h3 id="conceptPrompt" class="step-question-label"></h3>
+        <div id="conceptChoices" class="choices-stack"></div>
+        <p id="conceptHint" class="gentle-hint" aria-live="polite"></p>
+      </div>
+
+      <button type="button" id="btnNextConcept" class="btn-primary-tactile" hidden>
+        <span>המושג הבא</span>
+        <span aria-hidden="true">←</span>
+      </button>
+    </section>
+
+    <!-- ============ מסך 5: מעבדת דיון ושאלת מחקר (45 נק׳) — סעיף אחד בכל פעם ============ -->
+    <section id="screen-lab" class="screen" aria-label="מעבדת דיון ושאלת מחקר">
+      <div class="picker-top-row">
+        <button type="button" id="btnPickLab" class="clean-picker-pill" aria-label="בחירת תרחיש דיון אחר">
+          <span id="labPickerLabel">תרחיש 1 / 5</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div id="labSegments" class="step-segments" style="max-width:96px;" aria-hidden="true"></div>
+      </div>
+
+      <blockquote id="labExcerpt" class="quote-sheet"></blockquote>
+
+      <div class="open-question-block" aria-live="polite">
+        <span id="labStepKicker" class="kicker-line" style="color:var(--gold);font-weight:700;"></span>
+        <h2 id="labPrompt" class="question-hero-text" style="font-size:1.16rem;"></h2>
+      </div>
+
+      <div id="labChoices" class="choices-stack"></div>
+
+      <div id="labFeedback" class="calm-feedback is-ok" hidden>
+        <p id="labExplain" class="calm-explain"></p>
+        <button type="button" id="btnLabContinue" class="btn-continue">המשך לסעיף ב׳ ←</button>
+      </div>
+    </section>
+
+    <!-- ============ מסך 6: שליף ב-9 לשוניות ============ -->
+    <section id="screen-cheat" class="screen" aria-label="שליף ממוקד">
+      <div id="cheatTabs" class="pills-scroll" role="tablist" aria-label="נושאי השליף"></div>
+      <div id="cheatBody" style="display:flex;flex-direction:column;gap:14px;" role="tabpanel"></div>
+    </section>
+
+    <!-- ============ מסך 7: התאמת זוגות (4 זוגות מרווחים) ============ -->
+    <section id="screen-match" class="screen" aria-label="התאמת זוגות">
+      <div id="matchFilterPills" class="pills-scroll" aria-label="סינון זוגות לפי נושא"></div>
+
+      <div class="match-columns">
+        <div id="matchRightCol" class="match-stack"></div>
+        <div id="matchLeftCol" class="match-stack"></div>
+      </div>
+
+      <p id="matchStatus" class="match-status-line" aria-live="polite"></p>
+
+      <button type="button" id="btnNewMatchRound" class="btn-quiet">חלק 4 זוגות חדשים</button>
+    </section>
+
+    <!-- ============ מסך 8: כרטיסיות זיכרון ============ -->
+    <section id="screen-cards" class="screen" aria-label="כרטיסיות זיכרון">
+      <div id="cardsFilterPills" class="pills-scroll" aria-label="סינון כרטיסיות לפי נושא"></div>
+
+      <article class="recall-card" aria-live="polite">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span id="cardMeta" class="kicker-line"></span>
+          <h2 id="cardQuestion" class="recall-q"></h2>
+        </div>
+
+        <div id="cardAnswerArea" class="recall-reveal" hidden>
+          <p id="cardAnswer" class="recall-a"></p>
+          <p id="cardExplain" class="recall-exp"></p>
+        </div>
+      </article>
+
+      <button type="button" id="btnRevealCard" class="btn-primary-tactile">
+        <span>הצג תשובה</span>
+        <span class="btn-primary-sub">רווח / הקשה</span>
+      </button>
+
+      <div id="cardJudgeBtns" class="recall-actions" hidden>
+        <button type="button" id="btnCardKnew" class="btn-soft-ok">ידעתי</button>
+        <button type="button" id="btnCardAgain" class="btn-soft-again">לחזור על זה</button>
+      </div>
+    </section>
+
+    <!-- ============ מסך 9: סיום גיחה ============ -->
+    <section id="screen-summary" class="screen" aria-label="סיכום גיחה">
+      <div class="summary-hero">
+        <h2 id="summaryTitle" class="lobby-title" style="font-size:1.35rem;"></h2>
+        <p id="summarySubtitle" class="lobby-subtitle"></p>
+
+        <div class="summary-numbers">
+          <div class="num-pill-box">
+            <span id="statPassed" class="num-big">0</span>
+            <span class="num-caption">שערים</span>
+          </div>
+          <div class="num-pill-box">
+            <span id="statAccuracy" class="num-big">0%</span>
+            <span class="num-caption">דיוק</span>
+          </div>
+          <div class="num-pill-box">
+            <span id="statBestStreak" class="num-big">0</span>
+            <span class="num-caption">רצף שיא</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="summaryReviewWrap" style="display:flex;flex-direction:column;gap:10px;">
+        <h3 id="reviewHeading" class="wordmark-main"></h3>
+        <div id="summaryReviewList" class="missed-stack"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:auto;">
+        <button type="button" id="btnRetryRunMistakes" class="btn-continue" hidden>תרגל עכשיו את הטעויות ←</button>
+        <button type="button" id="btnOpenWeakCheat" class="btn-quiet" hidden></button>
+        <button type="button" id="btnPlayAgainSame" class="btn-quiet">עוד סיבוב</button>
+        <button type="button" id="btnSummaryLobby" class="btn-quiet">חזרה למסך הראשי</button>
+      </div>
+    </section>
+
+    <!-- ============ מגירה תחתונה רב-שימושית (מצבים נוספים / בחירת מושג / בחירת תרחיש) ============ -->
+    <div id="sheetBackdrop" class="sheet-backdrop" hidden>
+      <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-header">
+          <h3 id="sheetTitle" class="sheet-title">בחר</h3>
+          <button type="button" id="btnCloseSheet" class="sheet-close-btn" aria-label="סגירה">✕</button>
+        </div>
+        <div id="sheetList" class="sheet-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

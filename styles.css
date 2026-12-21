@@ -1,0 +1,1227 @@
+/* בוחן 2 · תרבות המערב — עיצוב אנושי, חם, שקט בעיניים וממוקד בלמידה */
+/* מצב כהה חם כברירת מחדל + מצב נייר בהיר */
+
+:root,
+[data-theme="dark"] {
+  --bg-page: #101012;
+  --bg-shell: #161619;
+  --bg-card: #212126;
+  --bg-card-hover: #28282f;
+  --bg-subtle: #1b1b20;
+  --border: rgba(255, 248, 235, 0.08);
+  --border-hover: rgba(255, 248, 235, 0.18);
+  --lip: #0b0b0d;
+
+  --text: #f3efe6;
+  --text-sub: #aba59a;
+  --text-muted: #7c776e;
+
+  --gold: #e4a838;
+  --gold-hover: #eeb64c;
+  --gold-lip: #a57316;
+  --gold-ink: #19140a;
+  --gold-soft: rgba(228, 168, 56, 0.14);
+
+  --sage: #52a378;
+  --sage-lip: #357352;
+  --sage-soft: rgba(82, 163, 120, 0.16);
+  --sage-text: #86d4aa;
+
+  --terra: #dc6e53;
+  --terra-soft: rgba(220, 110, 83, 0.15);
+  --terra-text: #f39c86;
+
+  --focus: #e4a838;
+  --backdrop: rgba(0, 0, 0, 0.62);
+}
+
+[data-theme="light"] {
+  --bg-page: #e8e2d5;
+  --bg-shell: #f7f3ea;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0ebe0;
+  --bg-subtle: #efeae0;
+  --border: rgba(28, 25, 23, 0.1);
+  --border-hover: rgba(28, 25, 23, 0.22);
+  --lip: #dad3c5;
+
+  --text: #1c1917;
+  --text-sub: #57534e;
+  --text-muted: #857f78;
+
+  --gold: #d98a1b;
+  --gold-hover: #c57b14;
+  --gold-lip: #9a5e0a;
+  --gold-ink: #ffffff;
+  --gold-soft: rgba(217, 138, 27, 0.12);
+
+  --sage: #2e7d54;
+  --sage-lip: #1e583a;
+  --sage-soft: rgba(46, 125, 84, 0.11);
+  --sage-text: #1f5e3d;
+
+  --terra: #c65338;
+  --terra-soft: rgba(198, 83, 56, 0.11);
+  --terra-text: #9e3921;
+
+  --focus: #c57b14;
+  --backdrop: rgba(28, 25, 23, 0.42);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  font-family: "Rubik", "Heebo", -apple-system, BlinkMacSystemFont, "SF Hebrew", "Arial Hebrew", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg-page);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-page);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* מעטפת האפליקציה */
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-shell);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+  position: relative;
+}
+
+/* סרגל עליון שקט ומינימליסטי */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px 8px;
+  background: var(--bg-shell);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-start {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.wordmark-main {
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.wordmark-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.nav-back-btn {
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-back-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+
+.topbar-mode-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.circle-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.circle-icon-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+
+.circle-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* מסכים — ריווח נדיב ושקט */
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  padding: 10px 20px 24px;
+  gap: 18px;
+}
+
+.screen.is-active {
+  display: flex;
+}
+
+/* ============ מסך 1: לובי אנושי ונקי ============ */
+.lobby-scene-card {
+  position: relative;
+  width: 100%;
+  height: 148px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.lobby-scene-card canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.scene-progress-badge {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(16, 16, 18, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #f3efe6;
+  font-size: 0.78rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.lobby-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 2px 0;
+}
+
+.lobby-title {
+  margin: 0;
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+
+.lobby-subtitle {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+
+/* כפתור Play ראשי עם תחושת לחיצה פיזית */
+.btn-primary-tactile {
+  width: 100%;
+  min-height: 62px;
+  padding: 14px 20px;
+  border-radius: 18px;
+  border: none;
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: 0 4px 0 var(--gold-lip);
+  font-size: 1.14rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+}
+
+.btn-primary-tactile:hover {
+  background: var(--gold-hover);
+}
+
+.btn-primary-tactile:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--gold-lip);
+}
+
+.btn-primary-sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.82;
+}
+
+/* 3 אריחים נקיים למצבים הראשיים */
+.lobby-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.lobby-tile {
+  min-height: 82px;
+  padding: 13px 10px;
+  border-radius: 17px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  box-shadow: 0 3px 0 var(--lip);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: right;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.lobby-tile:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+}
+
+.lobby-tile:active {
+  transform: translateY(2px);
+}
+
+.tile-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.tile-hint {
+  font-size: 0.77rem;
+  color: var(--text-sub);
+  font-weight: 500;
+}
+
+.more-modes-trigger {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.more-modes-trigger:hover {
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+/* ============ מגירה תחתונה נקייה (Bottom Sheet) ============ */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bottom-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 82vh;
+  background: var(--bg-shell);
+  border-top: 1px solid var(--border-hover);
+  border-radius: 24px 24px 0 0;
+  padding: 16px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4px;
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.sheet-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-row-btn {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 15px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: right;
+  transition: background 0.14s ease;
+}
+
+.sheet-row-btn:hover {
+  background: var(--bg-card-hover);
+}
+
+.sheet-row-btn.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.sheet-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sheet-row-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.sheet-row-sub {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+}
+
+.quiet-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+/* ============ מסך 2: 9 הנושאים — שורות נקיות ולחיצות ============ */
+.clean-topics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.topic-clean-btn {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: right;
+  transition: background 0.14s ease, transform 0.08s ease;
+}
+
+.topic-clean-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+}
+
+.topic-clean-btn:active {
+  transform: scale(0.992);
+}
+
+.topic-num-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--text-sub);
+  font-size: 0.84rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topic-clean-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.topic-clean-title {
+  font-size: 0.97rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.mini-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-bar-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.mini-bar-fill {
+  height: 100%;
+  background: var(--sage);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.topic-clean-count {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ============ מסך 3: בוחן 2 · תרבות המערב — נקי וממוקד בשאלה ============ */
+.screen-game {
+  padding-top: 4px;
+  gap: 14px;
+}
+
+.flight-status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.flight-progress-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.flight-progress-fill {
+  height: 100%;
+  width: 10%;
+  background: var(--gold);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.streak-chip {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--gold);
+  background: var(--gold-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.hearts-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.heart-svg {
+  width: 17px;
+  height: 17px;
+  fill: var(--terra);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.heart-svg.is-lost {
+  opacity: 0.18;
+  transform: scale(0.86);
+}
+
+.timer-slim {
+  width: 100%;
+  height: 4px;
+  background: var(--bg-card);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: -6px;
+}
+
+.timer-slim-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--gold);
+  transition: width 0.09s linear;
+}
+
+.timer-slim-fill.is-low {
+  background: var(--terra);
+}
+
+.scene-frame {
+  width: 100%;
+  height: 148px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.scene-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+/* השאלה יושבת חופשית ודומיננטית בלי קופסה מסביבה! */
+.open-question-block {
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.kicker-line {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kicker-repeat {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.question-hero-text {
+  margin: 0;
+  font-size: clamp(1.24rem, 4.9vw, 1.52rem);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* תשובות נקיות עם שפה תחתונה עדינה — בלי קופסאות אות פנימיות */
+.choices-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: auto;
+}
+
+.choice-card {
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 16px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--lip);
+  background: var(--bg-card);
+  text-align: right;
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--text);
+  transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.choice-card:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+}
+
+.choice-card:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.choice-card.is-correct {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+  border-bottom-color: var(--sage-lip);
+  font-weight: 700;
+}
+
+.choice-card.is-wrong {
+  background: var(--terra-soft);
+  border-color: var(--terra);
+  border-bottom-color: var(--terra);
+  color: var(--text-sub);
+}
+
+.choice-card.is-hidden {
+  display: none;
+}
+
+/* משוב אנושי קצר בתחתית */
+.calm-feedback {
+  padding: 14px 16px;
+  border-radius: 17px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calm-feedback.is-ok {
+  border-right: 4px solid var(--sage);
+}
+
+.calm-feedback.is-warn {
+  border-right: 4px solid var(--terra);
+}
+
+.calm-explain {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.52;
+  color: var(--text);
+}
+
+.btn-continue {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  border: none;
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: 0 3px 0 var(--gold-lip);
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.btn-continue:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--gold-lip);
+}
+
+/* ============ מסך 4: בונה מושגים — דף אחד זורם ונקי! ============ */
+.picker-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.clean-picker-pill {
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clean-picker-pill:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+
+.step-segments {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  max-width: 140px;
+}
+
+.step-seg {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  transition: background 0.2s ease;
+}
+
+.step-seg.is-active {
+  background: var(--gold);
+}
+
+.step-seg.is-done {
+  background: var(--sage);
+}
+
+/* דף המושג הזורם — כמו פסקה אנושית נקייה במחברת בחינה */
+.notebook-sheet {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notebook-term {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.notebook-paragraph {
+  margin: 0;
+  font-size: 0.97rem;
+  line-height: 1.68;
+  color: var(--text);
+}
+
+.notebook-empty {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.sentence-fresh {
+  color: var(--sage-text);
+}
+
+.step-question-label {
+  margin: 4px 2px -4px;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.gentle-hint {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--terra-text);
+  min-height: 1.2em;
+}
+
+/* ============ מסך 5: מעבדת דיון — צעד אחד בכל פעם ============ */
+.quote-sheet {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-subtle);
+  border-right: 3px solid var(--gold);
+  font-size: 0.91rem;
+  line-height: 1.58;
+  color: var(--text-sub);
+}
+
+/* ============ מסך 6: שליף — בולטים אווריריים וקלים לסריקה ============ */
+.pills-scroll {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.pills-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.pill-tab {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pill-tab[aria-selected="true"],
+.pill-tab.is-selected {
+  background: var(--gold);
+  color: var(--gold-ink);
+  border-color: transparent;
+}
+
+.cheat-lead {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.52;
+  color: var(--text);
+  padding: 2px 2px;
+}
+
+.cheat-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cheat-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cheat-block-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.cheat-bullets {
+  margin: 0;
+  padding-right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  line-height: 1.56;
+  color: var(--text);
+}
+
+.cheat-trap-note {
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: var(--terra-soft);
+  border-right: 3px solid var(--terra);
+  font-size: 0.89rem;
+  line-height: 1.52;
+  color: var(--text);
+}
+
+/* ============ מסך 7: התאמת זוגות — 4 זוגות מרווחים ============ */
+.match-columns {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 10px;
+}
+
+.match-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-card {
+  width: 100%;
+  min-height: 68px;
+  padding: 11px 13px;
+  border-radius: 15px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  text-align: right;
+  font-size: 0.89rem;
+  font-weight: 600;
+  line-height: 1.36;
+  display: flex;
+  align-items: center;
+  transition: background 0.14s ease, border-color 0.14s ease, opacity 0.2s ease;
+}
+
+.match-card.is-selected {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.match-card.is-matched {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+  opacity: 0.48;
+  cursor: default;
+}
+
+.match-card.is-mismatch {
+  border-color: var(--terra);
+  background: var(--terra-soft);
+}
+
+.match-status-line {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-sub);
+  line-height: 1.48;
+  min-height: 2.6em;
+}
+
+/* ============ מסך 8: כרטיסיות זיכרון ============ */
+.recall-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 20px;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.recall-q {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 800;
+  line-height: 1.42;
+}
+
+.recall-reveal {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recall-a {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--sage-text);
+}
+
+.recall-exp {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.52;
+  color: var(--text-sub);
+}
+
+.recall-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-soft-ok {
+  min-height: 52px;
+  border-radius: 15px;
+  border: 1px solid var(--sage);
+  background: var(--sage-soft);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.btn-soft-again {
+  min-height: 52px;
+  border-radius: 15px;
+  border: 1px solid var(--terra);
+  background: var(--terra-soft);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+/* ============ מסך 9: סיכום גיחה ============ */
+.summary-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary-numbers {
+  display: flex;
+  gap: 10px;
+}
+
+.num-pill-box {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 11px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.num-big {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.num-caption {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.missed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.missed-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-right: 3px solid var(--terra);
+  border-radius: 16px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.missed-q {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.missed-a {
+  margin: 0;
+  font-size: 0.89rem;
+  font-weight: 700;
+  color: var(--sage-text);
+}
+
+.missed-exp {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--text-sub);
+}
+
+.btn-quiet {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.btn-quiet:hover {
+  background: var(--bg-card-hover);
+}
+
+@media (min-height: 800px) {
+  .scene-frame {
+    height: 168px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
