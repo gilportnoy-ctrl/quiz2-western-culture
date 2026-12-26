@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#161619" />
+  <meta name="theme-color" content="#14100c" />
+  <meta name="description" content="בוחן 2 · תרבות המערב — מתרגלים לבוחן בלי רעש, אכילס עובר 72 שערים" />
+  <meta property="og:title" content="בוחן 2 · תרבות המערב" />
+  <meta property="og:description" content="מתרגלים לבוחן בלי רעש" />
+  <meta property="og:type" content="website" />
   <title>בוחן 2 · תרבות המערב</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700;800&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
 /* בוחן 2 · תרבות המערב — עיצוב אנושי, חם, שקט בעיניים וממוקד בלמידה */
 /* מצב כהה חם כברירת מחדל + מצב נייר בהיר */
@@ -1289,6 +1293,49 @@ button:focus-visible,
   }
 }
 
+
+/* ===== v2 skills override: Emil + Impeccable + Taste + Polish-17 + DeepSeek ===== */
+:root,[data-theme="dark"]{
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --bg-page:#14100c; --bg-shell:#1a1510; --bg-card:#241c14; --bg-card-hover:#2e2419; --bg-subtle:#1f1811;
+  --border:rgba(245,236,220,.16); --border-hover:rgba(245,236,220,.28); --lip:#0d0a07;
+  --text:#f5ecdc; --text-sub:#c9bca8; --text-muted:#a2937c;
+  --gold:#e0a63c; --gold-hover:#ecb654; --gold-lip:#9a6a18; --gold-ink:#1d1508; --gold-soft:rgba(224,166,60,.14);
+  --sage:#9bbf7a; --sage-text:#b7d69a; --terra:#e07a5f; --terra-text:#f0a58f; --focus:#ecb654;
+}
+html,body{overflow-x:clip}
+body{min-height:100svh;font-variant-numeric:tabular-nums slashed-zero}
+.screen{min-height:100svh}
+.app-shell{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+*{min-inline-size:0}
+button,[role="button"]{white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:manual;letter-spacing:0;text-transform:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform 160ms var(--ease-out),background-color 140ms var(--ease-out),border-color 140ms var(--ease-out),color 140ms var(--ease-out)}
+.choice-card{text-align:start;white-space:normal;overflow-wrap:break-word;text-wrap:pretty;line-height:1.55;position:relative;min-height:52px;border-radius:14px}
+.btn-continue,.btn-primary-tactile,.clean-picker-pill{white-space:nowrap}
+@media (max-width:360px){.btn-continue,.btn-primary-tactile{white-space:normal}}
+@media (prefers-reduced-motion:no-preference){
+  .choice-card:active:not(:disabled){transform:scale(.985)}
+  button:active{transform:scale(.97)}
+  .choice-card:active{transform:scale(.985)}
+}
+@media (hover:hover) and (pointer:fine){.choice-card:hover:not(:disabled){background:var(--bg-card-hover);transform:translateY(-1px)}}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.lobby-title,.question-hero-text,.summary-hero{font-family:"Frank Ruhl Libre","Noto Serif Hebrew",serif;font-weight:900;letter-spacing:0;text-wrap:balance}
+.question-hero-text{font-size:clamp(1.45rem,1.15rem + 1.6vw,2.1rem);line-height:1.4}
+.lobby-title{font-size:clamp(2rem,6vw,2.8rem);line-height:1.15}
+.lobby-subtitle,.calm-explain{font-weight:500;line-height:1.55}
+small{font-weight:600}
+.choice-card.is-correct{border-color:var(--sage);background:rgba(155,191,122,.14)}
+.choice-card.is-wrong{border-color:var(--terra);background:rgba(224,122,95,.14)}
+.choice-card.is-correct::after{content:"✓";position:absolute;inset-inline-end:.75rem;top:50%;transform:translateY(-50%);color:var(--sage-text);font-weight:800;pointer-events:none}
+.choice-card.is-wrong::after{content:"✕";position:absolute;inset-inline-end:.75rem;top:50%;transform:translateY(-50%);color:var(--terra-text);font-weight:800;pointer-events:none}
+.flight-progress-fill{background:var(--gold);transition:inline-size 240ms var(--ease-out),width 240ms var(--ease-out)}
+.scene-progress-badge,.flight-progress-track{direction:ltr;unicode-bidi:isolate}
+.scene-progress-badge{font-variant-numeric:tabular-nums slashed-zero}
+.choices-stack>*{animation:choice-in 320ms var(--ease-out) both}
+.choices-stack>*:nth-child(2){animation-delay:40ms}.choices-stack>*:nth-child(3){animation-delay:80ms}.choices-stack>*:nth-child(4){animation-delay:120ms}
+@keyframes choice-in{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.choices-stack>*{animation:choice-fade 200ms ease both}@keyframes choice-fade{from{opacity:.4}to{opacity:1}}}
   </style>
 </head>
 <body>
@@ -5009,24 +5056,44 @@ window.SoundFX = (function () {
     ctx.closePath();
     ctx.fill();
 
-    // רצועת הים וטיילת האבן
+    // מסלול תלת-ממדי: רצפת אבן בפרספקטיבה עם נקודת מגוז, שערים נסוגים ופרלקס
     ctx.fillStyle = isLight ? "#9ec7d6" : "#182338";
     ctx.fillRect(0, seaTop, w, h - seaTop);
-
     const floorY = h - 17;
-    ctx.fillStyle = isLight ? "#d8d0c1" : "#25262e";
-    ctx.fillRect(0, floorY, w, 17);
-    ctx.strokeStyle = isLight ? "#bfb6a5" : "#363844";
+    const horizonY = seaTop + 2;
+    const vpX = w * 0.30; // נקודת מגוז בצד השער (RTL: מתקדמים שמאלה)
+    // משטח המסלול כטרפז מתכנס
+    const trackGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+    if (isLight) { trackGrad.addColorStop(0,"#cfc4ae"); trackGrad.addColorStop(1,"#e6ddcb"); }
+    else { trackGrad.addColorStop(0,"#241c14"); trackGrad.addColorStop(1,"#3a2d1d"); }
+    ctx.fillStyle = trackGrad;
+    ctx.beginPath();
+    ctx.moveTo(vpX - w*0.16, horizonY); ctx.lineTo(vpX + w*0.16, horizonY);
+    ctx.lineTo(w*1.05, h); ctx.lineTo(-w*0.05, h); ctx.closePath(); ctx.fill();
+    // קווי אורך מתכנסים לנקודת המגוז
+    ctx.strokeStyle = isLight ? "rgba(120,105,80,.45)" : "rgba(224,166,60,.28)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, floorY);
-    ctx.lineTo(w, floorY);
-    const step = 36;
-    for (let x = s.scrollX % step; x < w; x += step) {
-      ctx.moveTo(x, floorY);
-      ctx.lineTo(x, h);
+    for (let i=-4;i<=4;i++){ ctx.moveTo(vpX + i*w*0.04, horizonY); ctx.lineTo(w*0.5 + i*w*0.22, h); }
+    ctx.stroke();
+    // קווי רוחב מתקרבים: מרווח גדל ככל שקרוב (עומק) וזז עם הגלילה
+    ctx.strokeStyle = isLight ? "rgba(120,105,80,.55)" : "rgba(245,236,220,.20)";
+    ctx.beginPath();
+    const phase = (s.scrollX % 90) / 90;
+    for (let i=0;i<6;i++){
+      const t = (i + phase) / 6; const yy = horizonY + Math.pow(t,1.9) * (h - horizonY);
+      const half = w*0.16 + Math.pow(t,1.9) * w*0.55;
+      ctx.moveTo(vpX - half, yy); ctx.lineTo(vpX + half + (w*0.5-vpX)*Math.pow(t,1.9), yy);
     }
     ctx.stroke();
+    // שערים נסוגים בפרספקטיבה מאחורי השער הראשי
+    for (let g=3; g>=1; g--){
+      const sc = 1 - g*0.24; const gx2 = vpX + (w*0.28 - vpX) * (1-sc) - g*w*0.055;
+      ctx.save(); ctx.globalAlpha = 0.16 + (3-g)*0.10;
+      ctx.translate(gx2, floorY); ctx.scale(sc, sc); ctx.translate(-gx2, -floorY);
+      drawTempleGate(ctx, gx2, floorY, "waiting", isLight); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
 
     const gx = s.isLobby ? w * 0.28 : w * s.gateX;
     drawTempleGate(ctx, gx, floorY, s.isLobby ? "waiting" : s.gateState, isLight);
@@ -5207,7 +5274,7 @@ window.SoundFX = (function () {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    const ink = "#1e293b";
+    const ink = "#14100c"; // קו חיתוך נייר כהה ועבה, סגנון קרטון גזור שטוח
     const skin = "#f2c094";
     const skinShade = "#e0a06e";
     const hair = "#f2c94c";
@@ -5574,75 +5641,82 @@ window.SoundFX = (function () {
     ctx.restore();
   }
 
-  function stepScene(s) {
-    s.t++;
+  function stepScene(s, dt) {
+    dt = Math.min(dt || 1, 3); // יחידות 60fps, חסום כדי שקפיצת טאב לא תשגר את אכילס
+    s.t += dt;
     const reduced = appState.reducedMotion;
 
     if (!reduced) {
       const scrollSpeed = s.gateState === "pass" ? 5.0 : 1.0;
-      s.scrollX = (s.scrollX + scrollSpeed) % 3600;
-      s.wingPhase += s.gateState === "pass" ? 0.34 : 0.16;
+      s.scrollX = (s.scrollX + scrollSpeed * dt) % 3600;
+      // כנפיים: מהירות זוויתית חלקה עם האצה הדרגתית במעבר שער
+      const wingTarget = s.gateState === "pass" ? 0.34 : 0.16;
+      s.wingSpeed = (s.wingSpeed || 0.16) + (wingTarget - (s.wingSpeed || 0.16)) * Math.min(1, 0.08 * dt);
+      s.wingPhase += s.wingSpeed * dt;
 
       const targetY = 0.46 + Math.sin(s.t * 0.042) * 0.032;
-      s.owlVy += (targetY - s.owlY) * 0.08;
-      s.owlVy *= 0.84;
-      s.owlY = Math.max(0.2, Math.min(0.68, s.owlY + s.owlVy * 0.012));
+      s.owlVy += (targetY - s.owlY) * 0.08 * dt;
+      s.owlVy *= Math.pow(0.84, dt);
+      s.owlY = Math.max(0.2, Math.min(0.68, s.owlY + s.owlVy * 0.012 * dt));
     } else {
       s.owlY = 0.46;
     }
 
     if (!s.isLobby) {
       if (s.gateState === "waiting") {
-        s.gateX += (0.28 - s.gateX) * (reduced ? 1 : 0.09);
+        s.gateX += (0.28 - s.gateX) * (reduced ? 1 : 1 - Math.pow(0.91, dt));
       } else if (s.gateState === "pass") {
-        s.gateX += reduced ? 0.9 : 0.032;
+        s.gateX += reduced ? 0.9 : 0.032 * dt;
       }
     }
 
-    if (s.dizzyTimer > 0) s.dizzyTimer--;
+    if (s.dizzyTimer > 0) s.dizzyTimer -= dt;
 
     s.speedLines = s.speedLines.filter(function (ln) {
-      ln.x += ln.speed;
-      ln.alpha -= 0.045;
+      ln.x += ln.speed * dt;
+      ln.alpha -= 0.045 * dt;
       return ln.alpha > 0 && ln.x < s.w + 40;
     });
 
     s.sparkles = s.sparkles.filter(function (sp) {
-      sp.x += sp.vx;
-      sp.y += sp.vy;
-      sp.life -= 0.035;
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= 0.035 * dt;
       return sp.life > 0;
     });
 
     s.feathers = s.feathers.filter(function (f) {
-      f.x += f.vx;
-      f.y += f.vy;
-      f.sway += 0.11;
-      f.life -= 0.018;
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.sway += 0.11 * dt;
+      f.life -= 0.018 * dt;
       return f.life > 0;
     });
 
     s.confetti = s.confetti.filter(function (cf) {
-      cf.x += cf.vx;
-      cf.y += cf.vy;
-      cf.rot += cf.vrot;
+      cf.x += cf.vx * dt;
+      cf.y += cf.vy * dt;
+      cf.rot += cf.vrot * dt;
       if (cf.y > s.h) cf.life = 0;
       return cf.life > 0;
     });
 
     if (s.popup) {
-      if (!reduced) s.popup.y -= 0.42;
-      s.popup.alpha -= 0.016;
+      if (!reduced) s.popup.y -= 0.42 * dt;
+      s.popup.alpha -= 0.016 * dt;
       if (s.popup.alpha <= 0) s.popup = null;
     }
   }
 
-  function animationLoop() {
+  let lastFrameTs = 0;
+  function animationLoop(ts) {
+    const dt = lastFrameTs ? Math.min((ts - lastFrameTs) / 16.667, 3) : 1;
+    lastFrameTs = ts || 0;
     if (appState.screen === "lobby") {
-      stepScene(lobbyScene);
+      stepScene(lobbyScene, dt);
       drawTempleScene(el.lobbyCanvas, lobbyScene);
     } else if (appState.screen === "game") {
-      stepScene(gameScene);
+      stepScene(gameScene, dt);
       drawTempleScene(el.gameCanvas, gameScene);
     }
     requestAnimationFrame(animationLoop);
