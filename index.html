@@ -270,18 +270,13 @@ button:focus-visible,
 .lobby-scene-card {
   position: relative;
   width: 100%;
-  height: 148px;
-  border-radius: 22px;
+  height:clamp(140px,26svh,240px);
+  border-radius:14px;
   overflow: hidden;
   border: 1px solid var(--border);
 }
 
-.lobby-scene-card canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  cursor: pointer;
-}
+.lobby-scene-card canvas,.scene-frame canvas{width:100%;height:100%;display:block}
 
 .scene-progress-badge {
   position: absolute;
@@ -684,8 +679,8 @@ button:focus-visible,
 
 .scene-frame {
   width: 100%;
-  height: 148px;
-  border-radius: 20px;
+  height:clamp(140px,26svh,240px);
+  border-radius:14px;position:relative;
   overflow: hidden;
   border: 1px solid var(--border);
   flex-shrink: 0;
@@ -1278,11 +1273,7 @@ button:focus-visible,
   background: var(--bg-card-hover);
 }
 
-@media (min-height: 800px) {
-  .scene-frame {
-    height: 168px;
-  }
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1336,6 +1327,10 @@ small{font-weight:600}
 .choices-stack>*:nth-child(2){animation-delay:40ms}.choices-stack>*:nth-child(3){animation-delay:80ms}.choices-stack>*:nth-child(4){animation-delay:120ms}
 @keyframes choice-in{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.choices-stack>*{animation:choice-fade 200ms ease both}@keyframes choice-fade{from{opacity:.4}to{opacity:1}}}
+.hector-label{position:absolute;left:12%;top:8px;transform:translateX(-50%);background:rgba(20,16,12,.78);color:#f5ecdc;border:1px solid rgba(245,236,220,.28);border-radius:999px;padding:2px 12px;font-weight:800;pointer-events:none;z-index:2}
+.battle-fallback .scene-frame,.battle-fallback .lobby-scene-card{height:0;border:0}
+.battle-fallback .scene-frame:has(.hector-label:not([hidden])){height:44px}
+.choice-card{padding-inline-end:2.75rem}
   </style>
 </head>
 <body>
@@ -1381,7 +1376,7 @@ small{font-weight:600}
     <!-- ============ מסך 1: לובי רגוע ונקי ============ -->
     <main id="screen-lobby" class="screen is-active" aria-label="מסך ראשי">
       <div class="lobby-scene-card">
-        <canvas id="lobbyCanvas" aria-label="אכילס מלאך מצחיק בסגנון קרטון גזור: ראש גדול, גוף קטן, שיער בלונדיני, הילה וכנפיים מתנפנפות, מרחף ליד שער המקדש"></canvas>
+        <canvas id="lobbyCanvas" aria-hidden="true"></canvas>
         <span id="lobbyBadgeProgress" class="scene-progress-badge">0 / 72 שערים</span>
       </div>
 
@@ -1438,7 +1433,7 @@ small{font-weight:600}
       </div>
 
       <div class="scene-frame">
-        <canvas id="gameCanvas" aria-label="אכילס המלאך המצחיק, ראש גדול וגוף קטן, מרחף דרך שערי המקדש — הקש למעוף קל"></canvas>
+        <canvas id="gameCanvas" aria-hidden="true"></canvas><span id="hectorLabel" class="hector-label" hidden>הקטור</span>
       </div>
 
       <div class="open-question-block" aria-live="polite">
@@ -5981,13 +5976,208 @@ window.SoundFX = (function () {
     });
   }
 
+
+  /* ===== Battle3D: Claude low-poly spec (animation only) ===== */
+  const Battle3D={ready:false,failed:false,locked:false,beat:null,raf:0,variant:-1,hector:false,renderers:{},scenes:{},cams:{},hero:null,foe:null,foeKey:"",label:null};
+  function battlePose(){return {hx:1.55,fx:-1.55,hy:0,fy:0,hTilt:0,fTilt:0,hArm:-.35,fArm:.35,hShield:0,fShield:0,fShieldX:0,hLeg:.18,fLeg:-.18,cape:.12};}
+  function battleEase(t,k){return k==="in"?t*t:k==="out"?1-Math.pow(1-t,3):t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+  function battleLerpPose(a,b,t){const o={};for(const k in a)o[k]=a[k]+(b[k]-a[k])*t;return o;}
+  function battleMat(c){return new THREE.MeshLambertMaterial({color:c,flatShading:true});}
+  function battleMesh(geo,c,x,y,z){const m=new THREE.Mesh(geo,battleMat(c));m.position.set(x||0,y||0,z||0);return m;}
+  function battleFighter(o){
+    const root=new THREE.Group(),hip=new THREE.Group();hip.position.y=.92;root.add(hip);
+    const skin=0xd9a066,bronze=o.bronze,cloth=o.cloth;
+    // legs (6-sided cylinders) with pivots at hip
+    function leg(side){const g=new THREE.Group();g.position.set(.17*side,0,0);const m=battleMesh(new THREE.CylinderGeometry(.11,.09,.86,6),skin,0,-.43,0);g.add(m);
+      const boot=battleMesh(new THREE.BoxGeometry(.2,.12,.34),0x5a3a22,0,-.88,.05);g.add(boot);hip.add(g);return g;}
+    const legL=leg(-1),legR=leg(1);
+    const skirt=battleMesh(new THREE.CylinderGeometry(.42,.55,.42,6),cloth,0,.18,0);hip.add(skirt);
+    const torso=battleMesh(new THREE.CylinderGeometry(.34,.46,.78,6),bronze,0,.72,0);hip.add(torso);
+    const chest=battleMesh(new THREE.BoxGeometry(.62,.5,.18),bronze,0,.82,.28);hip.add(chest);
+    const cape=battleMesh(new THREE.BoxGeometry(.66,1.05,.07),o.cape,0,.55,-.34);cape.rotation.x=.12;hip.add(cape);
+    const headG=new THREE.Group();headG.position.y=1.38;hip.add(headG);
+    headG.add(battleMesh(new THREE.SphereGeometry(.30,7,5),skin,0,0,0));
+    if(o.blond){const hair=battleMesh(new THREE.SphereGeometry(.325,7,4,0,Math.PI*2,0,1.35),0xe8c25a,0,.05,-.03);headG.add(hair);}
+    const helm=battleMesh(new THREE.SphereGeometry(.36,7,4,0,Math.PI*2,0,1.55),bronze,0,.10,0);headG.add(helm);
+    const crest=battleMesh(new THREE.BoxGeometry(.09,.34,.78),o.crest,0,.48,0);headG.add(crest);
+    const nose=battleMesh(new THREE.BoxGeometry(.10,.34,.06),bronze,0,-.08,.30);headG.add(nose);
+    function arm(side){const g=new THREE.Group();g.position.set(.46*side,1.02,0);
+      g.add(battleMesh(new THREE.CylinderGeometry(.10,.09,.72,6),skin,0,-.34,0));hip.add(g);return g;}
+    const armL=arm(-1),armR=arm(1);
+    const shield=new THREE.Group();shield.position.set(-.18,-.62,.22);
+    const disc=battleMesh(new THREE.CylinderGeometry(o.shieldR,.01,o.shieldR,10),o.shield,0,0,0);
+    // cylinder axis Y -> rotate to face camera
+    const disc2=battleMesh(new THREE.CylinderGeometry(o.shieldR,o.shieldR,.07,10),o.shield,0,0,0);disc2.rotation.x=Math.PI/2;shield.add(disc2);
+    shield.add(battleMesh(new THREE.SphereGeometry(.13,6,5),bronze,0,0,.08));armL.add(shield);
+    const spear=new THREE.Group();spear.position.set(0,-.66,.1);spear.rotation.z=o.spearTilt;
+    spear.add(battleMesh(new THREE.CylinderGeometry(.035,.035,2.15,5),0x6b4423,0,.55,0));
+    const tip=battleMesh(new THREE.ConeGeometry(.09,.34,5),0xc9c9c9,0,1.78,0);spear.add(tip);armR.add(spear);
+    const shadow=battleMesh(new THREE.CircleGeometry(.62,12),0x000000,0,.015,0);shadow.rotation.x=-Math.PI/2;shadow.material.transparent=true;shadow.material.opacity=.34;root.add(shadow);
+    root.scale.setScalar(o.scale||1);
+    return {root,hip,legL,legR,armL,armR,headG,cape,shield};
+  }
+  function battleBuildScene(canvas){
+    const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+    const scene=new THREE.Scene();scene.background=new THREE.Color(0x241c14);scene.fog=new THREE.Fog(0x241c14,11,20);
+    const cam=new THREE.PerspectiveCamera(30,2,.1,60);cam.position.set(0,2.6,10);cam.lookAt(0,1.25,0);
+    scene.add(new THREE.HemisphereLight(0xffe8c0,0x3a2a1a,.95));
+    const sun=new THREE.DirectionalLight(0xffd9a0,1.05);sun.position.set(4,7,5);scene.add(sun);
+    const ground=battleMesh(new THREE.PlaneGeometry(30,14),0x8a6a42,0,0,-1);ground.rotation.x=-Math.PI/2;scene.add(ground);
+    const strip=battleMesh(new THREE.PlaneGeometry(30,2.6),0xa07a4c,0,.01,.4);strip.rotation.x=-Math.PI/2;scene.add(strip);
+    // distant hills, tents, spears (static, still while reading)
+    [[-6,-5,2.6],[0,-6,3.4],[6,-5,2.4]].forEach(function(h){const c=battleMesh(new THREE.ConeGeometry(h[2],2.2,6),0x4a3826,h[0],1.05,h[1]);scene.add(c);});
+    [[-4.6,-2.6],[4.8,-2.8]].forEach(function(t){const tent=battleMesh(new THREE.ConeGeometry(1.05,1.5,4),0x7a5c38,t[0],.75,t[1]);tent.rotation.y=Math.PI/4;scene.add(tent);});
+    for(let i=0;i<7;i++){const sp=battleMesh(new THREE.CylinderGeometry(.03,.03,1.7,5),0x5a3a22,-5.4+i*1.8,.8,-2.1-(i%2)*.5);sp.rotation.z=(i%3-1)*.14;scene.add(sp);}
+    return {renderer,scene,cam};
+  }
+  function battleEnsureFighters(){
+    const key=Battle3D.hector?"hector":String(Battle3D.variant);
+    Object.keys(Battle3D.scenes).forEach(function(name){
+      const S=Battle3D.scenes[name];
+      if(!S.hero){S.hero=battleFighter({bronze:0xb07a2e,cloth:0x8a4a2a,cape:0x2e4a8a,crest:0xe8c25a,shield:0xa8742c,shieldR:.52,blond:true,spearTilt:-.5});
+        S.hero.root.rotation.y=-.38;S.scene.add(S.hero.root);}
+      if(S.foeKey!==key){
+        if(S.foe)S.scene.remove(S.foe.root);
+        if(Battle3D.hector){S.foe=battleFighter({bronze:0x6e3a26,cloth:0x7a1f1f,cape:0x5a1414,crest:0xc22e2e,shield:0x7a1f1f,shieldR:.68,blond:false,spearTilt:.5,scale:1.3});}
+        else{const n=(Battle3D.variant*77+13)%240;
+          const helmets=[0x8a5a2a,0x6e4a2e,0x9a6a34,0x5c3a26],shields=[0x7a2a22,0x5c2e1e,0x8a3a26,0x4a2a3a],tunics=[0x7a2a22,0x5c3a26,0x6e2a3a,0x4a3a2a,0x7a4a22],sizes=[.92,1,1.08];
+          S.foe=battleFighter({bronze:helmets[n%4],cloth:tunics[Math.floor(n/16)%5],cape:0x4a1f1f,crest:shields[Math.floor(n/4)%4],shield:shields[Math.floor(n/4)%4],shieldR:.5,blond:false,spearTilt:.5,scale:sizes[Math.floor(n/80)%3]});}
+        S.foe.root.rotation.y=.38;S.scene.add(S.foe.root);S.foeKey=key;
+      }
+    });
+    if(Battle3D.label)Battle3D.label.hidden=!Battle3D.hector;
+  }
+  function battleApplyPose(p){
+    Object.keys(Battle3D.scenes).forEach(function(name){const S=Battle3D.scenes[name];if(!S.hero||!S.foe)return;
+      S.hero.root.position.set(p.hx,p.hy,0);S.hero.root.rotation.z=p.hTilt;
+      S.hero.armR.rotation.z=p.hArm;S.hero.armL.rotation.z=p.hShield;
+      S.hero.legL.rotation.x=p.hLeg;S.hero.legR.rotation.x=-p.hLeg;S.hero.cape.rotation.x=p.cape;
+      S.foe.root.position.set(p.fx,p.fy,0);S.foe.root.rotation.z=p.fTilt;
+      S.foe.armR.rotation.z=p.fArm;S.foe.armL.rotation.z=p.fShield;S.foe.shield.position.x=-.18+p.fShieldX;
+      S.foe.legL.rotation.x=p.fLeg;S.foe.legR.rotation.x=-p.fLeg;});
+  }
+  function battleRender(){
+    if(!Battle3D.ready)return;
+    const name=appState.screen==="lobby"?"lobby":"game",S=Battle3D.scenes[name];if(!S)return;
+    const canvas=name==="lobby"?el.lobbyCanvas:el.gameCanvas,rect=canvas.getBoundingClientRect();
+    if(rect.width<10||rect.height<10)return;
+    S.renderer.setSize(rect.width,rect.height,false);
+    S.cam.aspect=rect.width/rect.height;S.cam.fov=rect.width<420?38:30;S.cam.updateProjectionMatrix();
+    S.renderer.render(S.scene,S.cam);
+  }
+  function battleFallPose(base,variant){
+    const p=Object.assign({},base);
+    if(variant===0){p.fTilt=1.45;p.fy=-.15;p.fx=base.fx-.55;}
+    else if(variant===1){p.fTilt=.85;p.fy=-.62;p.fLeg=1.15;}
+    else{p.fTilt=1.15;p.fy=-.48;p.fLeg=.8;p.fx=base.fx-.3;}
+    p.fShieldX=-.7;p.fArm=1.1;return p;
+  }
+  function battleTimeline(type){
+    const b=battlePose(),segs=[];
+    function seg(ms,pose,ease){segs.push({ms:ms,pose:pose,ease:ease||"io"});}
+    if(type==="entrance"){const start=Object.assign({},b,{fx:-4.6});return {start:start,segs:[{ms:600,pose:b,ease:"out"}]};}
+    if(type==="correct"||type==="finalCorrect"){
+      const raise=Object.assign({},b,{hArm:-2.25,hTilt:-.07});
+      const lunge=Object.assign({},raise,{hx:.72,hArm:-1.15,hLeg:.55,cape:.5,fShield:-.55});
+      const hit=Object.assign({},lunge,{fShieldX:-.75,fTilt:.28,fx:b.fx-.22});
+      const fall=battleFallPose(Object.assign({},b,{hx:.85,hArm:-.7}),Battle3D.variant%3);
+      if(type==="correct"){seg(140,raise,"out");seg(160,lunge,"in");seg(90,hit,"out");seg(300,fall,"in");seg(150,fall,"io");}
+      else{const clash=Object.assign({},lunge,{fArm:-1.2,fTilt:-.05});
+        const locked=Object.assign({},clash,{hx:.62,fx:b.fx+.12,hTilt:.06,fTilt:-.06});
+        const strike=Object.assign({},locked,{hArm:-2.4,hx:.5});
+        const kneel=battleFallPose(Object.assign({},b,{hx:.8,hArm:-.7}),1);
+        const down=battleFallPose(Object.assign({},b,{hx:.85,hArm:-.55}),0);
+        seg(220,raise,"out");seg(240,clash,"in");seg(300,locked,"io");seg(220,strike,"in");seg(360,kneel,"in");seg(440,down,"in");}
+      return {start:b,segs:segs};
+    }
+    // wrong / finalWrong: enemy lunges, Achilles takes the hit
+    const wind=Object.assign({},b,{fArm:1.9,fTilt:-.08});
+    const lunge=Object.assign({},wind,{fx:-.72,fArm:.9,fLeg:-.55,hShield:.5});
+    const knocked=Object.assign({},b,{hx:2.05,hTilt:.34,hArm:.5,cape:-.2});
+    if(type==="wrong"){seg(130,wind,"out");seg(140,lunge,"in");seg(180,knocked,"out");seg(250,b,"io");}
+    else{seg(180,wind,"out");seg(200,lunge,"in");seg(220,knocked,"out");seg(300,b,"io");}
+    return {start:b,segs:segs};
+  }
+  function battlePlay(type){
+    if(!Battle3D.ready||Battle3D.failed){battleApplyPose(battlePose());return;}
+    battleEnsureFighters();
+    const tl=battleTimeline(type),total=tl.segs.reduce(function(a,s){return a+s.ms;},0);
+    const reduced=appState.reducedMotion;
+    Battle3D.locked=type!=="entrance";
+    if(el.btnNextGate&&Battle3D.locked)el.btnNextGate.disabled=true;
+    cancelAnimationFrame(Battle3D.raf);
+    if(reduced){
+      const end=tl.segs[tl.segs.length-1].pose;
+      battleApplyPose(type==="wrong"||type==="finalWrong"?Object.assign({},battlePose(),{hTilt:.3,hx:2.0}):end);
+      battleRender();
+      const hold=type==="correct"?400:type==="finalCorrect"?600:type==="entrance"?0:500;
+      setTimeout(function(){battleApplyPose(type==="correct"||type==="finalCorrect"?end:battlePose());battleRender();battleUnlock();},hold);
+      return;
+    }
+    const t0=performance.now();
+    function frame(now){
+      let t=now-t0,prev=tl.start,done=true;
+      for(const s of tl.segs){
+        if(t<s.ms){battleApplyPose(battleLerpPose(prev,s.pose,battleEase(t/s.ms,s.ease)));done=false;break;}
+        t-=s.ms;prev=s.pose;
+      }
+      if(done)battleApplyPose(prev);
+      battleRender();
+      if(!done)Battle3D.raf=requestAnimationFrame(frame);
+      else battleUnlock();
+    }
+    Battle3D.raf=requestAnimationFrame(frame);
+  }
+  function battleUnlock(){Battle3D.locked=false;if(el.btnNextGate)el.btnNextGate.disabled=false;}
+  function battleInit(){
+    Battle3D.label=document.getElementById("hectorLabel");
+    setTimeout(function(){
+      try{
+        if(!window.WebGL2RenderingContext)throw new Error("no webgl2");
+        const sc=document.createElement("script");
+        sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+        sc.onload=function(){
+          try{
+            Battle3D.scenes.lobby=battleBuildScene(el.lobbyCanvas);
+            Battle3D.scenes.game=battleBuildScene(el.gameCanvas);
+            Battle3D.ready=true;battleEnsureFighters();battleApplyPose(battlePose());battleRender();
+          }catch(e){battleFail();}
+        };
+        sc.onerror=battleFail;document.head.appendChild(sc);
+      }catch(e){battleFail();}
+    },200);
+    window.addEventListener("resize",function(){battleRender();});
+    document.addEventListener("keydown",function(ev){
+      if(Battle3D.locked&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();ev.stopPropagation();}
+    },true);
+  }
+  function battleFail(){Battle3D.failed=true;document.body.classList.add("battle-fallback");
+    if(Battle3D.label)Battle3D.label.hidden=!Battle3D.hector;battleUnlock();}
+  /* overrides: old flying scene retired, no idle loop */
+  function drawTempleScene(){battleRender();}
+  function resizeCanvas(){requestAnimationFrame(battleRender);}
+  function stepScene(){}
+  function flapOwlManually(){}
+  function animationLoop(){battleRender();}
+  function prepareGateOnCanvas(){
+    const run=appState.run;
+    Battle3D.variant=run?run.index:0;
+    Battle3D.hector=!!(run&&run.queue.length>1&&run.index===run.queue.length-1);
+    gameScene.enemyVariant=Battle3D.variant;gameScene.isHector=Battle3D.hector;
+    if(Battle3D.failed&&Battle3D.label)Battle3D.label.hidden=!Battle3D.hector;
+    battleEnsureFighters();battleApplyPose(battlePose());battleRender();
+    if(Battle3D.hector)battlePlay("entrance");
+  }
+  function triggerGatePassAnimation(){battlePlay(Battle3D.hector?"finalCorrect":"correct");}
+  function triggerGateBumpAnimation(){battlePlay(Battle3D.hector?"finalWrong":"wrong");}
+
   function init() {
     cacheDom();
     applyTheme("dark");
     bindEvents();
     updateLobbyUI();
-    resizeCanvas(el.lobbyCanvas, lobbyScene);
-    requestAnimationFrame(animationLoop);
+    battleInit();
   }
 
   if (document.readyState === "loading") {
