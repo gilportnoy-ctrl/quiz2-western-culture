@@ -4863,7 +4863,12 @@ window.SoundFX = (function () {
       feathers: [],
       dizzyTimer: 0,
       confetti: [],
-      popup: null
+      popup: null,
+      enemyVariant: 0,
+      isHector: false,
+      enemyState: "waiting",
+      enemyFallT: 0,
+      dust: []
     };
   }
 
@@ -4897,11 +4902,18 @@ window.SoundFX = (function () {
     gameScene.gateState = "waiting";
     gameScene.gateX = appState.reducedMotion ? 0.28 : 0.08;
     gameScene.dizzyTimer = 0;
+    const run = appState.run;
+    gameScene.enemyVariant = run ? run.index : 0;
+    gameScene.isHector = !!(run && run.queue.length > 1 && run.index === run.queue.length - 1);
+    gameScene.enemyState = "waiting";
+    gameScene.enemyFallT = 0;
   }
 
   function triggerGatePassAnimation(streak, isMilestone) {
     const s = gameScene;
     s.gateState = "pass";
+    s.enemyState = "fall";
+    s.enemyFallT = 0;
     s.dizzyTimer = 0;
 
     const bonus = streak >= 3 ? 15 : 10;
@@ -4958,6 +4970,7 @@ window.SoundFX = (function () {
   function triggerGateBumpAnimation() {
     const s = gameScene;
     s.gateState = "bump";
+    s.enemyState = "standing";
     s.dizzyTimer = 105;
     s.popup = null;
 
@@ -5097,6 +5110,8 @@ window.SoundFX = (function () {
 
     const gx = s.isLobby ? w * 0.28 : w * s.gateX;
     drawTempleGate(ctx, gx, floorY, s.isLobby ? "waiting" : s.gateState, isLight);
+    drawBattlefield(ctx, w, h, s, isLight, seaTop);
+    if (!s.isLobby) drawEnemySoldier(ctx, gx + w * 0.13, floorY, s);
 
     if (s.speedLines.length > 0) {
       ctx.strokeStyle = isLight ? "rgba(217, 138, 27, 0.55)" : "rgba(228, 168, 56, 0.68)";
@@ -5112,6 +5127,10 @@ window.SoundFX = (function () {
     }
 
     drawWingedAchilles(ctx, w * 0.72, h * s.owlY, s);
+    (s.dust || []).forEach(function (d) {
+      ctx.save(); ctx.globalAlpha = d.life * 0.35; ctx.fillStyle = "#c9b48a";
+      ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r, d.r * 0.55, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
 
     s.feathers.forEach(function (f) {
       ctx.save();
@@ -5257,6 +5276,94 @@ window.SoundFX = (function () {
     ctx.restore();
   }
 
+
+  // שדה קרב: אוהלים, דגלים, חניתות ומגנים ברקע, אבק על הקרקע
+  function drawBattlefield(ctx, w, h, s, isLight, seaTop) {
+    const ink = isLight ? "rgba(90,70,50,.55)" : "rgba(20,16,12,.75)";
+    const cloth = isLight ? "rgba(190,150,100,.5)" : "rgba(120,84,52,.55)";
+    for (let i = 0; i < 3; i++) {
+      const tx = ((w * (0.12 + i * 0.34) + s.scrollX * 0.18) % (w + 140)) - 70;
+      ctx.fillStyle = cloth; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(tx - 26, seaTop); ctx.lineTo(tx, seaTop - 30); ctx.lineTo(tx + 26, seaTop); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx, seaTop - 30); ctx.lineTo(tx, seaTop - 42); ctx.stroke();
+      ctx.fillStyle = ["#a63a2e", "#31597a", "#6d7a35"][i];
+      ctx.beginPath(); ctx.moveTo(tx, seaTop - 42); ctx.lineTo(tx + 13, seaTop - 38); ctx.lineTo(tx, seaTop - 34); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = ink; ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+      const sx = ((w * (0.06 + i * 0.21) + s.scrollX * 0.3) % (w + 80)) - 40;
+      ctx.beginPath(); ctx.moveTo(sx, seaTop + 4); ctx.lineTo(sx + 5, seaTop - 24); ctx.stroke();
+      ctx.fillStyle = isLight ? "rgba(150,120,80,.6)" : "rgba(90,70,45,.7)";
+      ctx.beginPath(); ctx.ellipse(sx + 12, seaTop - 2, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // חייל אויב חתוך מנייר, שונה בכל שאלה; הקטור בשאלה האחרונה
+  function drawEnemySoldier(ctx, x, floorY, s) {
+    const variants = [
+      { helm: "#8c4a2f", shield: "#a63a2e", plume: "#d9c27a" },
+      { helm: "#4c5a68", shield: "#31597a", plume: "#c8d2dc" },
+      { helm: "#6d7a35", shield: "#7a5c2e", plume: "#e0d6a8" },
+      { helm: "#5d4a7a", shield: "#8c6d1f", plume: "#e8e2f2" },
+      { helm: "#7a3b4f", shield: "#3f6d5a", plume: "#f0d0c0" },
+      { helm: "#946b2d", shield: "#5a3d7a", plume: "#d94f3d" }
+    ];
+    const v = s.isHector ? { helm: "#b8862b", shield: "#7a1f1f", plume: "#d94f3d" } : variants[Math.abs(s.enemyVariant) % variants.length];
+    const ink = "#14100c", skin = "#e8b088";
+    const fall = s.enemyState === "fall" ? s.enemyFallT : 0;
+    const ease = 1 - Math.pow(1 - fall, 3);
+    const bob = appState.reducedMotion ? 0 : Math.sin(s.t * 0.12 + s.enemyVariant) * 1.6;
+    ctx.save();
+    ctx.translate(x, floorY);
+    const k = s.isHector ? 1.18 : 1;
+    ctx.scale(k, k);
+    ctx.rotate(-ease * Math.PI * 0.46); // נופל אחורה נקי, בלי דם
+    ctx.globalAlpha = 1 - ease * 0.25;
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    // צל
+    ctx.fillStyle = "rgba(2,6,23,.25)";
+    ctx.beginPath(); ctx.ellipse(0, 2, 24, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    // רגליים
+    ctx.strokeStyle = skin; ctx.lineWidth = 6.5;
+    ctx.beginPath(); ctx.moveTo(-6, -26); ctx.lineTo(-10, -4); ctx.moveTo(6, -26); ctx.lineTo(11, -4); ctx.stroke();
+    // גוף/שריון
+    ctx.fillStyle = v.helm; ctx.strokeStyle = ink; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(-14, -58 + bob); ctx.lineTo(14, -58 + bob); ctx.lineTo(11, -24); ctx.lineTo(-11, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // מגן עגול
+    ctx.fillStyle = v.shield;
+    ctx.beginPath(); ctx.arc(17, -40 + bob, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e4a838"; ctx.beginPath(); ctx.arc(17, -40 + bob, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // חנית
+    ctx.strokeStyle = "#7c4a21"; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(-20, -8); ctx.lineTo(-24, -78 + bob); ctx.stroke();
+    ctx.fillStyle = "#e5e7eb"; ctx.strokeStyle = ink; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(-24, -90 + bob); ctx.lineTo(-19, -76 + bob); ctx.lineTo(-29, -76 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // ראש
+    ctx.fillStyle = skin; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(0, -72 + bob, 15, 15.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // קסדה עם ציצה
+    ctx.fillStyle = v.helm;
+    ctx.beginPath(); ctx.ellipse(0, -78 + bob, 16, 11, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = v.plume;
+    ctx.beginPath(); ctx.ellipse(0, -92 + bob, s.isHector ? 15 : 11, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // עיניים ופה סגור
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-5, -72 + bob, 2, 0, Math.PI * 2); ctx.arc(5, -72 + bob, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#9a5a3c"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-4, -63 + bob); ctx.lineTo(4, -63 + bob); ctx.stroke();
+    ctx.restore();
+    if (s.isHector && fall < 0.9) {
+      ctx.save();
+      ctx.font = "800 13px Rubik, Heebo, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(20,16,12,.78)";
+      const label = "הקטור";
+      const tw = ctx.measureText(label).width + 16;
+      ctx.beginPath(); ctx.roundRect(x - tw / 2, floorY - 128, tw, 22, 8); ctx.fill();
+      ctx.fillStyle = "#f5ecdc"; ctx.fillText(label, x, floorY - 112);
+      ctx.restore();
+    }
+  }
+
   // אכילס מכונף מצחיק: ראש ענק וגוף קטן, קרטון גזור שטוח, מרחף.
   // הראש נפתח לשני חצאים כמו דמות קנדית מצוירת, עם הילה וכנפי מלאך.
   // ציור מקורי בקנבס בלבד.
@@ -5310,7 +5417,7 @@ window.SoundFX = (function () {
     drawCutoutWing(ctx, 1, flap, "#fff8e7", "#d8c9a3");
 
     // רגליים קטנות משתלשלות ובועטות קלות באוויר
-    const kick = reduced ? 0 : Math.sin(s.t * 0.14) * 3;
+    const kick = reduced ? 0 : Math.sin(s.t * 0.30) * 6; // ריצה בשדה הקרב
     function tinyLeg(side, lift) {
       const hipX = side * 7;
       const footX = side * 11 + lift;
@@ -5462,14 +5569,8 @@ window.SoundFX = (function () {
     ctx.fill();
     ctx.stroke();
 
-    // פתיחת הראש לשני חצאים, מדי פעם, כמו דמות קנדית מדברת
-    let gap = 0;
-    if (s.dizzyTimer > 0) {
-      gap = 5;
-    } else if (!reduced) {
-      const cycle = s.t % 150;
-      if (cycle < 55) gap = Math.sin((cycle / 55) * Math.PI) * 5.5;
-    }
+    // הפה סגור תמיד: חיוך קבוע, בלי פתיחת ראש
+    const gap = 0;
     const splitY = -19;
     const headCx = 0;
     const headCy = -30;
@@ -5671,6 +5772,11 @@ window.SoundFX = (function () {
     }
 
     if (s.dizzyTimer > 0) s.dizzyTimer -= dt;
+    if (s.enemyState === "fall") s.enemyFallT = Math.min(1, s.enemyFallT + dt / (reduced ? 8 : 42));
+    if (!reduced && !s.isLobby && Math.random() < 0.35 * dt) {
+      s.dust.push({ x: s.w * 0.72 + 14, y: s.h * s.owlY + 52, vx: 0.8 + Math.random(), vy: -0.25 - Math.random() * 0.4, r: 3 + Math.random() * 5, life: 1 });
+    }
+    s.dust = (s.dust || []).filter(function (d) { d.x += d.vx * dt; d.y += d.vy * dt; d.r += 0.12 * dt; d.life -= 0.03 * dt; return d.life > 0; });
 
     s.speedLines = s.speedLines.filter(function (ln) {
       ln.x += ln.speed * dt;
