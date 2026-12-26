@@ -1327,9 +1327,13 @@ small{font-weight:600}
 .choices-stack>*:nth-child(2){animation-delay:40ms}.choices-stack>*:nth-child(3){animation-delay:80ms}.choices-stack>*:nth-child(4){animation-delay:120ms}
 @keyframes choice-in{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.choices-stack>*{animation:choice-fade 200ms ease both}@keyframes choice-fade{from{opacity:.4}to{opacity:1}}}
-.hector-label{position:absolute;left:12%;top:8px;transform:translateX(-50%);background:rgba(20,16,12,.78);color:#f5ecdc;border:1px solid rgba(245,236,220,.28);border-radius:999px;padding:2px 12px;font-weight:800;pointer-events:none;z-index:2}
-.battle-fallback .scene-frame,.battle-fallback .lobby-scene-card{height:0;border:0}
-.battle-fallback .scene-frame:has(.hector-label:not([hidden])){height:44px}
+#battle,#battleLobby{position:relative;height:100%;overflow:hidden;background:#241c14}
+#battle canvas,#battle .bt-fb,#battleLobby canvas,#battleLobby .bt-fb{display:block;width:100%;height:100%}
+#battle .bt-label,#battleLobby .bt-label{position:absolute;bottom:4px;translate:-50% 0;white-space:nowrap;font:700 17px "Frank Ruhl Libre",serif;color:#f5ecdc}
+#battle .bt-label[hidden],#battleLobby .bt-label[hidden]{display:none}
+.bt-fb g{transform-box:fill-box;transform-origin:50% 100%}
+.bt-fb[data-s=win] .foe{transform:rotate(-80deg)}
+.bt-fb[data-s=lose] .hero{transform:rotate(18deg)}
 .choice-card{padding-inline-end:2.75rem}
   </style>
 </head>
@@ -1376,7 +1380,7 @@ small{font-weight:600}
     <!-- ============ מסך 1: לובי רגוע ונקי ============ -->
     <main id="screen-lobby" class="screen is-active" aria-label="מסך ראשי">
       <div class="lobby-scene-card">
-        <canvas id="lobbyCanvas" aria-hidden="true"></canvas>
+        <div id="battleLobby" aria-hidden="true"></div>
         <span id="lobbyBadgeProgress" class="scene-progress-badge">0 / 72 שערים</span>
       </div>
 
@@ -1433,7 +1437,7 @@ small{font-weight:600}
       </div>
 
       <div class="scene-frame">
-        <canvas id="gameCanvas" aria-hidden="true"></canvas><span id="hectorLabel" class="hector-label" hidden>הקטור</span>
+        <div id="battle" aria-hidden="true"></div>
       </div>
 
       <div class="open-question-block" aria-live="polite">
@@ -3733,11 +3737,11 @@ window.SoundFX = (function () {
     const ids = [
       "btnBackLobby", "lobbyWordmark", "modeTopLabel",
       "btnTheme", "iconSun", "iconMoon", "btnSound", "iconSoundOn", "iconSoundOff",
-      "lobbyCanvas", "lobbyBadgeProgress", "btnPlaySmart",
+      "battleLobby", "lobbyBadgeProgress", "btnPlaySmart",
       "btnOpenTopics", "btnOpenConcepts", "btnOpenCheat", "btnOpenMoreSheet",
       "topicsContainer",
       "flightBar", "flightBarFill", "hudStreak", "hudHearts",
-      "timerWrap", "timerFill", "gameCanvas",
+      "timerWrap", "timerFill", "battle",
       "qTopicTag", "qRepeatTag", "questionText", "answersContainer",
       "feedbackBox", "explainText", "btnNextGate",
       "btnPickConcept", "conceptPickerLabel", "conceptSegments",
@@ -3877,11 +3881,11 @@ window.SoundFX = (function () {
 
     if (inLobby) {
       updateLobbyUI();
-      resizeCanvas(el.lobbyCanvas, lobbyScene);
+      resizeCanvas(el.battleLobby, lobbyScene);
     } else if (name === "topics") {
       renderTopicsScreen();
     } else if (name === "game") {
-      resizeCanvas(el.gameCanvas, gameScene);
+      resizeCanvas(el.battle, gameScene);
     } else if (name === "cheat") {
       renderCheatTabs();
       renderCheatBody();
@@ -5815,10 +5819,10 @@ window.SoundFX = (function () {
     lastFrameTs = ts || 0;
     if (appState.screen === "lobby") {
       stepScene(lobbyScene, dt);
-      drawTempleScene(el.lobbyCanvas, lobbyScene);
+      drawTempleScene(el.battleLobby, lobbyScene);
     } else if (appState.screen === "game") {
       stepScene(gameScene, dt);
-      drawTempleScene(el.gameCanvas, gameScene);
+      drawTempleScene(el.battle, gameScene);
     }
     requestAnimationFrame(animationLoop);
   }
@@ -5881,10 +5885,10 @@ window.SoundFX = (function () {
     });
 
     // משחק מעוף
-    el.gameCanvas.addEventListener("pointerdown", function () {
+    el.battle.addEventListener("pointerdown", function () {
       flapOwlManually(gameScene);
     });
-    el.lobbyCanvas.addEventListener("pointerdown", function () {
+    el.battleLobby.addEventListener("pointerdown", function () {
       flapOwlManually(lobbyScene);
     });
     el.btnNextGate.addEventListener("click", advanceToNextGate);
@@ -5971,213 +5975,35 @@ window.SoundFX = (function () {
     });
 
     window.addEventListener("resize", function () {
-      if (appState.screen === "lobby") resizeCanvas(el.lobbyCanvas, lobbyScene);
-      if (appState.screen === "game") resizeCanvas(el.gameCanvas, gameScene);
+      if (appState.screen === "lobby") resizeCanvas(el.battleLobby, lobbyScene);
+      if (appState.screen === "game") resizeCanvas(el.battle, gameScene);
     });
   }
 
 
-  /* ===== Battle3D: Claude low-poly spec (animation only) ===== */
-  const Battle3D={ready:false,failed:false,locked:false,beat:null,raf:0,variant:-1,hector:false,renderers:{},scenes:{},cams:{},hero:null,foe:null,foeKey:"",label:null};
-  function battlePose(){return {hx:1.55,fx:-1.55,hy:0,fy:0,hTilt:0,fTilt:0,hArm:-.35,fArm:.35,hShield:0,fShield:0,fShieldX:0,hLeg:.18,fLeg:-.18,cape:.12};}
-  function battleEase(t,k){return k==="in"?t*t:k==="out"?1-Math.pow(1-t,3):t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
-  function battleLerpPose(a,b,t){const o={};for(const k in a)o[k]=a[k]+(b[k]-a[k])*t;return o;}
-  function battleMat(c){return new THREE.MeshLambertMaterial({color:c,flatShading:true});}
-  function battleMesh(geo,c,x,y,z){const m=new THREE.Mesh(geo,battleMat(c));m.position.set(x||0,y||0,z||0);return m;}
-  function battleFighter(o){
-    const root=new THREE.Group(),hip=new THREE.Group();hip.position.y=.92;root.add(hip);
-    const skin=0xd9a066,bronze=o.bronze,cloth=o.cloth;
-    // legs (6-sided cylinders) with pivots at hip
-    function leg(side){const g=new THREE.Group();g.position.set(.17*side,0,0);const m=battleMesh(new THREE.CylinderGeometry(.11,.09,.86,6),skin,0,-.43,0);g.add(m);
-      const boot=battleMesh(new THREE.BoxGeometry(.2,.12,.34),0x5a3a22,0,-.88,.05);g.add(boot);hip.add(g);return g;}
-    const legL=leg(-1),legR=leg(1);
-    const skirt=battleMesh(new THREE.CylinderGeometry(.42,.55,.42,6),cloth,0,.18,0);hip.add(skirt);
-    const torso=battleMesh(new THREE.CylinderGeometry(.34,.46,.78,6),bronze,0,.72,0);hip.add(torso);
-    const chest=battleMesh(new THREE.BoxGeometry(.62,.5,.18),bronze,0,.82,.28);hip.add(chest);
-    const cape=battleMesh(new THREE.BoxGeometry(.66,1.05,.07),o.cape,0,.55,-.34);cape.rotation.x=.12;hip.add(cape);
-    const headG=new THREE.Group();headG.position.y=1.38;hip.add(headG);
-    headG.add(battleMesh(new THREE.SphereGeometry(.30,7,5),skin,0,0,0));
-    if(o.blond){const hair=battleMesh(new THREE.SphereGeometry(.325,7,4,0,Math.PI*2,0,1.35),0xe8c25a,0,.05,-.03);headG.add(hair);}
-    const helm=battleMesh(new THREE.SphereGeometry(.36,7,4,0,Math.PI*2,0,1.55),bronze,0,.10,0);headG.add(helm);
-    const crest=battleMesh(new THREE.BoxGeometry(.09,.34,.78),o.crest,0,.48,0);headG.add(crest);
-    const nose=battleMesh(new THREE.BoxGeometry(.10,.34,.06),bronze,0,-.08,.30);headG.add(nose);
-    function arm(side){const g=new THREE.Group();g.position.set(.46*side,1.02,0);
-      g.add(battleMesh(new THREE.CylinderGeometry(.10,.09,.72,6),skin,0,-.34,0));hip.add(g);return g;}
-    const armL=arm(-1),armR=arm(1);
-    const shield=new THREE.Group();shield.position.set(-.18,-.62,.22);
-    const disc=battleMesh(new THREE.CylinderGeometry(o.shieldR,.01,o.shieldR,10),o.shield,0,0,0);
-    // cylinder axis Y -> rotate to face camera
-    const disc2=battleMesh(new THREE.CylinderGeometry(o.shieldR,o.shieldR,.07,10),o.shield,0,0,0);disc2.rotation.x=Math.PI/2;shield.add(disc2);
-    shield.add(battleMesh(new THREE.SphereGeometry(.13,6,5),bronze,0,0,.08));armL.add(shield);
-    const spear=new THREE.Group();spear.position.set(0,-.66,.1);spear.rotation.z=o.spearTilt;
-    spear.add(battleMesh(new THREE.CylinderGeometry(.035,.035,2.15,5),0x6b4423,0,.55,0));
-    const tip=battleMesh(new THREE.ConeGeometry(.09,.34,5),0xc9c9c9,0,1.78,0);spear.add(tip);armR.add(spear);
-    const shadow=battleMesh(new THREE.CircleGeometry(.62,12),0x000000,0,.015,0);shadow.rotation.x=-Math.PI/2;shadow.material.transparent=true;shadow.material.opacity=.34;root.add(shadow);
-    root.scale.setScalar(o.scale||1);
-    return {root,hip,legL,legR,armL,armR,headG,cape,shield};
-  }
-  function battleBuildScene(canvas){
-    const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
-    const scene=new THREE.Scene();scene.background=new THREE.Color(0x241c14);scene.fog=new THREE.Fog(0x241c14,11,20);
-    const cam=new THREE.PerspectiveCamera(30,2,.1,60);cam.position.set(0,2.6,10);cam.lookAt(0,1.25,0);
-    scene.add(new THREE.HemisphereLight(0xffe8c0,0x3a2a1a,.95));
-    const sun=new THREE.DirectionalLight(0xffd9a0,1.05);sun.position.set(4,7,5);scene.add(sun);
-    const ground=battleMesh(new THREE.PlaneGeometry(30,14),0x8a6a42,0,0,-1);ground.rotation.x=-Math.PI/2;scene.add(ground);
-    const strip=battleMesh(new THREE.PlaneGeometry(30,2.6),0xa07a4c,0,.01,.4);strip.rotation.x=-Math.PI/2;scene.add(strip);
-    // distant hills, tents, spears (static, still while reading)
-    [[-6,-5,2.6],[0,-6,3.4],[6,-5,2.4]].forEach(function(h){const c=battleMesh(new THREE.ConeGeometry(h[2],2.2,6),0x4a3826,h[0],1.05,h[1]);scene.add(c);});
-    [[-4.6,-2.6],[4.8,-2.8]].forEach(function(t){const tent=battleMesh(new THREE.ConeGeometry(1.05,1.5,4),0x7a5c38,t[0],.75,t[1]);tent.rotation.y=Math.PI/4;scene.add(tent);});
-    for(let i=0;i<7;i++){const sp=battleMesh(new THREE.CylinderGeometry(.03,.03,1.7,5),0x5a3a22,-5.4+i*1.8,.8,-2.1-(i%2)*.5);sp.rotation.z=(i%3-1)*.14;scene.add(sp);}
-    return {renderer,scene,cam};
-  }
-  function battleEnsureFighters(){
-    const key=Battle3D.hector?"hector":String(Battle3D.variant);
-    Object.keys(Battle3D.scenes).forEach(function(name){
-      const S=Battle3D.scenes[name];
-      if(!S.hero){S.hero=battleFighter({bronze:0xb07a2e,cloth:0x8a4a2a,cape:0x2e4a8a,crest:0xe8c25a,shield:0xa8742c,shieldR:.52,blond:true,spearTilt:-.5});
-        S.hero.root.rotation.y=-.38;S.scene.add(S.hero.root);}
-      if(S.foeKey!==key){
-        if(S.foe)S.scene.remove(S.foe.root);
-        if(Battle3D.hector){S.foe=battleFighter({bronze:0x6e3a26,cloth:0x7a1f1f,cape:0x5a1414,crest:0xc22e2e,shield:0x7a1f1f,shieldR:.68,blond:false,spearTilt:.5,scale:1.3});}
-        else{const n=(Battle3D.variant*77+13)%240;
-          const helmets=[0x8a5a2a,0x6e4a2e,0x9a6a34,0x5c3a26],shields=[0x7a2a22,0x5c2e1e,0x8a3a26,0x4a2a3a],tunics=[0x7a2a22,0x5c3a26,0x6e2a3a,0x4a3a2a,0x7a4a22],sizes=[.92,1,1.08];
-          S.foe=battleFighter({bronze:helmets[n%4],cloth:tunics[Math.floor(n/16)%5],cape:0x4a1f1f,crest:shields[Math.floor(n/4)%4],shield:shields[Math.floor(n/4)%4],shieldR:.5,blond:false,spearTilt:.5,scale:sizes[Math.floor(n/80)%3]});}
-        S.foe.root.rotation.y=.38;S.scene.add(S.foe.root);S.foeKey=key;
-      }
-    });
-    if(Battle3D.label)Battle3D.label.hidden=!Battle3D.hector;
-  }
-  function battleApplyPose(p){
-    Object.keys(Battle3D.scenes).forEach(function(name){const S=Battle3D.scenes[name];if(!S.hero||!S.foe)return;
-      S.hero.root.position.set(p.hx,p.hy,0);S.hero.root.rotation.z=p.hTilt;
-      S.hero.armR.rotation.z=p.hArm;S.hero.armL.rotation.z=p.hShield;
-      S.hero.legL.rotation.x=p.hLeg;S.hero.legR.rotation.x=-p.hLeg;S.hero.cape.rotation.x=p.cape;
-      S.foe.root.position.set(p.fx,p.fy,0);S.foe.root.rotation.z=p.fTilt;
-      S.foe.armR.rotation.z=p.fArm;S.foe.armL.rotation.z=p.fShield;S.foe.shield.position.x=-.18+p.fShieldX;
-      S.foe.legL.rotation.x=p.fLeg;S.foe.legR.rotation.x=-p.fLeg;});
-  }
-  function battleRender(){
-    if(!Battle3D.ready)return;
-    const name=appState.screen==="lobby"?"lobby":"game",S=Battle3D.scenes[name];if(!S)return;
-    const canvas=name==="lobby"?el.lobbyCanvas:el.gameCanvas,rect=canvas.getBoundingClientRect();
-    if(rect.width<10||rect.height<10)return;
-    S.renderer.setSize(rect.width,rect.height,false);
-    S.cam.aspect=rect.width/rect.height;S.cam.fov=rect.width<420?38:30;S.cam.updateProjectionMatrix();
-    S.renderer.render(S.scene,S.cam);
-  }
-  function battleFallPose(base,variant){
-    const p=Object.assign({},base);
-    if(variant===0){p.fTilt=1.45;p.fy=-.15;p.fx=base.fx-.55;}
-    else if(variant===1){p.fTilt=.85;p.fy=-.62;p.fLeg=1.15;}
-    else{p.fTilt=1.15;p.fy=-.48;p.fLeg=.8;p.fx=base.fx-.3;}
-    p.fShieldX=-.7;p.fArm=1.1;return p;
-  }
-  function battleTimeline(type){
-    const b=battlePose(),segs=[];
-    function seg(ms,pose,ease){segs.push({ms:ms,pose:pose,ease:ease||"io"});}
-    if(type==="entrance"){const start=Object.assign({},b,{fx:-4.6});return {start:start,segs:[{ms:600,pose:b,ease:"out"}]};}
-    if(type==="correct"||type==="finalCorrect"){
-      const raise=Object.assign({},b,{hArm:-2.25,hTilt:-.07});
-      const lunge=Object.assign({},raise,{hx:.72,hArm:-1.15,hLeg:.55,cape:.5,fShield:-.55});
-      const hit=Object.assign({},lunge,{fShieldX:-.75,fTilt:.28,fx:b.fx-.22});
-      const fall=battleFallPose(Object.assign({},b,{hx:.85,hArm:-.7}),Battle3D.variant%3);
-      if(type==="correct"){seg(140,raise,"out");seg(160,lunge,"in");seg(90,hit,"out");seg(300,fall,"in");seg(150,fall,"io");}
-      else{const clash=Object.assign({},lunge,{fArm:-1.2,fTilt:-.05});
-        const locked=Object.assign({},clash,{hx:.62,fx:b.fx+.12,hTilt:.06,fTilt:-.06});
-        const strike=Object.assign({},locked,{hArm:-2.4,hx:.5});
-        const kneel=battleFallPose(Object.assign({},b,{hx:.8,hArm:-.7}),1);
-        const down=battleFallPose(Object.assign({},b,{hx:.85,hArm:-.55}),0);
-        seg(220,raise,"out");seg(240,clash,"in");seg(300,locked,"io");seg(220,strike,"in");seg(360,kneel,"in");seg(440,down,"in");}
-      return {start:b,segs:segs};
-    }
-    // wrong / finalWrong: enemy lunges, Achilles takes the hit
-    const wind=Object.assign({},b,{fArm:1.9,fTilt:-.08});
-    const lunge=Object.assign({},wind,{fx:-.72,fArm:.9,fLeg:-.55,hShield:.5});
-    const knocked=Object.assign({},b,{hx:2.05,hTilt:.34,hArm:.5,cape:-.2});
-    if(type==="wrong"){seg(130,wind,"out");seg(140,lunge,"in");seg(180,knocked,"out");seg(250,b,"io");}
-    else{seg(180,wind,"out");seg(200,lunge,"in");seg(220,knocked,"out");seg(300,b,"io");}
-    return {start:b,segs:segs};
-  }
-  function battlePlay(type){
-    if(!Battle3D.ready||Battle3D.failed){battleApplyPose(battlePose());return;}
-    battleEnsureFighters();
-    const tl=battleTimeline(type),total=tl.segs.reduce(function(a,s){return a+s.ms;},0);
-    const reduced=appState.reducedMotion;
-    Battle3D.locked=type!=="entrance";
-    if(el.btnNextGate&&Battle3D.locked)el.btnNextGate.disabled=true;
-    cancelAnimationFrame(Battle3D.raf);
-    if(reduced){
-      const end=tl.segs[tl.segs.length-1].pose;
-      battleApplyPose(type==="wrong"||type==="finalWrong"?Object.assign({},battlePose(),{hTilt:.3,hx:2.0}):end);
-      battleRender();
-      const hold=type==="correct"?400:type==="finalCorrect"?600:type==="entrance"?0:500;
-      setTimeout(function(){battleApplyPose(type==="correct"||type==="finalCorrect"?end:battlePose());battleRender();battleUnlock();},hold);
-      return;
-    }
-    const t0=performance.now();
-    function frame(now){
-      let t=now-t0,prev=tl.start,done=true;
-      for(const s of tl.segs){
-        if(t<s.ms){battleApplyPose(battleLerpPose(prev,s.pose,battleEase(t/s.ms,s.ease)));done=false;break;}
-        t-=s.ms;prev=s.pose;
-      }
-      if(done)battleApplyPose(prev);
-      battleRender();
-      if(!done)Battle3D.raf=requestAnimationFrame(frame);
-      else battleUnlock();
-    }
-    Battle3D.raf=requestAnimationFrame(frame);
-  }
-  function battleUnlock(){Battle3D.locked=false;if(el.btnNextGate)el.btnNextGate.disabled=false;}
-  function battleInit(){
-    Battle3D.label=document.getElementById("hectorLabel");
-    setTimeout(function(){
-      try{
-        if(!window.WebGL2RenderingContext)throw new Error("no webgl2");
-        const sc=document.createElement("script");
-        sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-        sc.onload=function(){
-          try{
-            Battle3D.scenes.lobby=battleBuildScene(el.lobbyCanvas);
-            Battle3D.scenes.game=battleBuildScene(el.gameCanvas);
-            Battle3D.ready=true;battleEnsureFighters();battleApplyPose(battlePose());battleRender();
-          }catch(e){battleFail();}
-        };
-        sc.onerror=battleFail;document.head.appendChild(sc);
-      }catch(e){battleFail();}
-    },200);
-    window.addEventListener("resize",function(){battleRender();});
-    document.addEventListener("keydown",function(ev){
-      if(Battle3D.locked&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();ev.stopPropagation();}
-    },true);
-  }
-  function battleFail(){Battle3D.failed=true;document.body.classList.add("battle-fallback");
-    if(Battle3D.label)Battle3D.label.hidden=!Battle3D.hector;battleUnlock();}
-  /* overrides: old flying scene retired, no idle loop */
-  function drawTempleScene(){battleRender();}
-  function resizeCanvas(){requestAnimationFrame(battleRender);}
-  function stepScene(){}
-  function flapOwlManually(){}
-  function animationLoop(){battleRender();}
+
+
+  /* battle wiring: animation only, content untouched */
   function prepareGateOnCanvas(){
     const run=appState.run;
-    Battle3D.variant=run?run.index:0;
-    Battle3D.hector=!!(run&&run.queue.length>1&&run.index===run.queue.length-1);
-    gameScene.enemyVariant=Battle3D.variant;gameScene.isHector=Battle3D.hector;
-    if(Battle3D.failed&&Battle3D.label)Battle3D.label.hidden=!Battle3D.hector;
-    battleEnsureFighters();battleApplyPose(battlePose());battleRender();
-    if(Battle3D.hector)battlePlay("entrance");
+    const idx=run?run.index:0;
+    const hector=!!(run&&run.queue.length>1&&run.index===run.queue.length-1);
+    gameScene.enemyVariant=idx;gameScene.isHector=hector;
+    window.dispatchEvent(new CustomEvent("battle-load",{detail:{index:hector?71:idx,final:hector}}));
   }
-  function triggerGatePassAnimation(){battlePlay(Battle3D.hector?"finalCorrect":"correct");}
-  function triggerGateBumpAnimation(){battlePlay(Battle3D.hector?"finalWrong":"wrong");}
-
+  function triggerGatePassAnimation(){window.dispatchEvent(new CustomEvent("battle-answer",{detail:{correct:true}}));}
+  function triggerGateBumpAnimation(){window.dispatchEvent(new CustomEvent("battle-answer",{detail:{correct:false}}));}
+  function drawTempleScene(){}
+  function stepScene(){}
+  function flapOwlManually(){}
+  function animationLoop(){}
+  function resizeCanvas(){}
   function init() {
     cacheDom();
     applyTheme("dark");
     bindEvents();
     updateLobbyUI();
-    battleInit();
+    /* battle module loads below */
   }
 
   if (document.readyState === "loading") {
@@ -6188,5 +6014,315 @@ window.SoundFX = (function () {
 })();
 
   </script>
+<script type="module">
+/* ---- module: copy from here ---- */
+const THREE_URLS = ['./vendor/three.module.min.js',   // self-hosted copy first
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'];
+const D = Math.PI / 180, YAW = .35;
+const READY = {root:[0,0], torso:[0], head:[0], legF:[18], legB:[-18], armF:[40], wpn:[35], armB:[55]};
+const WIND  = {torso:[8], armF:[-40], wpn:[40]};
+const thrust = x => ({root:[0,x], torso:[-10], legF:[38], legB:[-32], armF:[90], wpn:[-80]});
+const GUARD = {torso:[6], armB:[85]};
+const HURT  = {root:[16,-.5], torso:[12], head:[18], armF:[30], wpn:[40], armB:[20]};
+const KNOCK = {torso:[20], head:[18], armB:[-20]};
+const FALLS = [
+  {root:[88,-.1], legF:[8], legB:[-8], armF:[150], armB:[20]},                       // on his back
+  {root:[0,-.15], torso:[22], head:[10], legF:[90], legB:[80], armF:[10], armB:[10]}, // sits
+  {root:[0,0], torso:[-60], head:[-20], legF:[70], legB:[-70], armF:[20], armB:[10]}  // knees
+];
+const EASE = {in: k => k*k*k, out: k => 1-(1-k)**3,
+  inout: k => k < .5 ? 4*k*k*k : 1-(-2*k+2)**3/2};
+const GREEK = {bronze:0xd49c45, trim:0xf0cd7a, cloth:0x2f6da8, cloak:0x1f4f80, crest:0xf2ead2, hair:0xf2c94c};
+const HECTOR = {bronze:0x4a332c, trim:0xa82c20, cloth:0x6e1616, cloak:0x4d0f0f, crest:0xd11f1f};
+const TROJAN_CLOTH = [0x9a3324,0xb0532a,0x842a3c,0xa86a22,0x74402c];
+const TROJAN_CREST = [0x8f1f1f,0xc4622d,0x5c1a1a,0xa83a2a];
+
+function build3D(T, box, label) {
+  const renderer = new T.WebGLRenderer({antialias:true, alpha:true, powerPreference:'low-power'});
+  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 1.5));
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 2, .1, 60);
+  camera.position.set(0,2.6,10); camera.lookAt(0,1.25,0);
+  scene.add(new T.HemisphereLight(0xfff1d6, 0x3a2a1a, 2));
+  const sun = new T.DirectionalLight(0xffdca8, 2); sun.position.set(2,4,5); scene.add(sun);
+
+  const flat = g => g.index ? g.toNonIndexed() : g;
+  const G = Object.fromEntries(Object.entries({
+    box: new T.BoxGeometry(1,1,1), cyl: new T.CylinderGeometry(.5,.5,1,6),
+    taper: new T.CylinderGeometry(.5,.38,1,6), disc: new T.CylinderGeometry(.5,.5,1,12),
+    dome: new T.SphereGeometry(.5,8,3,0,Math.PI*2,0,Math.PI/2), ball: new T.IcosahedronGeometry(.5,0),
+    cone: new T.ConeGeometry(.5,1,6), ring: new T.TorusGeometry(.5,.05,4,12), floor: new T.CircleGeometry(.5,8)
+  }).map(([k,g]) => [k, flat(g)]));
+  const mat = new T.MeshLambertMaterial({vertexColors:true, flatShading:true});
+  const shadowMat = new T.MeshBasicMaterial({color:0, transparent:true, opacity:.35, depthWrite:false});
+
+  // Merge shapes into ONE mesh: [geometry, colour, size, position, rz, rx]
+  function part(parent, list) {
+    const pos = [], col = [], o = new T.Object3D(), c = new T.Color();
+    for (const [g, hex, s, p, rz=0, rx=0] of list) {
+      o.scale.set(...s); o.position.set(...p); o.rotation.set(rx,0,rz); o.updateMatrix();
+      const geo = G[g].clone().applyMatrix4(o.matrix), a = geo.attributes.position.array;
+      c.setHex(hex);
+      for (let i = 0; i < a.length; i += 3) { pos.push(a[i],a[i+1],a[i+2]); col.push(c.r,c.g,c.b); }
+      geo.dispose();
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos,3));
+    geo.setAttribute('color', new T.Float32BufferAttribute(col,3));
+    geo.computeVertexNormals();
+    const mesh = new T.Mesh(geo, mat); parent.add(mesh); return mesh;
+  }
+  const node = (parent,x=0,y=0,z=0) => { const g = new T.Group(); g.position.set(x,y,z); parent.add(g); return g; };
+
+  const EMBLEMS = (c,z) => [
+    [['box',c,[.4,.07,.03],[0,.17,z]], ['box',c,[.4,.07,.03],[0,-.17,z]]],
+    [['box',c,[.22,.22,.02],[0,0,z],45*D]],
+    [['ring',c,[.46,.46,.5],[0,0,z]]],
+    [['box',c,[.3,.07,.03],[-.1,-.04,z],45*D], ['box',c,[.3,.07,.03],[.1,-.04,z],-45*D]]
+  ];
+
+  // k = which side is nearest the camera: spear goes there, shield on the other.
+  function fighter(p, k, {crest=0, emblem=2} = {}) {
+    const rig = new T.Group(), J = {}, skin = 0xd9a577, wood = 0x8a6a3a, leather = 0x7a4a28;
+    J.shadow = node(rig);
+    const sh = new T.Mesh(G.floor, shadowMat); sh.rotation.x = -Math.PI/2;
+    sh.scale.set(1.3,.7,1); sh.position.y = .01; J.shadow.add(sh);
+    J.root = node(rig);
+    const hip = node(J.root,0,.8,0);
+    for (const [n,z] of [['legF',.16*k], ['legB',-.16*k]]) {
+      J[n] = node(hip,0,0,z);
+      part(J[n], [['cyl',skin,[.22,.74,.22],[0,-.37,0]], ['cyl',p.bronze,[.26,.36,.26],[.01,-.54,0]],
+                  ['box',leather,[.34,.1,.24],[.06,-.75,0]]]);
+    }
+    part(hip, [0,1,2,3,4,5,6,7].map(i => ['box', i % 2 ? leather : p.cloth, [.17,.38,.05],
+      [Math.cos(i*45*D)*.3, -.13, Math.sin(i*45*D)*.28], Math.cos(i*45*D)*.18, -Math.sin(i*45*D)*.18]));
+    J.torso = node(hip);
+    part(J.torso, [['taper',p.bronze,[.7,.66,.58],[0,.37,0]], ['box',p.trim,[.1,.24,.22],[.29,.5,.12]],
+      ['box',p.trim,[.1,.24,.22],[.29,.5,-.12]], ['cyl',p.trim,[.58,.09,.5],[0,.06,0]],
+      ['box',p.cloak,[.08,1.05,.66],[-.4,.17,0],-.2], ['ball',p.bronze,[.24,.18,.24],[0,.66,.34]],
+      ['ball',p.bronze,[.24,.18,.24],[0,.66,-.34]]]);
+    J.head = node(J.torso,0,.72,0);
+    const plume = [                                   // four crest shapes
+      [['box',p.crest,[.6,.24,.08],[-.04,.68,0]], ['box',p.crest,[.14,.42,.08],[-.34,.48,0]]],
+      [['box',p.crest,[.52,.14,.08],[0,.63,0]]],
+      [['box',p.crest,[.1,.22,.66],[0,.67,0]]],
+      [['cone',p.crest,[.22,.34,.22],[-.05,.72,0]]]
+    ][crest];
+    part(J.head, [['cyl',p.bronze,[.54,.4,.54],[0,.22,0]], ['dome',p.bronze,[.56,.4,.56],[0,.42,0]],
+      ['box',0x140d08,[.04,.07,.3],[.25,.31,0]], ['box',p.trim,[.05,.24,.06],[.28,.23,0]],
+      ['box',p.bronze,[.08,.18,.34],[.22,.1,0]],      // chin guard: no mouth is modelled
+      ...(p.hair ? [['box',p.hair,[.14,.34,.42],[-.28,.08,0]]] : []), ...plume]);
+    J.armF = node(J.torso,0,.62,.43*k); J.armB = node(J.torso,0,.62,-.43*k);
+    for (const n of ['armF','armB']) part(J[n], [['cyl',skin,[.17,.55,.17],[0,-.27,0]]]);
+    J.wpn = node(J.armF,0,-.55,0);
+    const spear = [['cyl',wood,[.06,2,.06],[.3,0,0],90*D], ['cone',p.trim,[.14,.3,.14],[1.45,0,0],-90*D]];
+    part(J.wpn, spear);
+    J.tip = node(J.wpn,1.6,0,0);
+    const shield = node(J.armB,.12,-.5,0);
+    part(shield, [['disc',p.cloth,[.82,.07,.82],[0,0,0],0,90*D], ['ring',p.bronze,[.82,.82,1],[0,0,.04*k]],
+      ['ball',p.trim,[.18,.18,.14],[0,0,.07*k]], ...EMBLEMS(p.trim,.05*k)[emblem]]);
+    J.boss = node(shield);
+    J.drop = node(rig,.5,.05,.45*k); part(J.drop, spear).rotation.y = .3; J.drop.visible = false;
+    return {rig, J, size:1};
+  }
+
+  part(scene, [['box',0x4a3721,[40,.2,14],[0,-.1,-3]],
+    ...[[-5.5,3,1.5],[-3.4,.9,2.2],[5.8,2.6,1.2]].map(([x,w,h]) => ['box',0x3a2d1f,[w,h,.8],[x,h/2,-7]]),
+    ...[[2.6,1.5],[4.2,1.1],[-1,1]].map(([x,s]) => ['cone',0x6a4a30,[s*1.4,s,s*1.4],[x,s/2,-5]]),
+    ...[[-3,1,.3],[.2,-1.6,.4],[3.3,.9,.22]].map(([x,z,s]) => ['ball',0x5a4a38,[s,s*.7,s],[x,s*.25,z]])]);
+
+  const hero = fighter(GREEK, -1);
+  hero.rig.position.x = 1.6; hero.rig.rotation.y = Math.PI + YAW; scene.add(hero.rig);
+  let foe, question = 0, isFinal = false, lost = false, raf = 0, finish;
+
+  function apply(f, name, v) {
+    const j = f.J[name]; j.rotation.z = v[0]*D;
+    if (name === 'root') j.position.x = v[1];
+  }
+  const read = (f, name) => name === 'root'
+    ? [f.J.root.rotation.z/D, f.J.root.position.x] : [f.J[name].rotation.z/D];
+  const set = (f, pose) => Object.entries(pose).forEach(([n,v]) => apply(f,n,v));
+  // Puts the lowest point of the body (spear excluded) exactly on the ground.
+  function ground(f) {
+    const {root, wpn, shadow} = f.J, holder = wpn.parent, b = new T.Box3();
+    holder.remove(wpn); root.position.y = 0; f.rig.updateMatrixWorld(true);
+    b.setFromObject(root, true); root.position.y = -b.min.y / f.size; holder.add(wpn);
+    shadow.position.x = root.position.x - Math.sin(root.rotation.z)*.9;
+  }
+  const render = () => { if (!lost) { scene.updateMatrixWorld(true); renderer.render(scene, camera); } };
+  function beat(ms, ease, ...pairs) {
+    const tr = pairs.flatMap(([f,pose]) => Object.entries(pose).map(([n,to]) => ({f,n,to,from:read(f,n)})));
+    const step = e => {
+      tr.forEach(t => apply(t.f, t.n, t.to.map((v,i) => t.from[i] + (v - t.from[i])*e)));
+      new Set(pairs.map(p => p[0])).forEach(ground); render();
+    };
+    if (!ms || lost || document.hidden) { step(1); return Promise.resolve(); }
+    return new Promise(done => {
+      let t0;
+      finish = done;
+      raf = requestAnimationFrame(function frame(now) {
+        t0 ??= now;
+        const k = Math.min((now - t0)/ms, 1);
+        step(EASE[ease](k));
+        if (k < 1) raf = requestAnimationFrame(frame); else done();
+      });
+    });
+  }
+  // How far the attacker must step so the spear tip meets the defender's shield boss.
+  function reach(a, d, dPose) {
+    const saved = [a,d].map(f => Object.keys(READY).map(n => [f,n,read(f,n)]));
+    set(a, thrust(0)); set(d, dPose); ground(a); ground(d); scene.updateMatrixWorld(true);
+    const v = o => o.getWorldPosition(new T.Vector3()).x;
+    const x = (v(d.J.boss) - v(a.J.tip)) / Math.cos(a.rig.rotation.y) / a.size;
+    saved.flat().forEach(([f,n,val]) => apply(f,n,val)); ground(a); ground(d);
+    return x;
+  }
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const go = (ms, ease, ...p) => beat(reduce.matches ? 0 : ms, ease, ...p);
+  const hold = ms => new Promise(r => setTimeout(r, ms));
+  const drop = () => { foe.J.wpn.visible = false; foe.J.drop.visible = true; };
+
+  function placeLabel() {
+    const p = new T.Vector3(-1.6,0,0).project(camera);
+    label.style.left = `${(p.x + 1)*50}%`;
+  }
+  function resize() {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w,h,false); camera.aspect = w/h;
+    camera.fov = 2*Math.atan(Math.tan(15*D)*Math.max(1, 2.1/camera.aspect))/D;
+    camera.updateProjectionMatrix(); placeLabel(); render();
+  }
+
+  async function load(i, final) {
+    question = i; isFinal = final;
+    if (foe) { scene.remove(foe.rig); foe.rig.traverse(o => o.geometry && o.geometry !== G.floor && o.geometry.dispose()); }
+    const n = (i*77 + 13) % 240;            // unique for i = 0..70
+    foe = final ? fighter(HECTOR, 1, {crest:0, emblem:1}) : fighter(
+      {bronze:0x9c6b34, trim:0xc9974f, cloth:TROJAN_CLOTH[(n>>4)%5], cloak:TROJAN_CLOTH[(n>>4)%5],
+       crest:TROJAN_CREST[(n>>2)%4]}, 1, {crest:n%4, emblem:(n>>2)%4});
+    foe.size = final ? 1.25 : [.94,1,1.06][Math.floor(n/80)];
+    foe.rig.scale.setScalar(foe.size);
+    foe.rig.position.x = -1.6; foe.rig.rotation.y = -YAW; scene.add(foe.rig);
+    label.hidden = !final;
+    beat(0,'out',[hero,READY],[foe,READY]); placeLabel();
+    if (final && !reduce.matches) {
+      beat(0,'out',[foe,{root:[0,-3.5]}]);
+      await beat(300,'inout',[foe,{root:[0,-1.7], legF:[-18], legB:[18]}]);
+      await beat(300,'out',[foe,READY]);
+    }
+  }
+  async function win() {
+    const x = reach(hero, foe, {...READY, ...GUARD});
+    await go(140,'out',[hero,WIND],[foe,GUARD]);
+    await go(130,'in',[hero,thrust(x)]);
+    await go(90,'out',[foe,KNOCK]);
+    drop();
+    await go(300,'in',[foe,FALLS[question % 3]],[hero,READY]);
+    await hold(reduce.matches ? 400 : 150);
+  }
+  async function lose() {
+    const f = isFinal, x = reach(foe, hero, {...READY, armB:[95], torso:[6]});
+    await go(f?220:130,'out',[foe,WIND]);
+    await go(f?180:140,'in',[foe,thrust(x)],[hero,{armB:[95], torso:[6]}]);
+    await go(f?200:180,'out',[hero,HURT]);
+    if (reduce.matches) await hold(500);
+    await go(f?300:250,'inout',[hero,READY],[foe,READY]);
+  }
+  async function finale() {
+    const block = {armB:[95], torso:[6]};
+    const theirs = reach(foe, hero, {...READY, ...block}), mine = reach(hero, foe, {...READY, ...GUARD});
+    await go(220,'out',[foe,WIND],[hero,block]);
+    await go(160,'in',[foe,thrust(theirs)]);
+    if (!reduce.matches) await hold(200);
+    await go(200,'out',[hero,WIND],[foe,{...READY, ...GUARD}]);
+    await go(130,'in',[hero,thrust(mine)]);
+    await go(300,'in',[foe,{...FALLS[2], ...KNOCK, torso:[-30]}]);
+    drop();
+    await go(400,'in',[foe,FALLS[0]],[hero,READY]);
+    label.hidden = true;
+    await hold(reduce.matches ? 600 : 100);
+  }
+
+  box.prepend(renderer.domElement);
+  const ro = new ResizeObserver(resize); ro.observe(box);
+  renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { lost = false; resize(); });
+  resize();
+  return {
+    load, answer: ok => !ok ? lose() : isFinal ? finale() : win(),
+    debug: {scene, camera, hero, get foe() { return foe; }, reach},
+    dispose() {
+      cancelAnimationFrame(raf); finish?.(); ro.disconnect();
+      scene.traverse(o => o.geometry?.dispose()); Object.values(G).forEach(g => g.dispose());
+      mat.dispose(); shadowMat.dispose(); renderer.dispose(); renderer.forceContextLoss();
+      renderer.domElement.remove();
+    }
+  };
+}
+
+// Static 2D picture: shown while 3D loads, and for good if it cannot run.
+const icon = (cls, x, c, s) => `<g class="${cls}"><g transform="translate(${x} 92) scale(${s})">
+  <path d="M-14-30Q-14-52 4-50Q18-48 16-30V-14H8V-28H0V-14H-14Z" fill="#c8923f"/>
+  <path d="M-18-44Q0-70 20-44L12-46Q0-56-10-44Z" fill="${c}"/>
+  <circle cy="-2" r="17" fill="${c}" stroke="#c8923f" stroke-width="3"/></g></g>`;
+
+function createBattle(box) {
+  const fb = document.createElement('div');
+  fb.style.display = 'contents';
+  const label = Object.assign(document.createElement('div'), {className:'bt-label', textContent:'הקטור', hidden:true});
+  label.style.left = '30%';
+  box.append(fb, label);
+  const draw = final => { fb.innerHTML = `<svg class="bt-fb" viewBox="0 0 200 110">
+    ${icon('foe', 60, final ? '#a81f1f' : '#9a3324', final ? 1.25 : 1)}${icon('hero', 140, '#2f6da8', 1)}</svg>`; };
+  draw(false);
+  let real = null, last = [0,false], answering = false, dead = false, q = Promise.resolve();
+  // Calls run in order; a load is never dropped.
+  const run = fn => q = q.then(fn).catch(e => console.warn('battle scene', e));
+  setTimeout(async () => {
+    if (!document.createElement('canvas').getContext('webgl2')) return;
+    let T;
+    for (const url of THREE_URLS) { try { T = await import(url); break; } catch {} }
+    if (!T || dead) return;
+    run(async () => {
+      real = build3D(T, box, label); fb.style.display = 'none';
+      await real.load(...last);
+    });
+  }, 200);
+  return {
+    load: (i, final = false) => run(async () => {
+      last = [i, final]; draw(final);
+      if (real) await real.load(i, final); else label.hidden = !final;
+    }),
+    answer(ok) {
+      if (answering) return Promise.resolve(false);   // ignore a double tap
+      answering = true;
+      return run(async () => {
+        fb.firstElementChild?.setAttribute('data-s', ok ? 'win' : 'lose');
+        if (real) await real.answer(ok);
+      }).then(() => { answering = false; return true; });
+    },
+    dispose() { dead = true; run(() => { real?.dispose(); real = null; fb.remove(); label.remove(); }); }
+  };
+}
+/* ---- to here ---- */
+
+const battle = createBattle(document.getElementById('battle'));
+const battleLobby = createBattle(document.getElementById('battleLobby'));
+battle.load(0); battleLobby.load(0);
+let battleLocked = false;
+window.addEventListener('battle-load', e => { battle.load(e.detail.index, e.detail.final); });
+window.addEventListener('battle-answer', async e => {
+  battleLocked = true;
+  const next = document.getElementById('btnNextGate');
+  if (next) next.disabled = true;
+  await battle.answer(e.detail.correct);
+  battleLocked = false;
+  if (next) next.disabled = false;
+});
+document.addEventListener('keydown', e => {
+  if (battleLocked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+</script>
 </body>
 </html>
