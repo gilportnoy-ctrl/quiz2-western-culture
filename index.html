@@ -1708,6 +1708,12 @@ small{font-weight:600}
             <span class="num-caption">רצף שיא</span>
           </div>
         </div>
+        <div class="coverage-table-wrap" aria-label="כיסוי הבוחנים בסיבוב">
+          <table class="coverage-table">
+            <thead><tr><th>מאגר</th><th>שאלות בסיבוב</th><th>בוס</th></tr></thead>
+            <tbody id="summaryCoverage"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="summaryReviewWrap" style="display:flex;flex-direction:column;gap:10px;">
@@ -1964,6 +1970,7 @@ window.SoundFX = (function () {
       "cardsFilterPills", "cardMeta", "cardQuestion", "cardAnswerArea", "cardAnswer", "cardExplain",
       "btnRevealCard", "cardJudgeBtns", "btnCardKnew", "btnCardAgain",
       "summaryTitle", "summarySubtitle", "statPassed", "statAccuracy", "statBestStreak",
+      "summaryCoverage",
       "summaryReviewWrap", "reviewHeading", "summaryReviewList",
       "btnRetryRunMistakes", "btnOpenWeakCheat", "btnPlayAgainSame", "btnSummaryLobby",
       "sheetBackdrop", "sheetTitle", "btnCloseSheet", "sheetList"
@@ -2603,6 +2610,16 @@ window.SoundFX = (function () {
     el.statPassed.textContent = String(run.passed);
     el.statAccuracy.textContent = accuracy + "%";
     el.statBestStreak.textContent = String(run.bestStreak);
+    if (el.summaryCoverage) {
+      const counts = { A: 0, B: 0, boss: 0 };
+      run.queue.forEach(function (entry) {
+        if (entry.q.isBoss) counts.boss++;
+        else counts[entry.q.sourceQuiz] = (counts[entry.q.sourceQuiz] || 0) + 1;
+      });
+      el.summaryCoverage.innerHTML =
+        "<tr><td>בוחן א׳</td><td>" + counts.A + "</td><td>" + (counts.boss || "-") + "</td></tr>" +
+        "<tr><td>בוחן ב׳</td><td>" + counts.B + "</td><td>—</td></tr>";
+    }
 
     if (run.bossCorrect >= 3) {
       el.summaryTitle.textContent = "ניצחון באולפן! 🏆";
@@ -4313,6 +4330,6 @@ window.SoundFX = (function () {
 })();
 
   </script>
-<script src="./studio.js"></script>
+<script type="module" src="./studio.js"></script>
 </body>
 </html>

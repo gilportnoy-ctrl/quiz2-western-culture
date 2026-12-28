@@ -1,442 +1,494 @@
-(() => {
-  "use strict";
+import * as THREE from "./vendor/three.module.min.js";
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const answerLetters = ["א׳", "ב׳", "ג׳", "ד׳"];
-  const topicLabels = {
-    mesopotamia: "מסופוטמיה · חוקים וממלכות",
-    aegean: "העולם האגאי · הומרוס וטרויה",
-    annales: "האנאל וברודל · מבני עומק",
-    cinema: "קולנוע · שלמה זנד",
-    west: "המערב · טענות גדולות",
-    general: "תרבות המערב · שאלה חדשה"
-  };
-  const topicIcons = {
-    mesopotamia: "𒀭",
-    aegean: "🏺",
-    annales: "🌊",
-    cinema: "🎞️",
-    west: "🌍",
-    general: "✦"
-  };
-  let audioContext;
-  let voiceMuted = false;
-  let typingToken = 0;
-  let currentQuestion = "";
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const answerLetters = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ז׳", "ח׳"];
+let typingToken = 0;
+let currentQuestion = "";
+let audioContext;
+let voiceMuted = false;
 
-  function setSvg(container, suffix) {
-    const ledId = `led-${suffix}`;
-    container.classList.add("studio-set");
-    container.innerHTML = `
-      <svg class="studio-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="אולפן שעשועון צבעוני, עם איש-טוש ופרופסור חביב">
-        <defs>
-          <linearGradient id="wall-${suffix}" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stop-color="#111747"/><stop offset=".5" stop-color="#20215f"/><stop offset="1" stop-color="#102b68"/>
-          </linearGradient>
-          <linearGradient id="floor-${suffix}" x1="0" x2="0" y1="0" y2="1">
-            <stop stop-color="#393b91"/><stop offset="1" stop-color="#10183f"/>
-          </linearGradient>
-          <linearGradient id="screen-${suffix}" x1="0" x2="1">
-            <stop stop-color="#282f91"/><stop offset=".5" stop-color="#343585"/><stop offset="1" stop-color="#20276c"/>
-          </linearGradient>
-          <linearGradient id="gold-${suffix}" x1="0" x2="1" y1="0" y2="1">
-            <stop stop-color="#fff1a7"/><stop offset=".52" stop-color="#f8c64b"/><stop offset="1" stop-color="#d98e34"/>
-          </linearGradient>
-          <linearGradient id="marker-${suffix}" x1="0" x2="1">
-            <stop stop-color="#e4e9e9"/><stop offset=".28" stop-color="#fff"/><stop offset=".72" stop-color="#fffdf4"/><stop offset="1" stop-color="#c5d5d8"/>
-          </linearGradient>
-          <linearGradient id="tweed-${suffix}" x1="0" x2="1" y1="0" y2="1">
-            <stop stop-color="#9a7151"/><stop offset="1" stop-color="#654b3f"/>
-          </linearGradient>
-          <radialGradient id="glow-${suffix}">
-            <stop stop-color="#d8d1ff" stop-opacity=".78"/><stop offset="1" stop-color="#948cff" stop-opacity="0"/>
-          </radialGradient>
-          <filter id="soft-${suffix}" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="10"/>
-          </filter>
-          <pattern id="${ledId}" width="14" height="22" patternUnits="userSpaceOnUse">
-            <rect x="3" y="2" width="8" height="14" rx="4" fill="#d9fff2" opacity=".92"/>
-          </pattern>
-        </defs>
-        <rect width="1000" height="560" fill="url(#wall-${suffix})"/>
-        <ellipse cx="500" cy="90" rx="420" ry="180" fill="url(#glow-${suffix})" opacity=".32"/>
-        <g class="stage-lights" opacity=".55">
-          <path d="M92 0h110L430 370H250z" fill="#9388ff" opacity=".23"/>
-          <path d="M908 0H798L570 370h180z" fill="#ffd978" opacity=".23"/>
-          <circle cx="142" cy="16" r="95" fill="#7978ff" filter="url(#soft-${suffix})"/>
-          <circle cx="858" cy="16" r="95" fill="#ffc65b" filter="url(#soft-${suffix})"/>
-        </g>
-        <g aria-hidden="true">
-          <rect x="24" y="48" width="26" height="270" rx="13" fill="#075a83" opacity=".6"/>
-          <rect x="30" y="60" width="14" height="242" rx="7" fill="url(#${ledId})"/>
-          <rect x="950" y="48" width="26" height="270" rx="13" fill="#075a83" opacity=".6"/>
-          <rect x="956" y="60" width="14" height="242" rx="7" fill="url(#${ledId})"/>
-          <circle cx="500" cy="34" r="8" fill="#fff3ba"/>
-          <circle cx="468" cy="38" r="4" fill="#ff927d"/>
-          <circle cx="532" cy="38" r="4" fill="#a7f0d7"/>
-        </g>
-        <g class="studio-back-screen">
-          <rect x="230" y="54" width="540" height="246" rx="34" fill="#075d82" opacity=".45"/>
-          <rect class="stage-screen" x="244" y="66" width="512" height="222" rx="28" fill="url(#screen-${suffix})" stroke="#fff9db" stroke-width="8"/>
-          <rect x="258" y="80" width="484" height="194" rx="22" fill="none" stroke="#f4c754" stroke-width="3" opacity=".8"/>
-          <circle class="stage-screen-glow" cx="500" cy="176" r="106" fill="url(#glow-${suffix})"/>
-          <g class="screen-icon" transform="translate(500 156)">
-            <path d="M-39-22h78v57h-78z" rx="9" fill="#1682a4" stroke="#f3bd4d" stroke-width="5"/>
-            <path d="M-18-22v-12h36v12M-12 35v15M12 35v15M-24 50h48" fill="none" stroke="#d39a3c" stroke-width="6" stroke-linecap="round"/>
-            <circle cx="-16" cy="0" r="5" fill="#fff4c4"/><circle cx="0" cy="-7" r="5" fill="#ff8875"/><circle cx="16" cy="0" r="5" fill="#9ce7c7"/>
-            <text class="topic-symbol" x="0" y="13" text-anchor="middle" font-size="24">✦</text>
-          </g>
-          <text class="screen-title" x="500" y="250" text-anchor="middle" direction="rtl">העט שנפל</text>
-        </g>
-        <g class="audience" opacity=".92">
-          <path d="M80 352q34-70 92-10t94 0 95 4 97-5 96 4 95-5 96 3 95-5 84 8v101H80z" fill="#075a81" opacity=".55"/>
-          <g fill="#174c69">
-            <circle cx="130" cy="380" r="19"/><circle cx="190" cy="366" r="20"/><circle cx="254" cy="382" r="18"/><circle cx="316" cy="370" r="21"/>
-            <circle cx="380" cy="384" r="19"/><circle cx="442" cy="369" r="19"/><circle cx="506" cy="382" r="20"/><circle cx="570" cy="368" r="19"/>
-            <circle cx="635" cy="383" r="21"/><circle cx="700" cy="369" r="19"/><circle cx="764" cy="382" r="20"/><circle cx="830" cy="368" r="19"/><circle cx="892" cy="384" r="20"/>
-          </g>
-          <g class="audience-arm" fill="none" stroke="#ffe1a0" stroke-width="8" stroke-linecap="round">
-            <path d="M160 406l-10-28M350 400l12-30M540 409l-5-32M735 400l13-30M870 405l-7-28"/>
-          </g>
-          <g fill="#fff0bd" opacity=".92">
-            <path d="M106 335l5 13 14 1-11 9 4 13-12-8-12 8 4-13-11-9 14-1z"/>
-            <path d="M875 325l4 10 11 1-9 7 3 11-9-6-9 6 3-11-9-7 11-1z"/>
-          </g>
-        </g>
-        <path d="M0 400Q500 340 1000 400v160H0z" fill="url(#floor-${suffix})"/>
-        <ellipse cx="350" cy="466" rx="145" ry="26" fill="#eaffd9" opacity=".21"/>
-        <ellipse cx="680" cy="466" rx="145" ry="26" fill="#fff5bf" opacity=".22"/>
-        <path d="M0 422Q500 366 1000 422" fill="none" stroke="#a8fff0" stroke-width="4" opacity=".42"/>
-        <path d="M0 484Q500 430 1000 484" fill="none" stroke="#d1fff0" stroke-width="2" opacity=".2"/>
-        <g id="carr-character-${suffix}" class="carr-body" transform="translate(690 150)">
-          <ellipse cx="0" cy="292" rx="66" ry="16" fill="#064e73" opacity=".25"/>
-          <path d="M-31 225l-26 55q-5 14 9 18l15 3 29-59zM24 229l15 58q4 14 18 10l15-3-18-68z" fill="#4a5260" stroke="#273d55" stroke-width="4"/>
-          <path d="M-60 292q7-15 26-11l19 8-2 12h-42q-10-2-1-9M34 290l21-10q18-4 22 12l-2 8H38z" fill="#22364d"/>
-          <path d="M-63 95q-5-14 8-22l35-17h43l37 18q10 6 7 20l-7 124q-34 34-118 1z" fill="url(#tweed-${suffix})" stroke="#533e35" stroke-width="5"/>
-          <path d="M-21 59l21 24 20-24 14 14-18 83H-18L-35 74z" fill="#fff5df" stroke="#e4d8c0" stroke-width="3"/>
-          <path d="M0 82l11 26-11 47-11-47z" fill="#cf6255"/>
-          <path d="M-51 108q-22 4-35 24l-12 42q-3 14 11 17t19-11l20-42M53 106q21 6 34 26l9 42q2 15-12 17t-18-12l-19-40" fill="none" stroke="#8d694f" stroke-width="17" stroke-linecap="round"/>
-          <circle cx="-86" cy="186" r="13" fill="#f3c9a8"/><circle cx="84" cy="186" r="13" fill="#f3c9a8"/>
-          <path d="M-48 54q-9-28 4-49 14-22 44-21 38 1 50 31 8 20-1 48l-8 9H-38z" fill="#e4c09a" stroke="#5b4b42" stroke-width="4"/>
-          <path d="M-47 23q-8-38 25-53 40-15 67 11l10 24q-20-10-32-26-12 18-68 25z" fill="#d9d6cb" stroke="#626b70" stroke-width="4"/>
-          <path d="M-31 24q-16-5-23 6v15h26M31 24q16-5 23 6v15H32" fill="#fff8e9" stroke="#485f6c" stroke-width="5"/>
-          <circle cx="-17" cy="36" r="4.5" fill="#203d50" class="character-blink"/><circle cx="17" cy="36" r="4.5" fill="#203d50" class="character-blink"/>
-          <path d="M-8 62q8 7 16 0" fill="none" stroke="#9e5149" stroke-width="4" stroke-linecap="round" class="character-mouth"/>
-          <circle cx="-38" cy="51" r="7" fill="#e89d85" opacity=".6"/><circle cx="38" cy="51" r="7" fill="#e89d85" opacity=".6"/>
-          <g transform="translate(42 201) rotate(-8)">
-            <path d="M-26 4q0-9 9-9h35q9 0 9 9v49h-53z" fill="#4d806a" stroke="#f4d276" stroke-width="4"/>
-            <path d="M-20 8h40v39h-40z" fill="#fff4d4"/>
-            <path d="M0 8v39" stroke="#d6b870" stroke-width="2"/>
-          </g>
-        </g>
-        <g id="marker-character-${suffix}" class="marker-body" transform="translate(320 167)">
-          <ellipse cx="0" cy="278" rx="59" ry="14" fill="#064e73" opacity=".28"/>
-          <path d="M-23 217l-18 55q-5 16 9 20l13 3 23-63zM22 219l13 57q3 15 18 12l13-3-15-69z" fill="#f1faf7" stroke="#1b6172" stroke-width="4"/>
-          <path d="M-37 287q8-11 24-7l19 8-3 11h-39q-10-2-1-12M32 289l20-11q17-4 21 11l-2 9H34z" fill="#183c52"/>
-          <path d="M-51 96q-4-10 5-18l23-16h47l24 17q8 6 5 17l-8 119q-39 24-88 0z" fill="url(#marker-${suffix})" stroke="#7ea2ab" stroke-width="4"/>
-          <path d="M-50 197q50 21 100 0v16q-50 23-100 0z" fill="#f2bc4c" stroke="#c68e34" stroke-width="3"/>
-          <path d="M-48 85q-2-26 7-44h82q11 18 7 44z" fill="#f3faf6" stroke="#8faeb3" stroke-width="4"/>
-          <path d="M-41 38q0-24 17-28h49q17 4 17 28z" fill="#24a89e" stroke="#087e84" stroke-width="4"/>
-          <path d="M43 40q20-10 20 9v46h-11V57h-9" fill="#e8b94f" stroke="#9b722d" stroke-width="3"/>
-          <path d="M-19 107q-5-17-20-14M19 107q5-17 20-14" fill="none" stroke="#30455b" stroke-width="7" stroke-linecap="round"/>
-          <ellipse cx="-18" cy="126" rx="7" ry="9" fill="#174054" class="character-blink"/><ellipse cx="18" cy="126" rx="7" ry="9" fill="#174054" class="character-blink"/>
-          <path d="M-9 149q9 12 18 0" fill="none" stroke="#c95f50" stroke-width="4" stroke-linecap="round" class="character-mouth"/>
-          <ellipse cx="-33" cy="145" rx="9" ry="5" fill="#f3a292" opacity=".75"/><ellipse cx="33" cy="145" rx="9" ry="5" fill="#f3a292" opacity=".75"/>
-          <path d="M-56 105q-24 5-34 29l-7 34q-3 13 9 17t17-9l16-34M55 105q24 5 34 28l7 34q3 13-9 17t-17-9l-16-34" fill="none" stroke="#f5fbf7" stroke-width="16" stroke-linecap="round"/>
-          <circle cx="-94" cy="184" r="12" fill="#f3c9a8"/><circle cx="94" cy="184" r="12" fill="#f3c9a8"/>
-          <path d="M-16 165l16 21 16-21-6 44H-10z" fill="#ff806b" stroke="#b94f52" stroke-width="3"/>
-          <circle cx="0" cy="193" r="7" fill="#ffe08a" stroke="#bc8136" stroke-width="2"/>
-        </g>
-        <g class="studio-desks">
-          <path d="M94 394l265-33 42 21-244 48-63-14z" fill="url(#gold-${suffix})" stroke="#fff0a7" stroke-width="5"/>
-          <path d="M104 417l50 6-7 64-43-4zM335 382l44-8 4 83-42 9z" fill="#166e8d" stroke="#f5cb64" stroke-width="5"/>
-          <path d="M607 382l46-22 250 35-5 19-249 35z" fill="url(#gold-${suffix})" stroke="#fff0a7" stroke-width="5"/>
-          <path d="M625 393l44 5-5 68-43-7zM843 407l43-8 3 78-42-5z" fill="#166e8d" stroke="#f5cb64" stroke-width="5"/>
-          <rect x="200" y="392" width="92" height="9" rx="4" fill="#d8f6e8" opacity=".8"/>
-          <rect x="725" y="391" width="82" height="9" rx="4" fill="#d8f6e8" opacity=".8"/>
-          <circle cx="322" cy="395" r="6" fill="#ff806b"/><circle cx="678" cy="397" r="6" fill="#ff806b"/>
-          <path d="M224 432l76-15M730 419l66 10" stroke="#fff5c5" stroke-width="3" opacity=".65"/>
-        </g>
-        <g class="stage-sparkles" fill="#fff4bd">
-          <path d="M116 132l5 12 12 5-12 4-5 12-4-12-12-4 12-5z"/>
-          <path d="M891 119l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
-          <circle cx="120" cy="256" r="4"/><circle cx="882" cy="247" r="4"/>
-        </g>
-      </svg>`;
-  }
+const topicLabels = {
+  mesopotamia: "מסופוטמיה",
+  aegean: "העולם האגאי",
+  annales: "אסכולת האנאל",
+  cinema: "קולנוע",
+  west: "המערב",
+  general: "תרבות המערב"
+};
 
-  function getAudioContext() {
-    if (voiceMuted) return null;
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return null;
-    if (!audioContext) audioContext = new AudioContext();
-    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
-    return audioContext;
-  }
+function sleep(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
 
-  function soundLetter(letter, speaker, at) {
-    const context = getAudioContext();
-    if (!context || !/[\u0590-\u05ff]/u.test(letter)) return;
-    const settings = speaker === "marker"
-      ? { base: 390, span: 300, type: "triangle", gain: 0.018 }
-      : { base: 235, span: 210, type: "sine", gain: 0.022 };
-    const oscillator = context.createOscillator();
-    const envelope = context.createGain();
-    const frequency = settings.base + (letter.charCodeAt(0) % 17) * (settings.span / 17);
-    oscillator.type = settings.type;
-    oscillator.frequency.setValueAtTime(frequency, at);
-    oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.08, at + .055);
-    envelope.gain.setValueAtTime(.0001, at);
-    envelope.gain.exponentialRampToValueAtTime(settings.gain, at + .012);
-    envelope.gain.exponentialRampToValueAtTime(.0001, at + .072);
-    oscillator.connect(envelope);
-    envelope.connect(context.destination);
-    oscillator.start(at);
-    oscillator.stop(at + .08);
-  }
+function getAudioContext() {
+  if (voiceMuted) return null;
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return null;
+  if (!audioContext) audioContext = new Context();
+  if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+  return audioContext;
+}
 
-  function speakWord(word, speaker) {
-    if (voiceMuted) return;
-    const context = getAudioContext();
-    if (!context) return;
-    const letters = Array.from(word).filter((letter) => /[\u0590-\u05ff]/u.test(letter));
-    letters.forEach((letter, index) => soundLetter(letter, speaker, context.currentTime + index * .068));
-  }
+function blip(letter, speaker) {
+  const context = getAudioContext();
+  if (!context || !/[\u0590-\u05ff]/u.test(letter)) return;
+  const marker = speaker === "marker";
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  const base = marker ? 390 : 235;
+  const freq = base + (letter.charCodeAt(0) % 17) * (marker ? 17 : 12);
+  const now = context.currentTime;
+  oscillator.type = marker ? "triangle" : "sine";
+  oscillator.frequency.setValueAtTime(freq, now);
+  oscillator.frequency.exponentialRampToValueAtTime(freq * 1.08, now + .055);
+  gain.gain.setValueAtTime(.0001, now);
+  gain.gain.exponentialRampToValueAtTime(marker ? .018 : .022, now + .012);
+  gain.gain.exponentialRampToValueAtTime(.0001, now + .075);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start(now);
+  oscillator.stop(now + .08);
+}
 
-  function sleep(ms) {
-    return new Promise((resolve) => window.setTimeout(resolve, ms));
-  }
-
-  async function typeSpeech(text, speaker = "carr") {
-    const output = document.getElementById("questionText");
-    if (!output) return;
-    const token = ++typingToken;
-    currentQuestion = text;
-    output.textContent = "";
-    const words = text.match(/\s+|[^\s]+/gu) || [];
-    for (const piece of words) {
-      if (token !== typingToken) return;
-      output.textContent += piece;
-      if (!/^\s+$/u.test(piece) && /[\u0590-\u05ff]/u.test(piece)) {
-        speakWord(piece, speaker);
-        await sleep(Math.min(240, 40 + Array.from(piece).length * 16));
-        if (/[.!?׃؟]$/u.test(piece)) await sleep(220);
-      } else if (/[.!?׃؟]$/u.test(piece)) {
-        await sleep(260);
-      } else {
-        await sleep(18);
-      }
+async function typeSpeech(text, speaker) {
+  const output = document.getElementById("questionText");
+  if (!output) return;
+  const token = ++typingToken;
+  currentQuestion = text;
+  output.textContent = "";
+  const pieces = text.match(/\s+|[^\s]+/gu) || [];
+  for (const piece of pieces) {
+    if (token !== typingToken) return;
+    output.textContent += piece;
+    if (!/^\s+$/u.test(piece) && /[\u0590-\u05ff]/u.test(piece)) {
+      Array.from(piece).filter((letter) => /[\u0590-\u05ff]/u.test(letter)).forEach((letter, i) => {
+        window.setTimeout(() => blip(letter, speaker), i * 42);
+      });
+      await sleep(Math.min(230, 42 + Array.from(piece).length * 14));
+      if (/[.!?׃؟]$/u.test(piece)) await sleep(180);
+    } else {
+      await sleep(16);
     }
   }
+}
 
-  function pickTopic(text) {
-    if (/חמורבי|מסופוטמ|אכד|סרגון|שומר/u.test(text)) return "mesopotamia";
-    if (/אגאי|מיקנה|טרויה|הומר|איליאד|קיקלאד/u.test(text)) return "aegean";
-    if (/אנאל|ברודל|בריידל|Braudel/u.test(text)) return "annales";
-    if (/זנד|קולנוע|סרט/u.test(text)) return "cinema";
-    if (/המערב|הררי|לנדס|פוקויאמה|דיימונד/u.test(text)) return "west";
-    return "general";
+function pickTopic(text) {
+  if (/חמורבי|מסופוטמ|אכד|סרגון|שומר/u.test(text)) return "mesopotamia";
+  if (/אגאי|מיקנה|טרויה|הומר|איליאד|קיקלאד/u.test(text)) return "aegean";
+  if (/אנאל|ברודל/u.test(text)) return "annales";
+  if (/זנד|קולנוע|סרט/u.test(text)) return "cinema";
+  if (/המערב|הררי|לנדס|פוקויאמה|דיימונד/u.test(text)) return "west";
+  return "general";
+}
+
+class MillionaireStudio {
+  constructor(container) {
+    this.container = container;
+    this.scene = new THREE.Scene();
+    this.scene.fog = new THREE.FogExp2(0x090b22, .018);
+    this.camera = new THREE.PerspectiveCamera(45, 1, .1, 100);
+    this.camera.position.set(0, 4.1, 10.2);
+    this.camera.lookAt(0, 2.15, 0);
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    this.renderer.setClearColor(0x080a20);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.domElement.setAttribute("aria-hidden", "true");
+    container.appendChild(this.renderer.domElement);
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(container);
+
+    this.clock = new THREE.Clock();
+    this.state = "idle";
+    this.topic = "general";
+    this.isBoss = false;
+    this.markerTime = 0;
+    this.cameraKick = 0;
+    this.createStudio();
+    this.resize();
+    this.animate();
   }
 
-  function setStageTopic(topic, message) {
-    document.querySelectorAll(".studio-svg").forEach((svg) => {
-      svg.dataset.topic = topic;
-      const title = svg.querySelector(".screen-title");
-      if (title) title.textContent = topicLabels[topic] || topicLabels.general;
-      const icon = svg.querySelector(".screen-icon");
-      if (icon) icon.setAttribute("data-topic", topic);
-      const symbol = svg.querySelector(".topic-symbol");
-      if (symbol) symbol.textContent = topicIcons[topic] || topicIcons.general;
-      if (message) svg.dataset.message = message;
+  mat(color, roughness = .5, metalness = .05, emissive = 0x000000) {
+    return new THREE.MeshPhysicalMaterial({
+      color, roughness, metalness, emissive,
+      emissiveIntensity: emissive ? .16 : 0,
+      clearcoat: .35,
+      clearcoatRoughness: .32
     });
   }
 
-  function setTalking(speaker, talking) {
-    document.querySelectorAll(".studio-svg").forEach((svg) => {
-      const figure = svg.querySelector(speaker === "marker" ? ".marker-body" : ".carr-body");
-      if (figure) figure.classList.toggle("talking", talking);
-    });
+  mesh(geometry, material, position, rotation) {
+    const object = new THREE.Mesh(geometry, material);
+    if (position) object.position.set(...position);
+    if (rotation) object.rotation.set(...rotation);
+    object.castShadow = true;
+    object.receiveShadow = true;
+    this.scene.add(object);
+    return object;
   }
 
-  function setStageState(state, boss = false) {
-    document.querySelectorAll(".studio-set").forEach((stage) => {
-      stage.dataset.state = state;
-      stage.classList.toggle("is-boss", boss);
-      const svg = stage.querySelector(".studio-svg");
-      if (svg) {
-        svg.dataset.state = state;
-        svg.classList.toggle("is-boss", boss);
+  createStudio() {
+    const navy = this.mat(0x111844, .38, .22);
+    const purple = this.mat(0x38318a, .35, .18);
+    const gold = this.mat(0xffc85a, .24, .72);
+    const deepGold = this.mat(0x9a6320, .28, .68);
+    const white = this.mat(0xf7f4eb, .16, .12);
+    const coral = this.mat(0xff806b, .42, .08);
+    const emerald = this.mat(0x54c7a0, .42, .08);
+
+    this.mesh(new THREE.CircleGeometry(6.8, 64), new THREE.MeshPhysicalMaterial({
+      color: 0x262d73, roughness: .12, metalness: .48, clearcoat: 1, clearcoatRoughness: .08
+    }), [0, -.03, 0], [-Math.PI / 2, 0, 0]);
+    this.mesh(new THREE.CylinderGeometry(6.9, 7.05, .22, 64), navy, [0, -.12, 0]);
+    this.mesh(new THREE.TorusGeometry(5.72, .035, 8, 96), gold, [0, .12, 0], [Math.PI / 2, 0, 0]);
+    this.mesh(new THREE.TorusGeometry(6.28, .025, 8, 96), this.mat(0xb99cff, .22, .35, 0x3d2b85), [0, .08, 0], [Math.PI / 2, 0, 0]);
+
+    for (const x of [-6.3, 6.3]) {
+      this.mesh(new THREE.CylinderGeometry(.28, .34, 5.8, 20), navy, [x, 2.9, -.6]);
+      for (let y = .55; y < 5.5; y += .42) {
+        this.mesh(new THREE.SphereGeometry(.055, 8, 6), gold, [x + (x < 0 ? .25 : -.25), y, -.32]);
       }
-      const character = stage.querySelector(".marker-body");
-      if (character) {
-        character.classList.remove("falling", "jumping");
-        if (state === "wrong") character.classList.add("falling");
-        if (state === "correct") character.classList.add("jumping");
-      }
-    });
+      this.mesh(new THREE.SphereGeometry(.48, 20, 12), new THREE.MeshBasicMaterial({ color: 0xffd978 }), [x, 5.95, -.5]);
+    }
+
+    this.backScreen = new THREE.Group();
+    this.backScreen.position.set(0, 3.45, -3.15);
+    this.scene.add(this.backScreen);
+    const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.45, .12), gold);
+    screenFrame.castShadow = true;
+    this.backScreen.add(screenFrame);
+    this.screenSurface = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.42, 2.07),
+      new THREE.MeshPhysicalMaterial({ color: 0x252d78, roughness: .28, metalness: .18, emissive: 0x11194d, emissiveIntensity: .55 })
+    );
+    this.screenSurface.position.z = .071;
+    this.backScreen.add(this.screenSurface);
+
+    for (let i = 0; i < 2; i += 1) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.12 + i * .07, .018, 8, 64), this.mat(0xffdf78, .2, .7, 0xffb82b));
+      ring.position.set((i ? 1.85 : -1.85), .25, .12);
+      ring.rotation.y = 0;
+      this.backScreen.add(ring);
+    }
+
+    this.ambient = new THREE.HemisphereLight(0xaebcff, 0x15102e, 1.15);
+    this.scene.add(this.ambient);
+    const key = new THREE.DirectionalLight(0xffe1a3, 2.5);
+    key.position.set(-4, 8, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -8;
+    key.shadow.camera.right = 8;
+    key.shadow.camera.top = 8;
+    key.shadow.camera.bottom = -8;
+    this.scene.add(key);
+    const fill = new THREE.PointLight(0x6c82ff, 22, 18);
+    fill.position.set(4.5, 4, 4);
+    this.scene.add(fill);
+    const rim = new THREE.SpotLight(0xffd873, 28, 18, .42, .55);
+    rim.position.set(-5, 7, 1);
+    rim.target.position.set(-2.2, 1.7, 0);
+    this.scene.add(rim, rim.target);
+
+    this.marker = this.createMarker(white, coral, gold);
+    this.marker.position.set(-2.05, 0, 1.15);
+    this.marker.rotation.y = .22;
+    this.carr = this.createCarr(purple, white, deepGold, coral);
+    this.carr.position.set(2.05, 0, 1.15);
+    this.carr.rotation.y = -.22;
+
+    this.createDesk(-2.05, purple, gold);
+    this.createDesk(2.05, purple, gold);
+    this.createAudience();
+    this.createHaze();
   }
 
-  function addConfetti() {
+  createMarker(bodyMat, coralMat, goldMat) {
+    const group = new THREE.Group();
+    const add = (geometry, material, position, rotation) => {
+      const item = new THREE.Mesh(geometry, material);
+      if (position) item.position.set(...position);
+      if (rotation) item.rotation.set(...rotation);
+      item.castShadow = item.receiveShadow = true;
+      group.add(item);
+      return item;
+    };
+    add(new THREE.CylinderGeometry(.38, .46, 1.9, 32), bodyMat, [0, 1.15, 0]);
+    add(new THREE.SphereGeometry(.48, 24, 16), bodyMat, [0, 2.42, 0]);
+    add(new THREE.CylinderGeometry(.38, .38, .16, 24), goldMat, [0, 2.64, .01]);
+    add(new THREE.SphereGeometry(.065, 12, 8), this.mat(0x20334d, .3), [-.16, 2.45, .43]);
+    add(new THREE.SphereGeometry(.065, 12, 8), this.mat(0x20334d, .3), [.16, 2.45, .43]);
+    add(new THREE.SphereGeometry(.045, 8, 6), coralMat, [0, 2.27, .47]);
+    for (const x of [-.55, .55]) {
+      add(new THREE.CapsuleGeometry(.09, .72, 6, 10), bodyMat, [x, 1.45, .1], [0, 0, x > 0 ? -.18 : .18]);
+      add(new THREE.SphereGeometry(.12, 12, 8), this.mat(0xf1c3a4, .45), [x * 1.12, .96, .14]);
+    }
+    for (const x of [-.24, .24]) {
+      add(new THREE.CapsuleGeometry(.11, .72, 6, 10), bodyMat, [x, .28, .03]);
+      add(new THREE.BoxGeometry(.28, .12, .42), this.mat(0x24384d, .38), [x, -.1, .12]);
+    }
+    const neck = new THREE.CapsuleGeometry(.08, .22, 6, 10);
+    add(neck, coralMat, [0, 1.98, .43], [Math.PI / 2, 0, 0]);
+    this.scene.add(group);
+    return group;
+  }
+
+  createCarr(tweed, white, gold, coral) {
+    const group = new THREE.Group();
+    const add = (geometry, material, position, rotation) => {
+      const item = new THREE.Mesh(geometry, material);
+      if (position) item.position.set(...position);
+      if (rotation) item.rotation.set(...rotation);
+      item.castShadow = item.receiveShadow = true;
+      group.add(item);
+      return item;
+    };
+    add(new THREE.CapsuleGeometry(.58, 1.15, 8, 16), tweed, [0, 1.25, 0]);
+    add(new THREE.SphereGeometry(.48, 24, 16), this.mat(0xe6bd9a, .48), [0, 2.38, 0]);
+    add(new THREE.SphereGeometry(.52, 24, 12, 0, Math.PI * 2, 0, Math.PI * .55), this.mat(0xded8cb, .5), [0, 2.62, -.05]);
+    for (const x of [-.18, .18]) add(new THREE.SphereGeometry(.065, 12, 8), this.mat(0x20334d, .3), [x, 2.39, .43]);
+    for (const x of [-.35, .35]) {
+      add(new THREE.TorusGeometry(.16, .025, 8, 24), this.mat(0x202b3a, .25, .45), [x, 2.39, .44]);
+    }
+    add(new THREE.SphereGeometry(.05, 8, 6), coral, [0, 2.15, .48]);
+    add(new THREE.CapsuleGeometry(.11, .85, 6, 10), tweed, [-.67, 1.3, .1], [0, 0, -.18]);
+    add(new THREE.CapsuleGeometry(.11, .85, 6, 10), tweed, [.67, 1.3, .1], [0, 0, .18]);
+    add(new THREE.BoxGeometry(.7, .38, .08), gold, [0, 1.72, .54]);
+    add(new THREE.BoxGeometry(.72, .1, .12), white, [0, 1.42, .58]);
+    this.scene.add(group);
+    return group;
+  }
+
+  createDesk(x, purple, gold) {
+    const desk = new THREE.Group();
+    desk.position.set(x, .42, 2.02);
+    desk.rotation.y = x < 0 ? -.12 : .12;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.25, .16, 1.05), gold);
+    base.castShadow = base.receiveShadow = true;
+    desk.add(base);
+    for (const dx of [-.86, .86]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(.16, .8, .16), purple);
+      leg.position.set(dx, -.4, 0);
+      leg.castShadow = true;
+      desk.add(leg);
+    }
+    this.scene.add(desk);
+  }
+
+  createAudience() {
+    const count = reduceMotion ? 40 : 90;
+    const head = new THREE.InstancedMesh(new THREE.SphereGeometry(.12, 8, 6), this.mat(0x6d78b1, .72, .08), count);
+    const body = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.1, .28, 4, 8), this.mat(0x25346c, .65, .12), count);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * Math.PI * 2;
+      const radius = 5.1 + (i % 3) * .38;
+      const y = .55 + (i % 4) * .16;
+      dummy.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius - 1.1);
+      dummy.scale.setScalar(.85 + (i % 5) * .05);
+      dummy.updateMatrix();
+      body.setMatrixAt(i, dummy.matrix);
+      dummy.position.y += .46;
+      dummy.updateMatrix();
+      head.setMatrixAt(i, dummy.matrix);
+    }
+    body.castShadow = head.castShadow = true;
+    this.scene.add(body, head);
+  }
+
+  createHaze() {
+    const count = reduceMotion ? 30 : 100;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i += 1) {
+      positions[i * 3] = (Math.random() - .5) * 12;
+      positions[i * 3 + 1] = Math.random() * 5.5;
+      positions[i * 3 + 2] = (Math.random() - .5) * 7 - .5;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    this.haze = new THREE.Points(geometry, new THREE.PointsMaterial({
+      color: 0xffe7b0, size: .025, transparent: true, opacity: .38, depthWrite: false
+    }));
+    this.scene.add(this.haze);
+  }
+
+  setTopic(topic) {
+    this.topic = topic;
+    const colors = {
+      mesopotamia: 0xb88a3d, aegean: 0x3bb5c7, annales: 0x59ad89,
+      cinema: 0xc75d72, west: 0x8d72b8, general: 0x252d78
+    };
+    this.screenSurface.material.emissive.setHex(colors[topic] || 0x252d78);
+    this.screenSurface.material.color.setHex(colors[topic] || 0x252d78);
+  }
+
+  setState(state) {
+    this.state = state;
+    if (state === "wrong") this.cameraKick = .18;
+  }
+
+  confetti() {
     if (reduceMotion) return;
-    document.querySelectorAll(".studio-svg").forEach((svg) => {
-      const ns = "http://www.w3.org/2000/svg";
-      for (let i = 0; i < 22; i += 1) {
-        const piece = document.createElementNS(ns, "rect");
-        piece.setAttribute("class", "confetti-piece");
-        piece.setAttribute("x", String(210 + Math.random() * 580));
-        piece.setAttribute("y", String(130 + Math.random() * 85));
-        piece.setAttribute("width", "9");
-        piece.setAttribute("height", "13");
-        piece.setAttribute("rx", "2");
-        piece.setAttribute("fill", ["#ffd166", "#ff806b", "#9ee9cf", "#fff4bf", "#b99be8"][i % 5]);
-        piece.style.animationDelay = `${Math.random() * .28}s`;
-        svg.appendChild(piece);
-        window.setTimeout(() => piece.remove(), 2100);
-      }
-    });
-  }
-
-  function bindAnswerLabels() {
-    document.querySelectorAll("#answersContainer .choice-card").forEach((button, index) => {
-      button.dataset.answerLabel = answerLetters[index] || "";
-    });
-  }
-
-  document.querySelectorAll("#battleLobby, #battle").forEach((container, index) => {
-    setSvg(container, index ? "game" : "lobby");
-  });
-
-  window.addEventListener("quiz-question", (event) => {
-    const detail = event.detail || {};
-    const source = document.getElementById("qSourceTag");
-    if (source) source.hidden = true;
-    const name = document.querySelector(".speaker-name");
-    if (name) name.textContent = "א.ה. קאר";
-    setStageTopic(pickTopic(detail.text || ""), detail.text || "");
-    setStageState("idle", Boolean(detail.isBoss));
-    setTalking("carr", true);
-    typeSpeech(detail.text || "", "carr").finally(() => setTalking("carr", false));
-    if (window.innerWidth <= 700) {
-      const gameScreen = document.getElementById("screen-game");
-      if (gameScreen) gameScreen.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    if (this.confettiPoints) this.scene.remove(this.confettiPoints);
+    const count = 110;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const palette = [new THREE.Color(0xffd166), new THREE.Color(0xff806b), new THREE.Color(0x9ee9cf), new THREE.Color(0xb99be8)];
+    for (let i = 0; i < count; i += 1) {
+      positions[i * 3] = (Math.random() - .5) * 7;
+      positions[i * 3 + 1] = 3.5 + Math.random() * 3.5;
+      positions[i * 3 + 2] = (Math.random() - .5) * 4;
+      const color = palette[i % palette.length];
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
     }
-  });
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    this.confettiPoints = new THREE.Points(geometry, new THREE.PointsMaterial({
+      size: .09, vertexColors: true, transparent: true, opacity: .95
+    }));
+    this.scene.add(this.confettiPoints);
+  }
 
-  window.addEventListener("quiz-answer", (event) => {
-    const detail = event.detail || {};
+  resize() {
+    const rect = this.container.getBoundingClientRect();
+    const width = Math.max(1, rect.width);
+    const height = Math.max(1, rect.height);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    const lowPower = window.innerWidth < 700 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : 1.75));
+    this.renderer.setSize(width, height, false);
+  }
+
+  animate = () => {
+    const dt = Math.min(.033, this.clock.getDelta());
+    const elapsed = this.clock.elapsedTime;
+    if (!reduceMotion) {
+      this.marker.position.y = .75 * Math.sin(elapsed * 1.7) * .035;
+      this.carr.position.y = .4 * Math.sin(elapsed * 1.25) * .035;
+      this.backScreen.rotation.y = Math.sin(elapsed * .24) * .018;
+      if (this.haze) this.haze.rotation.y += dt * .025;
+      if (this.cameraKick > 0) this.cameraKick -= dt;
+    }
+
+    if (this.state === "wrong") {
+      const t = (elapsed % 1.4) / 1.4;
+      this.marker.rotation.z = -Math.sin(Math.min(1, t * 2.2) * Math.PI) * .9;
+      this.marker.position.y = t < .55 ? -t * .42 : -.23 + Math.sin((t - .55) / .45 * Math.PI / 2) * .23;
+    } else if (this.state === "correct") {
+      this.marker.position.y = Math.abs(Math.sin(elapsed * 5)) * .42;
+      this.marker.rotation.z = -Math.sin(elapsed * 5) * .08;
+    } else {
+      this.marker.rotation.z *= .86;
+      this.marker.position.y *= .86;
+    }
+
+    if (this.confettiPoints) {
+      const positions = this.confettiPoints.geometry.attributes.position;
+      for (let i = 0; i < positions.count; i += 1) {
+        positions.setY(i, positions.getY(i) - dt * (1.1 + i % 7 * .08));
+        positions.setX(i, positions.getX(i) + Math.sin(elapsed + i) * dt * .08);
+      }
+      positions.needsUpdate = true;
+      if (positions.getY(0) < .15) {
+        this.scene.remove(this.confettiPoints);
+        this.confettiPoints = null;
+      }
+    }
+
+    const kick = this.cameraKick ? Math.sin(elapsed * 18) * this.cameraKick : 0;
+    this.camera.position.x += (kick - this.camera.position.x) * .12;
+    this.camera.lookAt(0, 2.15, 0);
+    this.renderer.render(this.scene, this.camera);
+    requestAnimationFrame(this.animate);
+  };
+}
+
+const studios = new Map();
+
+function initStudio(container) {
+  if (!container || studios.has(container)) return;
+  try {
+    studios.set(container, new MillionaireStudio(container));
+    container.dataset.threeReady = "true";
+  } catch (error) {
+    container.classList.add("three-fallback");
+    container.dataset.threeError = error && error.message ? error.message : String(error);
+    window.__threeStudioError = error && error.message ? error.message : String(error);
+  }
+}
+
+["battleLobby", "battle"].forEach((id) => {
+  const container = document.getElementById(id);
+  if (container) initStudio(container);
+});
+
+window.addEventListener("resize", () => studios.forEach((studio) => studio.resize()));
+window.addEventListener("quiz-question", (event) => {
+  const detail = event.detail || {};
+  const source = document.getElementById("qSourceTag");
+  if (source) source.hidden = true;
+  const topic = pickTopic(detail.text || "");
+  studios.forEach((studio) => {
+    studio.setTopic(topic);
+    studio.setState("idle");
+  });
+  const name = document.querySelector(".speaker-name");
+  if (name) name.textContent = "א.ה. קאר";
+  typeSpeech(detail.text || "", "carr");
+});
+
+window.addEventListener("quiz-answer", (event) => {
+  const detail = event.detail || {};
+  typingToken += 1;
+  const output = document.getElementById("questionText");
+  if (output) output.textContent = currentQuestion;
+  const source = document.getElementById("qSourceTag");
+  if (source && detail.source) {
+    source.textContent = detail.source === "A" ? "בוחן א׳" : "בוחן ב׳";
+    source.hidden = false;
+  }
+  const name = document.querySelector(".speaker-name");
+  if (name) name.textContent = "הטוש";
+  studios.forEach((studio) => studio.setState(detail.correct ? "correct" : "wrong"));
+  if (detail.correct) studios.forEach((studio) => studio.confetti());
+});
+
+window.addEventListener("battle-answer", (event) => {
+  const correct = Boolean(event.detail?.correct);
+  studios.forEach((studio) => studio.setState(correct ? "correct" : "wrong"));
+  if (correct) studios.forEach((studio) => studio.confetti());
+});
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest("#btnSkipSpeech")) {
     typingToken += 1;
     const output = document.getElementById("questionText");
     if (output) output.textContent = currentQuestion;
-    const source = document.getElementById("qSourceTag");
-    if (source && detail.source) {
-      source.textContent = detail.source === "A" ? "בוחן א׳" : "בוחן ב׳";
-      source.hidden = false;
-    }
-    const name = document.querySelector(".speaker-name");
-    if (name) name.textContent = "הטוש";
-    setTalking("marker", true);
-    window.setTimeout(() => setTalking("marker", false), 600);
-  });
-
-  document.addEventListener("click", (event) => {
-    const button = event.target.closest("#btnSkipSpeech");
-    const bubble = event.target.closest(".open-question-block");
-    if (button || (bubble && !event.target.closest("button"))) {
-      typingToken += 1;
-      const output = document.getElementById("questionText");
-      if (output) output.textContent = currentQuestion;
-      setTalking("carr", false);
-    }
-  });
-
-  document.addEventListener("pointerover", (event) => {
-    const button = event.target.closest(".choice-card:not(:disabled)");
-    if (button && (!event.relatedTarget || !button.contains(event.relatedTarget))) playCue("select");
-  });
-
-  function playCue(kind) {
-    if (window.SoundFX?.isMuted()) return;
-    const context = window.AudioContext || window.webkitAudioContext;
-    if (!context) return;
-    const audio = getAudioContextForSfx(context);
-    if (!audio) return;
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-    const start = audio.currentTime;
-    oscillator.type = "sine";
-    const startFrequency = kind === "lock" ? 740 : kind === "tick" ? 920 : 530;
-    const endFrequency = kind === "lock" ? 980 : kind === "tick" ? 1080 : 650;
-    oscillator.frequency.setValueAtTime(startFrequency, start);
-    oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + .07);
-    gain.gain.setValueAtTime(.0001, start);
-    gain.gain.exponentialRampToValueAtTime(kind === "tick" ? .012 : .035, start + .01);
-    gain.gain.exponentialRampToValueAtTime(.0001, start + .095);
-    oscillator.connect(gain);
-    gain.connect(audio.destination);
-    oscillator.start(start);
-    oscillator.stop(start + .1);
   }
-
-  function getAudioContextForSfx(AudioContext) {
-    if (!audioContext) audioContext = new AudioContext();
-    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
-    return audioContext;
+  if (event.target.closest("#btnVoice")) {
+    voiceMuted = !voiceMuted;
+    const button = document.getElementById("btnVoice");
+    button.setAttribute("aria-pressed", String(voiceMuted));
+    button.setAttribute("aria-label", voiceMuted ? "הפעלת קול הדמויות" : "כיבוי קול הדמויות");
+    button.textContent = voiceMuted ? "🔇" : "🗣️";
   }
+});
 
-  document.addEventListener("click", (event) => {
-    if (event.target.closest("#btnVoice")) {
-      voiceMuted = !voiceMuted;
-      const button = document.getElementById("btnVoice");
-      button.setAttribute("aria-pressed", String(voiceMuted));
-      button.setAttribute("aria-label", voiceMuted ? "הפעלת קול הדמויות" : "כיבוי קול הדמויות");
-      button.textContent = voiceMuted ? "🔇" : "🗣️";
-    }
-    if (event.target.closest("#btnTimerMode")) {
-      const button = document.getElementById("btnTimerMode");
-      const enabled = button.getAttribute("aria-pressed") !== "true";
-      button.setAttribute("aria-pressed", String(enabled));
-      button.textContent = enabled ? "טיימר · 16 שניות" : "רגוע · בלי טיימר";
-      document.dispatchEvent(new CustomEvent("quiz-timer-mode", { detail: { enabled } }));
-    }
+function bindAnswerLabels() {
+  document.querySelectorAll("#answersContainer .choice-card").forEach((button, index) => {
+    button.dataset.answerLabel = answerLetters[index] || String(index + 1);
   });
+}
 
-  document.addEventListener("click", (event) => {
-    const sourceButton = event.target.closest("[data-quiz-source]");
-    if (!sourceButton) return;
-    document.querySelectorAll("[data-quiz-source]").forEach((button) => {
-      const selected = button === sourceButton;
-      button.classList.toggle("is-selected", selected);
-      button.setAttribute("aria-pressed", String(selected));
-    });
-    document.dispatchEvent(new CustomEvent("quiz-source-change", {
-      detail: { source: sourceButton.dataset.quizSource }
-    }));
-  });
-
-  window.addEventListener("battle-load", (event) => {
-    setStageState("idle", Boolean(event.detail?.final));
-  });
-  window.addEventListener("battle-answer", (event) => {
-    const correct = Boolean(event.detail?.correct);
-    setStageState(correct ? "correct" : "wrong", Boolean(event.detail?.final));
-    if (correct) addConfetti();
-  });
-
-  document.addEventListener("quiz-answer-lock", () => playCue("lock"));
-  document.addEventListener("quiz-timer-tick", () => playCue("tick"));
-  window.addEventListener("DOMContentLoaded", bindAnswerLabels);
-  new MutationObserver(bindAnswerLabels).observe(document.getElementById("answersContainer"), {
-    childList: true
-  });
-
-  function removeEmptyArticleButtons() {
-    document.querySelectorAll("article button").forEach((button) => {
-      if (!button.textContent.trim() && button.children.length === 0) button.remove();
-    });
-  }
-  removeEmptyArticleButtons();
-  new MutationObserver(removeEmptyArticleButtons).observe(document.body, {
-    childList: true,
-    subtree: true
-  });
-})();
+bindAnswerLabels();
+new MutationObserver(bindAnswerLabels).observe(document.getElementById("answersContainer"), {
+  childList: true
+});

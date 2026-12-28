@@ -122,6 +122,44 @@ body {
 #battleLobby .bt-fb,
 #battle .bt-fb { display: none !important; }
 
+#battleLobby canvas,
+#battle canvas {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.coverage-table-wrap {
+  margin-top: 10px;
+  width: 100%;
+  border: 1px solid rgba(255,218,125,.38);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(10,14,46,.72);
+}
+
+.coverage-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #f7f4ff;
+  font-size: .82rem;
+}
+
+.coverage-table th,
+.coverage-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(193,196,255,.16);
+  text-align: center;
+}
+
+.coverage-table th {
+  color: #ffe08a;
+  background: rgba(49,53,132,.58);
+  font-weight: 900;
+}
+
 .scene-progress-badge {
   z-index: 4;
   top: 10px;
