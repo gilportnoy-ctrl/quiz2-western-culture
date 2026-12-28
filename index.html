@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-theme="light">
+<html lang="he" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -1535,7 +1535,6 @@ small{font-weight:600}
         <span>עוד מצבי תרגול (דיון, מרתון, זוגות וכרטיסיות)</span>
         <span aria-hidden="true">←</span>
       </button>
-      <p class="studio-credit">נבנה על הלפטופ של גיל, מנגו וקלוד יד ביד.</p>
     </main>
 
     <!-- ============ מסך 2: 9 הנושאים ============ -->
@@ -1900,7 +1899,7 @@ window.SoundFX = (function () {
 
   const appState = {
     screen: "lobby",
-    theme: "light",
+    theme: "dark",
     timerEnabled: false,
     reducedMotion: Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
     masteredIds: new Set(),
@@ -4300,7 +4299,7 @@ window.SoundFX = (function () {
   function resizeCanvas(){}
   function init() {
     cacheDom();
-    applyTheme("light");
+    applyTheme("dark");
     bindEvents();
     updateLobbyUI();
     /* battle module loads below */
