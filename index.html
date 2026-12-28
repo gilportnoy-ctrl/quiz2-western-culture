@@ -1,161 +1,4319 @@
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5eee2">
-  <meta name="description" content="משחק הכנה למבחן אמצע השנה בתרבות המערב">
-  <title>העט שנפל — משחק הכנה למבחן</title>
-  <link rel="stylesheet" href="./styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#087f9d" />
+  <meta name="description" content="העט שנפל — שעשועון הכנה צבעוני לכל השנה בתרבות המערב." />
+  <meta property="og:title" content="העט שנפל — משחק הכנה לתרבות המערב" />
+  <meta property="og:description" content="בוחן א׳ וב׳ נפגשים במשחק תרגול צבעוני." />
+  <meta property="og:type" content="website" />
+  <title>העט שנפל — משחק הכנה לתרבות המערב</title>
+  <style>
+/* בוחן 2 · תרבות המערב — עיצוב אנושי, חם, שקט בעיניים וממוקד בלמידה */
+/* מצב כהה חם כברירת מחדל + מצב נייר בהיר */
+
+:root,
+[data-theme="dark"] {
+  --bg-page: #101012;
+  --bg-shell: #161619;
+  --bg-card: #212126;
+  --bg-card-hover: #28282f;
+  --bg-subtle: #1b1b20;
+  --border: rgba(255, 248, 235, 0.08);
+  --border-hover: rgba(255, 248, 235, 0.18);
+  --lip: #0b0b0d;
+
+  --text: #f3efe6;
+  --text-sub: #aba59a;
+  --text-muted: #7c776e;
+
+  --gold: #e4a838;
+  --gold-hover: #eeb64c;
+  --gold-lip: #a57316;
+  --gold-ink: #19140a;
+  --gold-soft: rgba(228, 168, 56, 0.14);
+
+  --sage: #52a378;
+  --sage-lip: #357352;
+  --sage-soft: rgba(82, 163, 120, 0.16);
+  --sage-text: #86d4aa;
+
+  --terra: #dc6e53;
+  --terra-soft: rgba(220, 110, 83, 0.15);
+  --terra-text: #f39c86;
+
+  --focus: #e4a838;
+  --backdrop: rgba(0, 0, 0, 0.62);
+}
+
+[data-theme="light"] {
+  --bg-page: #e8e2d5;
+  --bg-shell: #f7f3ea;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0ebe0;
+  --bg-subtle: #efeae0;
+  --border: rgba(28, 25, 23, 0.1);
+  --border-hover: rgba(28, 25, 23, 0.22);
+  --lip: #dad3c5;
+
+  --text: #1c1917;
+  --text-sub: #57534e;
+  --text-muted: #857f78;
+
+  --gold: #d98a1b;
+  --gold-hover: #c57b14;
+  --gold-lip: #9a5e0a;
+  --gold-ink: #ffffff;
+  --gold-soft: rgba(217, 138, 27, 0.12);
+
+  --sage: #2e7d54;
+  --sage-lip: #1e583a;
+  --sage-soft: rgba(46, 125, 84, 0.11);
+  --sage-text: #1f5e3d;
+
+  --terra: #c65338;
+  --terra-soft: rgba(198, 83, 56, 0.11);
+  --terra-text: #9e3921;
+
+  --focus: #c57b14;
+  --backdrop: rgba(28, 25, 23, 0.42);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  font-family: "Rubik", "Heebo", -apple-system, BlinkMacSystemFont, "SF Hebrew", "Arial Hebrew", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg-page);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-page);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* מעטפת האפליקציה */
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-shell);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+  position: relative;
+}
+
+/* סרגל עליון שקט ומינימליסטי */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px 8px;
+  background: var(--bg-shell);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-start {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.wordmark-main {
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.wordmark-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.nav-back-btn {
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-back-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+
+.topbar-mode-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.circle-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.circle-icon-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+
+.circle-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* מסכים — ריווח נדיב ושקט */
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  padding: 10px 20px 24px;
+  gap: 18px;
+}
+
+.screen.is-active {
+  display: flex;
+}
+
+/* ============ מסך 1: לובי אנושי ונקי ============ */
+.lobby-scene-card {
+  position: relative;
+  width: 100%;
+  height:clamp(140px,26svh,240px);
+  border-radius:14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.lobby-scene-card canvas,.scene-frame canvas{width:100%;height:100%;display:block}
+
+.scene-progress-badge {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(16, 16, 18, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #f3efe6;
+  font-size: 0.78rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.lobby-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 2px 0;
+}
+
+.lobby-title {
+  margin: 0;
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+
+.lobby-subtitle {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+
+/* כפתור Play ראשי עם תחושת לחיצה פיזית */
+.btn-primary-tactile {
+  width: 100%;
+  min-height: 62px;
+  padding: 14px 20px;
+  border-radius: 18px;
+  border: none;
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: 0 4px 0 var(--gold-lip);
+  font-size: 1.14rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+}
+
+.btn-primary-tactile:hover {
+  background: var(--gold-hover);
+}
+
+.btn-primary-tactile:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--gold-lip);
+}
+
+.btn-primary-sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.82;
+}
+
+/* 3 אריחים נקיים למצבים הראשיים */
+.lobby-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.lobby-tile {
+  min-height: 82px;
+  padding: 13px 10px;
+  border-radius: 17px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  box-shadow: 0 3px 0 var(--lip);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: right;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.lobby-tile:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+}
+
+.lobby-tile:active {
+  transform: translateY(2px);
+}
+
+.tile-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.tile-hint {
+  font-size: 0.77rem;
+  color: var(--text-sub);
+  font-weight: 500;
+}
+
+.more-modes-trigger {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.more-modes-trigger:hover {
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+/* ============ מגירה תחתונה נקייה (Bottom Sheet) ============ */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bottom-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 82vh;
+  background: var(--bg-shell);
+  border-top: 1px solid var(--border-hover);
+  border-radius: 24px 24px 0 0;
+  padding: 16px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4px;
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.sheet-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-row-btn {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 15px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: right;
+  transition: background 0.14s ease;
+}
+
+.sheet-row-btn:hover {
+  background: var(--bg-card-hover);
+}
+
+.sheet-row-btn.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.sheet-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sheet-row-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.sheet-row-sub {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+}
+
+.quiet-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+/* ============ מסך 2: 9 הנושאים — שורות נקיות ולחיצות ============ */
+.clean-topics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.topic-clean-btn {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: right;
+  transition: background 0.14s ease, transform 0.08s ease;
+}
+
+.topic-clean-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+}
+
+.topic-clean-btn:active {
+  transform: scale(0.992);
+}
+
+.topic-num-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--text-sub);
+  font-size: 0.84rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topic-clean-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.topic-clean-title {
+  font-size: 0.97rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.mini-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-bar-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.mini-bar-fill {
+  height: 100%;
+  background: var(--sage);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.topic-clean-count {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ============ מסך 3: בוחן 2 · תרבות המערב — נקי וממוקד בשאלה ============ */
+.screen-game {
+  padding-top: 4px;
+  gap: 14px;
+}
+
+.flight-status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.flight-progress-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.flight-progress-fill {
+  height: 100%;
+  width: 10%;
+  background: var(--gold);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.streak-chip {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--gold);
+  background: var(--gold-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.hearts-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.heart-svg {
+  width: 17px;
+  height: 17px;
+  fill: var(--terra);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.heart-svg.is-lost {
+  opacity: 0.18;
+  transform: scale(0.86);
+}
+
+.timer-slim {
+  width: 100%;
+  height: 4px;
+  background: var(--bg-card);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: -6px;
+}
+
+.timer-slim-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--gold);
+  transition: width 0.09s linear;
+}
+
+.timer-slim-fill.is-low {
+  background: var(--terra);
+}
+
+.scene-frame {
+  width: 100%;
+  height:clamp(140px,26svh,240px);
+  border-radius:14px;position:relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.scene-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+/* השאלה יושבת חופשית ודומיננטית בלי קופסה מסביבה! */
+.open-question-block {
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.kicker-line {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kicker-repeat {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.question-hero-text {
+  margin: 0;
+  font-size: clamp(1.24rem, 4.9vw, 1.52rem);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* תשובות נקיות עם שפה תחתונה עדינה — בלי קופסאות אות פנימיות */
+.choices-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.choice-card {
+  width: 100%;
+  min-height: 52px;
+  padding: 15px 16px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--lip);
+  background: var(--bg-card);
+  text-align: right;
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--text);
+  transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.choice-card:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+}
+
+.choice-card:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.choice-card.is-correct {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+  border-bottom-color: var(--sage-lip);
+  font-weight: 700;
+}
+
+.choice-card.is-wrong {
+  background: var(--terra-soft);
+  border-color: var(--terra);
+  border-bottom-color: var(--terra);
+  color: var(--text-sub);
+}
+
+.choice-card.is-hidden {
+  display: none;
+}
+
+/* משוב אנושי קצר בתחתית */
+.calm-feedback {
+  padding: 14px 16px;
+  border-radius: 17px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calm-feedback.is-ok {
+  border-right: 4px solid var(--sage);
+}
+
+.calm-feedback.is-warn {
+  border-right: 4px solid var(--terra);
+}
+
+.calm-explain {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.52;
+  color: var(--text);
+}
+
+.btn-continue {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  border: none;
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: 0 3px 0 var(--gold-lip);
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.btn-continue:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--gold-lip);
+}
+
+/* ============ מסך 4: בונה מושגים — דף אחד זורם ונקי! ============ */
+.picker-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.clean-picker-pill {
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clean-picker-pill:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+
+.step-segments {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  max-width: 140px;
+}
+
+.step-seg {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  transition: background 0.2s ease;
+}
+
+.step-seg.is-active {
+  background: var(--gold);
+}
+
+.step-seg.is-done {
+  background: var(--sage);
+}
+
+/* דף המושג הזורם — כמו פסקה אנושית נקייה במחברת בחינה */
+.notebook-sheet {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notebook-term {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.notebook-paragraph {
+  margin: 0;
+  font-size: 0.97rem;
+  line-height: 1.68;
+  color: var(--text);
+}
+
+.notebook-empty {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* טיוטת התשובה מקופלת — נפתחת רק כשהמושג הושלם או בלחיצה */
+.concept-draft summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  padding: 2px 0;
+}
+
+.concept-draft summary::-webkit-details-marker {
+  display: none;
+}
+
+.concept-draft .draft-count {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.concept-draft .notebook-paragraph {
+  margin-top: 10px;
+}
+
+.sentence-fresh {
+  color: var(--sage-text);
+}
+
+.step-question-label {
+  margin: 4px 2px -4px;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.gentle-hint {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--terra-text);
+  min-height: 1.2em;
+}
+
+/* ============ מסך 5: מעבדת דיון — צעד אחד בכל פעם ============ */
+/* ציטוט המקור הוא חלק מהשאלה עצמה: טקסט ראשי, גדול ובניגודיות מלאה */
+.quote-sheet {
+  margin: 0;
+  padding: 18px 18px 20px;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hover);
+  border-right: 5px solid var(--gold);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  font-size: 1.13rem;
+  font-weight: 600;
+  line-height: 1.72;
+  color: var(--text);
+}
+
+.quote-sheet::before {
+  content: "קטע המקור";
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+}
+
+/* התשובות צמודות לשאלה — בלי חלל ריק ענק באמצע המסך */
+#screen-lab {
+  gap: 16px;
+}
+
+#screen-lab .choices-stack {
+  margin-top: 2px;
+}
+
+/* ============ מסך 6: שליף — בולטים אווריריים וקלים לסריקה ============ */
+.pills-scroll {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.pills-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.pill-tab {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pill-tab[aria-selected="true"],
+.pill-tab.is-selected {
+  background: var(--gold);
+  color: var(--gold-ink);
+  border-color: transparent;
+}
+
+.cheat-lead {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.52;
+  color: var(--text);
+  padding: 2px 2px;
+}
+
+.cheat-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cheat-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cheat-block-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.cheat-bullets {
+  margin: 0;
+  padding-right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  line-height: 1.56;
+  color: var(--text);
+}
+
+.cheat-trap-note {
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: var(--terra-soft);
+  border-right: 3px solid var(--terra);
+  font-size: 0.89rem;
+  line-height: 1.52;
+  color: var(--text);
+}
+
+/* ============ מסך 7: התאמת זוגות — 4 זוגות מרווחים ============ */
+.match-columns {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 10px;
+}
+
+.match-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-card {
+  width: 100%;
+  min-height: 68px;
+  padding: 11px 13px;
+  border-radius: 15px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  text-align: right;
+  font-size: 0.89rem;
+  font-weight: 600;
+  line-height: 1.36;
+  display: flex;
+  align-items: center;
+  transition: background 0.14s ease, border-color 0.14s ease, opacity 0.2s ease;
+}
+
+.match-card.is-selected {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.match-card.is-matched {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+  opacity: 0.48;
+  cursor: default;
+}
+
+.match-card.is-mismatch {
+  border-color: var(--terra);
+  background: var(--terra-soft);
+}
+
+.match-status-line {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-sub);
+  line-height: 1.48;
+  min-height: 2.6em;
+}
+
+/* ============ מסך 8: כרטיסיות זיכרון ============ */
+.recall-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 20px;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.recall-q {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 800;
+  line-height: 1.42;
+}
+
+.recall-reveal {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recall-a {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--sage-text);
+}
+
+.recall-exp {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.52;
+  color: var(--text-sub);
+}
+
+.recall-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-soft-ok {
+  min-height: 52px;
+  border-radius: 15px;
+  border: 1px solid var(--sage);
+  background: var(--sage-soft);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.btn-soft-again {
+  min-height: 52px;
+  border-radius: 15px;
+  border: 1px solid var(--terra);
+  background: var(--terra-soft);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+/* ============ מסך 9: סיכום גיחה ============ */
+.summary-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary-numbers {
+  display: flex;
+  gap: 10px;
+}
+
+.num-pill-box {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 11px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.num-big {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.num-caption {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.missed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.missed-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-right: 3px solid var(--terra);
+  border-radius: 16px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.missed-q {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.missed-a {
+  margin: 0;
+  font-size: 0.89rem;
+  font-weight: 700;
+  color: var(--sage-text);
+}
+
+.missed-exp {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--text-sub);
+}
+
+.btn-quiet {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.btn-quiet:hover {
+  background: var(--bg-card-hover);
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ===== v2 skills override: Emil + Impeccable + Taste + Polish-17 + DeepSeek ===== */
+:root,[data-theme="dark"]{
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --bg-page:#14100c; --bg-shell:#1a1510; --bg-card:#241c14; --bg-card-hover:#2e2419; --bg-subtle:#1f1811;
+  --border:rgba(245,236,220,.16); --border-hover:rgba(245,236,220,.28); --lip:#0d0a07;
+  --text:#f5ecdc; --text-sub:#c9bca8; --text-muted:#a2937c;
+  --gold:#e0a63c; --gold-hover:#ecb654; --gold-lip:#9a6a18; --gold-ink:#1d1508; --gold-soft:rgba(224,166,60,.14);
+  --sage:#9bbf7a; --sage-text:#b7d69a; --terra:#e07a5f; --terra-text:#f0a58f; --focus:#ecb654;
+}
+html,body{overflow-x:clip}
+body{min-height:100svh;font-variant-numeric:tabular-nums slashed-zero}
+.screen{min-height:100svh}
+.app-shell{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+*{min-inline-size:0}
+button,[role="button"]{white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:manual;letter-spacing:0;text-transform:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform 160ms var(--ease-out),background-color 140ms var(--ease-out),border-color 140ms var(--ease-out),color 140ms var(--ease-out)}
+.choice-card{text-align:start;white-space:normal;overflow-wrap:break-word;text-wrap:pretty;line-height:1.55;position:relative;min-height:52px;border-radius:14px}
+.btn-continue,.btn-primary-tactile,.clean-picker-pill{white-space:nowrap}
+@media (max-width:360px){.btn-continue,.btn-primary-tactile{white-space:normal}}
+@media (prefers-reduced-motion:no-preference){
+  .choice-card:active:not(:disabled){transform:scale(.985)}
+  button:active{transform:scale(.97)}
+  .choice-card:active{transform:scale(.985)}
+}
+@media (hover:hover) and (pointer:fine){.choice-card:hover:not(:disabled){background:var(--bg-card-hover);transform:translateY(-1px)}}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.lobby-title,.question-hero-text,.summary-hero{font-family:"Frank Ruhl Libre","Noto Serif Hebrew",serif;font-weight:900;letter-spacing:0;text-wrap:balance}
+.question-hero-text{font-size:clamp(1.45rem,1.15rem + 1.6vw,2.1rem);line-height:1.4}
+.lobby-title{font-size:clamp(2rem,6vw,2.8rem);line-height:1.15}
+.lobby-subtitle,.calm-explain{font-weight:500;line-height:1.55}
+small{font-weight:600}
+.choice-card.is-correct{border-color:var(--sage);background:rgba(155,191,122,.14)}
+.choice-card.is-wrong{border-color:var(--terra);background:rgba(224,122,95,.14)}
+.choice-card.is-correct::after{content:"✓";position:absolute;inset-inline-end:.75rem;top:50%;transform:translateY(-50%);color:var(--sage-text);font-weight:800;pointer-events:none}
+.choice-card.is-wrong::after{content:"✕";position:absolute;inset-inline-end:.75rem;top:50%;transform:translateY(-50%);color:var(--terra-text);font-weight:800;pointer-events:none}
+.flight-progress-fill{background:var(--gold);transition:inline-size 240ms var(--ease-out),width 240ms var(--ease-out)}
+.scene-progress-badge,.flight-progress-track{direction:ltr;unicode-bidi:isolate}
+.scene-progress-badge{font-variant-numeric:tabular-nums slashed-zero}
+.choices-stack>*{animation:choice-in 320ms var(--ease-out) both}
+.choices-stack>*:nth-child(2){animation-delay:40ms}.choices-stack>*:nth-child(3){animation-delay:80ms}.choices-stack>*:nth-child(4){animation-delay:120ms}
+@keyframes choice-in{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.choices-stack>*{animation:choice-fade 200ms ease both}@keyframes choice-fade{from{opacity:.4}to{opacity:1}}}
+#battle,#battleLobby{position:relative;height:100%;overflow:hidden;background:#241c14}
+#battle canvas,#battle .bt-fb,#battleLobby canvas,#battleLobby .bt-fb{display:block;width:100%;height:100%}
+#battle .bt-label,#battleLobby .bt-label{position:absolute;bottom:4px;translate:-50% 0;white-space:nowrap;font:700 17px "Frank Ruhl Libre",serif;color:#f5ecdc}
+#battle .bt-label[hidden],#battleLobby .bt-label[hidden]{display:none}
+.bt-fb g{transform-box:fill-box;transform-origin:50% 100%}
+.bt-fb[data-s=win] .foe{transform:rotate(-80deg)}
+.bt-fb[data-s=lose] .hero{transform:rotate(18deg)}
+.choice-card{padding-inline-end:2.75rem}
+  /* צבעוניות חמה ועליזה: נייר, מרווה, אפרסק, צהוב ושמים. */
+  :root, [data-theme="light"] {
+    --bg-page: #dcebe2;
+    --bg-shell: #fff8eb;
+    --bg-card: #fffdf6;
+    --bg-card-hover: #fff0d6;
+    --bg-subtle: #f7e9d9;
+    --border: rgba(91, 104, 79, .16);
+    --border-hover: rgba(91, 104, 79, .3);
+    --lip: #e6d5bd;
+    --text: #383d35;
+    --text-sub: #59695b;
+    --text-muted: #788273;
+    --gold: #f0b747;
+    --gold-hover: #f7c95f;
+    --gold-lip: #c88925;
+    --gold-ink: #41300d;
+    --gold-soft: rgba(240, 183, 71, .2);
+    --sage: #79b795;
+    --sage-lip: #548b6b;
+    --sage-soft: rgba(121, 183, 149, .2);
+    --sage-text: #38664b;
+    --terra: #e98d76;
+    --terra-soft: rgba(233, 141, 118, .18);
+    --terra-text: #a44f3c;
+    --focus: #e18b60;
+    --backdrop: rgba(56, 61, 53, .42);
+  }
+  body {
+    background:
+      radial-gradient(ellipse at 12% 9%, rgba(255,255,255,.82), transparent 34rem),
+      radial-gradient(ellipse at 90% 30%, rgba(241,203,131,.2), transparent 29rem),
+      var(--bg-page);
+  }
+  .app-shell { background: linear-gradient(180deg, #fffaf0, #fff5e8); }
+  .lobby-scene-card, .scene-frame {
+    border: 2px solid rgba(255,255,255,.9);
+    border-radius: 24px;
+    box-shadow: 0 15px 34px rgba(89, 104, 82, .18);
+    background: linear-gradient(180deg, #c9e6e2 0%, #e4efcf 62%, #f5d6a8 100%);
+  }
+  .lobby-title { color: #4a745a; }
+  .app-shell { max-width: 620px; }
+  .lobby-scene-card { height: clamp(190px, 30svh, 300px); }
+  #battle, #battleLobby {
+    border-radius: 22px;
+    background: linear-gradient(180deg, #c9e6e2 0%, #e4efcf 62%, #f5d6a8 100%);
+  }
+  #battle canvas, #battleLobby canvas { border-radius: inherit; }
+  .lobby-intro { padding: 8px 6px 2px; }
+  .lobby-title { font-size: clamp(2.15rem, 8vw, 3.2rem); line-height: 1.08; }
+  .lobby-title span { color: #e48669; }
+  .lobby-subtitle { max-width: 40ch; margin-inline: auto; }
+  .lobby-tile { transition: transform 170ms ease, box-shadow 170ms ease; }
+  .lobby-tile:hover { transform: translateY(-3px) rotate(-.5deg); }
+  .scene-progress-badge {
+    color: #405c4c;
+    background: rgba(255, 250, 239, .9);
+    border: 1px solid rgba(255,255,255,.9);
+  }
+  .marker-stage-fallback {
+    position: absolute;
+    z-index: 2;
+    inset-inline-end: 22%;
+    bottom: 12%;
+    width: 52px;
+    height: 118px;
+    border-radius: 19px 19px 12px 12px;
+    background: linear-gradient(90deg, #e58d70, #f8b18f 55%, #de866b);
+    box-shadow: 0 7px 0 #b66955, 0 16px 18px rgba(55, 67, 55, .22);
+    transform-origin: 50% 100%;
+    animation: marker-idle 1.8s ease-in-out infinite;
+  }
+  .marker-stage-fallback::before {
+    content: "";
+    position: absolute;
+    inset: -14px 0 auto;
+    height: 18px;
+    border-radius: 7px 7px 3px 3px;
+    background: #78aa89;
+    box-shadow: inset 0 3px rgba(255,255,255,.35);
+  }
+  .marker-stage-fallback::after {
+    content: "•  •";
+    position: absolute;
+    top: 37px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #39443b;
+    font-size: 15px;
+    letter-spacing: 3px;
+    white-space: nowrap;
+    text-shadow: 0 10px 0 #39443b;
+  }
+  @keyframes marker-idle { 50% { transform: translateY(-8px) rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .lobby-tile { transition: none; }
+    .marker-stage-fallback { animation: none; }
+  }
+  .lobby-tile:nth-child(1) { background: #e2f0e2; }
+  .lobby-tile:nth-child(2) { background: #fff0cc; }
+  .lobby-tile:nth-child(3) { background: #fbe2d8; }
+  .btn-primary-tactile {
+    box-shadow: 0 5px 0 var(--gold-lip), 0 10px 20px rgba(182, 128, 40, .18);
+    transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+  }
+  .btn-primary-tactile:hover { transform: translateY(-2px); filter: saturate(1.12); }
+  .lobby-tile, .choice-card, .clean-picker-pill, .sheet-row-btn {
+    border-radius: 18px;
+    box-shadow: 0 3px 0 rgba(98, 97, 72, .1);
+  }
+  .choice-card:hover:not(:disabled) { transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary-tactile, .choice-card { transition: none; }
+  }
+  </style>
+  <link rel="stylesheet" href="./studio.css" />
 </head>
 <body>
   <div class="app-shell">
-    <div class="stage-shell" id="stage-shell" aria-label="אולפן משחק תלת־ממדי">
-      <canvas id="stage-canvas" aria-hidden="true"></canvas>
-      <div class="stage-fallback" id="stage-fallback" hidden aria-hidden="true">
-        <div class="fallback-light light-one"></div>
-        <div class="fallback-light light-two"></div>
-        <div class="fallback-marker" id="fallback-marker"><span></span></div>
+    <!-- סרגל עליון שקט ללא כפילויות -->
+    <header class="topbar" role="banner">
+      <div class="topbar-start">
+        <button type="button" id="btnBackLobby" class="nav-back-btn" aria-label="חזרה למסך הראשי" hidden>
+          <span aria-hidden="true">→</span>
+          <span>חזרה</span>
+        </button>
+        <div id="lobbyWordmark" class="wordmark">
+          <span class="wordmark-main">העט שנפל</span>
+        </div>
+        <span id="modeTopLabel" class="topbar-mode-label" hidden></span>
       </div>
-      <div class="stage-caption">
-        <span class="stage-lamp" aria-hidden="true"></span>
-        <span id="stage-caption">אולפן ההכנה · אמצע השנה</span>
-      </div>
-    </div>
 
-    <header class="topbar">
-      <a class="wordmark" href="./index.html" aria-label="חזרה למסך הבית">
-        <span class="wordmark-icon" aria-hidden="true">✦</span>
-        <span>העט שנפל</span>
-      </a>
-      <div class="topbar-tools">
-        <button class="quiet-button" id="voice-toggle" type="button" aria-pressed="false" title="הפעלת הקראה בקול">🔊 הקראה כבויה</button>
-        <button class="icon-button" id="sound-toggle" type="button" aria-label="השתקת צלילים" aria-pressed="false">♫</button>
+      <div class="topbar-end">
+        <button type="button" id="btnTheme" class="circle-icon-btn" aria-label="החלפה למצב בהיר">
+          <svg id="iconSun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="btnSound" class="circle-icon-btn" aria-label="כיבוי צלילים" aria-pressed="false">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button type="button" id="btnVoice" class="circle-icon-btn studio-voice-toggle" aria-label="כיבוי קול הדמויות" aria-pressed="false">🗣️</button>
       </div>
     </header>
 
-    <main class="main-content">
-      <section class="screen lobby-screen" id="lobby-screen">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> משחק הכנה למבחן אמצע השנה</div>
-        <h1>השאלות באות מכל הכיוונים.<br><span>הטוש מוכן.</span></h1>
-        <p class="intro-copy">בוחן א׳ ובוחן ב׳ נפגשים בסבב מעורבב. טועים, לומדים, קמים וממשיכים.</p>
+    <!-- ============ מסך 1: לובי רגוע ונקי ============ -->
+    <main id="screen-lobby" class="screen is-active" aria-label="מסך ראשי">
+      <div class="lobby-scene-card">
+        <div id="battleLobby" aria-hidden="true"></div>
+        <span id="lobbyBadgeProgress" class="scene-progress-badge">0 שאלות נלמדו</span>
+      </div>
 
-        <div class="host-card">
-          <div class="host-avatar" aria-hidden="true">א״ק</div>
-          <div class="host-copy">
-            <span class="host-name">א.ה. קאר · המנחה</span>
-            <p class="speech-bubble" id="host-line" aria-live="polite">ברוכים הבאים. עשרים שאלות, ואז נבדוק אם פרופ׳ גורף באמת יודע להסביר את ההיסטוריה.</p>
-          </div>
-        </div>
+      <div class="lobby-intro">
+        <h1 class="lobby-title">כל השנה.<br><span>באולפן אחד.</span></h1>
+        <p class="lobby-subtitle">שעשועון חי על חומר הקורס. שאלות המקור נשארות כמו שהן — טעות מפילה את הטוש, ואז ממשיכים ללמוד.</p>
+      </div>
 
-        <div class="round-facts" aria-label="פרטי המשחק">
-          <div><strong>20</strong><span>שאלות בסבב</span></div>
-          <div><strong>5</strong><span>אתגרי בוס בסוף</span></div>
-          <div><strong>∞</strong><span>אפשר להמשיך ללמוד</span></div>
-        </div>
+      <div class="quiz-source-picker" role="group" aria-label="בחירת מאגר שאלות">
+        <button type="button" class="source-pill is-selected" data-quiz-source="all" aria-pressed="true">כל השנה · מעורבב</button>
+        <button type="button" class="source-pill" data-quiz-source="A" aria-pressed="false">בוחן א׳</button>
+        <button type="button" class="source-pill" data-quiz-source="B" aria-pressed="false">בוחן ב׳</button>
+      </div>
 
-        <button class="primary-button start-button" id="start-round" type="button">
-          <span>מתחילים סבב</span><span class="button-arrow" aria-hidden="true">←</span>
+      <button type="button" id="btnPlaySmart" class="btn-primary-tactile">
+        <span>התחל לשחק</span>
+        <span class="btn-primary-sub">20 שאלות מעורבבות + אתגר בוס ←</span>
+      </button>
+
+      <div class="lobby-tiles" aria-label="כלים מרכזיים">
+        <button type="button" id="btnOpenTopics" class="lobby-tile">
+          <span class="tile-name">נושאים</span>
+          <span class="tile-hint">נושאי הקורס</span>
         </button>
-        <p class="small-note">טעות לא מסיימת את המשחק. היא רק מפילה את הטוש לרגע.</p>
-      </section>
 
-      <section class="screen play-screen" id="play-screen" hidden>
-        <div class="game-hud">
-          <div class="hud-round">
-            <span class="hud-kicker" id="round-label">סבב 1</span>
-            <strong id="question-count">שאלה 1 מתוך 20</strong>
-          </div>
-          <div class="hud-score">
-            <span><small>ניקוד</small><strong id="score-value">0</strong></span>
-            <span><small>רצף</small><strong id="streak-value">0</strong></span>
-          </div>
-        </div>
-        <div class="progress-track" role="progressbar" aria-label="התקדמות בסבב" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
-          <div class="progress-fill" id="progress-fill"></div>
-        </div>
+        <button type="button" id="btnOpenConcepts" class="lobby-tile">
+          <span class="tile-name">מושגים</span>
+          <span class="tile-hint">מרכיבים תשובה מלאה</span>
+        </button>
 
-        <div class="host-card compact-host">
-          <div class="host-avatar" aria-hidden="true">א״ק</div>
-          <div class="host-copy">
-            <span class="host-name">א.ה. קאר · המנחה</span>
-            <p class="speech-bubble" id="question-intro" aria-live="polite">הנה השאלה הבאה.</p>
-          </div>
-        </div>
+        <button type="button" id="btnOpenCheat" class="lobby-tile">
+          <span class="tile-name">שליף</span>
+          <span class="tile-hint">סיכום מהיר</span>
+        </button>
+      </div>
 
-        <article class="question-card" id="question-card">
-          <div class="question-context" id="question-context" hidden></div>
-          <h2 class="visually-hidden" id="question-text" aria-hidden="true"></h2>
-          <div class="choice-grid" id="choice-area"></div>
-          <div class="map-area" id="map-area" hidden>
-            <p class="interaction-hint">בחרו נקודה על המפה</p>
-            <div class="map-board" id="map-board" role="group" aria-label="מפת העולם">
-              <svg class="map-art" viewBox="0 0 1000 500" aria-hidden="true">
-                <path d="M92 106 137 70 199 73 228 98 264 104 286 136 258 152 243 186 215 198 201 235 173 229 161 204 128 191 119 165 88 150Z"/>
-                <path d="M244 247 278 229 305 248 312 278 300 308 293 346 277 381 262 358 258 322 244 292Z"/>
-                <path d="M430 132 451 117 471 124 476 138 459 148 440 145Z"/>
-                <path d="M449 157 478 150 499 169 506 204 496 239 481 274 462 266 450 234 438 201Z"/>
-                <path d="M473 113 525 93 578 100 618 91 666 103 710 117 746 144 728 166 698 169 681 188 644 183 622 204 592 194 567 171 540 170 521 151 492 150Z"/>
-                <path d="M702 250 737 242 767 255 778 278 756 291 727 284 708 269Z"/>
-                <path d="M423 350 470 339 523 344 579 339 627 352 613 374 558 383 499 379 453 373Z"/>
-              </svg>
-            </div>
-          </div>
-          <div class="matching-area" id="matching-area" hidden>
-            <p class="interaction-hint">בחרו מושג ואז את ההתאמה שלו</p>
-            <div class="matching-board">
-              <div class="matching-column" id="match-left" aria-label="מושגים"></div>
-              <div class="matching-column" id="match-right" aria-label="התאמות"></div>
-            </div>
-            <p class="match-progress" id="match-progress" aria-live="polite"></p>
-            <button class="secondary-button match-submit" id="submit-matching" type="button" disabled>בדיקת ההתאמות</button>
-          </div>
-          <div class="flashcard-area" id="flashcard-area" hidden>
-            <button class="secondary-button reveal-button" id="reveal-card" type="button">חושבים על התשובה ואז חושפים</button>
-            <div class="flashcard-answer" id="flashcard-answer" hidden></div>
-            <div class="flashcard-rating" id="flashcard-rating" hidden>
-              <button class="choice-button self-rating" id="recall-correct" type="button">שלפתי נכון</button>
-              <button class="choice-button self-rating" id="recall-missed" type="button">עוד לתרגל</button>
-            </div>
-          </div>
-          <div class="feedback-panel" id="feedback-panel" hidden aria-live="polite">
-            <div class="feedback-title" id="feedback-title"></div>
-            <p id="explanation-text"></p>
-          </div>
-          <button class="primary-button next-button" id="next-question" type="button" hidden>לשאלה הבאה <span aria-hidden="true">←</span></button>
-        </article>
-      </section>
-
-      <section class="screen boss-result-screen" id="boss-result-screen" hidden>
-        <div class="result-badge" id="boss-result-badge">קרב הבוס הסתיים</div>
-        <h2 id="boss-result-title"></h2>
-        <p class="result-copy" id="boss-result-copy"></p>
-        <div class="result-score"><strong id="boss-score"></strong><span>תשובות נכונות מתוך 5</span></div>
-        <div class="result-actions">
-          <button class="primary-button" id="continue-round" type="button">ממשיכים לסבב הבא <span aria-hidden="true">←</span></button>
-          <button class="secondary-button" id="finish-session" type="button">מספיק להיום</button>
-        </div>
-      </section>
-
-      <section class="screen summary-screen" id="summary-screen" hidden>
-        <div class="eyebrow"><span class="eyebrow-dot"></span> למידה טובה נבנית מסיבוב נוסף</div>
-        <h2>הסבב שלך</h2>
-        <p class="summary-copy" id="summary-copy"></p>
-        <div class="summary-stats">
-          <div><strong id="summary-score">0</strong><span>נקודות</span></div>
-          <div><strong id="summary-correct">0</strong><span>תשובות נכונות</span></div>
-          <div><strong id="summary-streak">0</strong><span>רצף שיא</span></div>
-        </div>
-        <button class="primary-button" id="restart-game" type="button">עוד סבב <span aria-hidden="true">←</span></button>
-      </section>
+      <button type="button" id="btnOpenMoreSheet" class="more-modes-trigger">
+        <span>עוד מצבי תרגול (דיון, מרתון, זוגות וכרטיסיות)</span>
+        <span aria-hidden="true">←</span>
+      </button>
+      <p class="studio-credit">נבנה על הלפטופ של גיל, מנגו וקלוד יד ביד.</p>
     </main>
-    <footer class="footer-note">חומר אמצע השנה · שאלות מעורבבות · תרגול בלי עונש</footer>
+
+    <!-- ============ מסך 2: 9 הנושאים ============ -->
+    <section id="screen-topics" class="screen" aria-label="תשעת נושאי הבוחן">
+      <div id="topicsContainer" class="clean-topics-list"></div>
+    </section>
+
+    <!-- ============ מסך 3: בוחן 2 · תרבות המערב ============ -->
+    <section id="screen-game" class="screen screen-game" aria-label="תרגול שאלות משולב">
+      <div class="flight-status-row">
+        <div class="flight-progress-track" role="progressbar" id="flightBar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1" aria-label="התקדמות בגיחה">
+          <div id="flightBarFill" class="flight-progress-fill"></div>
+        </div>
+        <span id="hudStreak" class="streak-chip" hidden>רצף 2</span>
+        <div id="hudHearts" class="hearts-row" role="img" aria-label="לבבות שנותרו" hidden></div>
+        <button type="button" id="btnTimerMode" class="timer-mode-toggle" aria-pressed="false">רגוע · בלי טיימר</button>
+      </div>
+
+      <div id="timerWrap" class="timer-slim studio-timer" role="timer" aria-label="זמן לשאלה" hidden>
+        <span class="timer-number">16</span>
+        <div id="timerFill" class="timer-slim-fill"></div>
+      </div>
+
+      <div class="scene-frame">
+        <div id="battle" aria-hidden="true"></div>
+      </div>
+
+      <div class="open-question-block" aria-live="polite">
+        <div class="speech-card-head">
+          <span class="speaker-name">א.ה. קאר</span>
+          <button type="button" id="btnSkipSpeech" class="speech-skip">הצג שאלה מלאה</button>
+        </div>
+        <div class="kicker-line">
+          <span id="qTopicTag">נושא</span>
+          <span id="qRepeatTag" class="kicker-repeat" hidden>· סבב חיזוק</span>
+          <span id="qSourceTag" class="source-reveal" hidden></span>
+        </div>
+        <h2 id="questionText" class="question-hero-text"></h2>
+      </div>
+
+      <div id="answersContainer" class="choices-stack" role="group" aria-label="תשובות אפשריות"></div>
+
+      <div id="feedbackBox" class="calm-feedback" aria-live="polite" hidden>
+        <p id="explainText" class="calm-explain"></p>
+        <button type="button" id="btnNextGate" class="btn-continue">לשער הבא ←</button>
+      </div>
+    </section>
+
+    <!-- ============ מסך 4: בונה מושגים (25 נק׳) — פסקה אחת נקייה ============ -->
+    <section id="screen-concepts" class="screen" aria-label="בניית מושג לבוחן">
+      <div class="picker-top-row">
+        <button type="button" id="btnPickConcept" class="clean-picker-pill" aria-label="בחירת מושג אחר">
+          <span id="conceptPickerLabel">1 / 10 · החלף מושג</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div id="conceptSegments" class="step-segments" aria-hidden="true"></div>
+      </div>
+
+      <article class="notebook-sheet" aria-live="polite">
+        <h2 id="conceptTitle" class="notebook-term"></h2>
+        <details id="conceptDraft" class="concept-draft">
+          <summary>
+            <span>התשובה שנבנית</span>
+            <span id="conceptDraftCount" class="draft-count">עוד ריקה</span>
+          </summary>
+          <p id="conceptParagraph" class="notebook-paragraph"></p>
+        </details>
+      </article>
+
+      <div id="conceptStepArea" style="display:flex;flex-direction:column;gap:11px;">
+        <h3 id="conceptPrompt" class="step-question-label"></h3>
+        <div id="conceptChoices" class="choices-stack"></div>
+        <p id="conceptHint" class="gentle-hint" aria-live="polite"></p>
+      </div>
+
+      <button type="button" id="btnNextConcept" class="btn-primary-tactile" hidden>
+        <span>מושג אקראי נוסף</span>
+        <span aria-hidden="true">←</span>
+      </button>
+    </section>
+
+    <!-- ============ מסך 5: מעבדת דיון ושאלת מחקר (45 נק׳) — סעיף אחד בכל פעם ============ -->
+    <section id="screen-lab" class="screen" aria-label="מעבדת דיון ושאלת מחקר">
+      <div class="picker-top-row">
+        <button type="button" id="btnPickLab" class="clean-picker-pill" aria-label="בחירת תרחיש דיון אחר">
+          <span id="labPickerLabel">תרחיש 1 / 5</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div id="labSegments" class="step-segments" style="max-width:96px;" aria-hidden="true"></div>
+      </div>
+
+      <blockquote id="labExcerpt" class="quote-sheet"></blockquote>
+
+      <div class="open-question-block" aria-live="polite">
+        <span id="labStepKicker" class="kicker-line" style="color:var(--gold);font-weight:700;"></span>
+        <h2 id="labPrompt" class="question-hero-text" style="font-size:1.16rem;"></h2>
+      </div>
+
+      <div id="labChoices" class="choices-stack"></div>
+
+      <div id="labFeedback" class="calm-feedback is-ok" hidden>
+        <p id="labExplain" class="calm-explain"></p>
+        <button type="button" id="btnLabContinue" class="btn-continue">המשך לסעיף ב׳ ←</button>
+      </div>
+    </section>
+
+    <!-- ============ מסך 6: שליף ב-9 לשוניות ============ -->
+    <section id="screen-cheat" class="screen" aria-label="שליף ממוקד">
+      <div id="cheatTabs" class="pills-scroll" role="tablist" aria-label="נושאי השליף"></div>
+      <div id="cheatBody" style="display:flex;flex-direction:column;gap:14px;" role="tabpanel"></div>
+    </section>
+
+    <!-- ============ מסך 7: התאמת זוגות (4 זוגות מרווחים) ============ -->
+    <section id="screen-match" class="screen" aria-label="התאמת זוגות">
+      <div id="matchFilterPills" class="pills-scroll" aria-label="סינון זוגות לפי נושא"></div>
+
+      <div class="match-columns">
+        <div id="matchRightCol" class="match-stack"></div>
+        <div id="matchLeftCol" class="match-stack"></div>
+      </div>
+
+      <p id="matchStatus" class="match-status-line" aria-live="polite"></p>
+
+      <button type="button" id="btnNewMatchRound" class="btn-quiet">חלק 4 זוגות חדשים</button>
+    </section>
+
+    <!-- ============ מסך 8: כרטיסיות זיכרון ============ -->
+    <section id="screen-cards" class="screen" aria-label="כרטיסיות זיכרון">
+      <div id="cardsFilterPills" class="pills-scroll" aria-label="סינון כרטיסיות לפי נושא"></div>
+
+      <article class="recall-card" aria-live="polite">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span id="cardMeta" class="kicker-line"></span>
+          <h2 id="cardQuestion" class="recall-q"></h2>
+        </div>
+
+        <div id="cardAnswerArea" class="recall-reveal" hidden>
+          <p id="cardAnswer" class="recall-a"></p>
+          <p id="cardExplain" class="recall-exp"></p>
+        </div>
+      </article>
+
+      <button type="button" id="btnRevealCard" class="btn-primary-tactile">
+        <span>הצג תשובה</span>
+        <span class="btn-primary-sub">רווח / הקשה</span>
+      </button>
+
+      <div id="cardJudgeBtns" class="recall-actions" hidden>
+        <button type="button" id="btnCardKnew" class="btn-soft-ok">ידעתי</button>
+        <button type="button" id="btnCardAgain" class="btn-soft-again">לחזור על זה</button>
+      </div>
+    </section>
+
+    <!-- ============ מסך 9: סיום גיחה ============ -->
+    <section id="screen-summary" class="screen" aria-label="סיכום גיחה">
+      <div class="summary-hero">
+        <h2 id="summaryTitle" class="lobby-title" style="font-size:1.35rem;"></h2>
+        <p id="summarySubtitle" class="lobby-subtitle"></p>
+
+        <div class="summary-numbers">
+          <div class="num-pill-box">
+            <span id="statPassed" class="num-big">0</span>
+            <span class="num-caption">שערים</span>
+          </div>
+          <div class="num-pill-box">
+            <span id="statAccuracy" class="num-big">0%</span>
+            <span class="num-caption">דיוק</span>
+          </div>
+          <div class="num-pill-box">
+            <span id="statBestStreak" class="num-big">0</span>
+            <span class="num-caption">רצף שיא</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="summaryReviewWrap" style="display:flex;flex-direction:column;gap:10px;">
+        <h3 id="reviewHeading" class="wordmark-main"></h3>
+        <div id="summaryReviewList" class="missed-stack"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:auto;">
+        <button type="button" id="btnRetryRunMistakes" class="btn-continue" hidden>תרגל עכשיו את הטעויות ←</button>
+        <button type="button" id="btnOpenWeakCheat" class="btn-quiet" hidden></button>
+        <button type="button" id="btnPlayAgainSame" class="btn-quiet">עוד סיבוב</button>
+        <button type="button" id="btnSummaryLobby" class="btn-quiet">חזרה למסך הראשי</button>
+      </div>
+    </section>
+
+    <!-- ============ מגירה תחתונה רב-שימושית (מצבים נוספים / בחירת מושג / בחירת תרחיש) ============ -->
+    <div id="sheetBackdrop" class="sheet-backdrop" hidden>
+      <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-header">
+          <h3 id="sheetTitle" class="sheet-title">בחר</h3>
+          <button type="button" id="btnCloseSheet" class="sheet-close-btn" aria-label="סגירה">✕</button>
+        </div>
+        <div id="sheetList" class="sheet-list"></div>
+      </div>
+    </div>
   </div>
-  <canvas class="confetti-canvas" id="confetti-canvas" aria-hidden="true"></canvas>
 
   <script src="./data.js"></script>
+  <script>
+// מנוע סאונד פרוצדורלי (Web Audio API) — ללא קבצים חיצוניים
+// צליל עולה עם הרצף בתשובה נכונה, וצליל עץ נמוך ורך בשגיאה.
+
+window.SoundFX = (function () {
+  let ctx = null;
+  let muted = false;
+
+  function ensureContext() {
+    if (muted) return null;
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      ctx = new AudioCtx();
+    }
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(function () {});
+    }
+    return ctx;
+  }
+
+  function playTone(freq, startOffset, duration, type, peakGain, slideToFreq) {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime + (startOffset || 0);
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideToFreq) {
+      osc.frequency.exponentialRampToValueAtTime(slideToFreq, now + duration);
+    }
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peakGain || 0.12, now + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(c.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  // סולם פנטטוני בהיר שעולה עם כל תשובה נכונה ברצף
+  const STREAK_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5, 1174.66];
+
+  return {
+    unlock: function () {
+      ensureContext();
+    },
+
+    isMuted: function () {
+      return muted;
+    },
+
+    toggleMute: function () {
+      muted = !muted;
+      if (!muted) {
+        ensureContext();
+        playTone(659.25, 0, 0.09, "sine", 0.08);
+      }
+      return muted;
+    },
+
+    flap: function () {
+      playTone(185, 0, 0.065, "sine", 0.035, 255);
+    },
+
+    correct: function (streak) {
+      const idx = Math.max(0, Math.min((streak || 1) - 1, STREAK_SCALE.length - 1));
+      const base = STREAK_SCALE[idx];
+      playTone(base, 0, 0.16, "triangle", 0.14);
+      playTone(base * 1.25, 0.07, 0.22, "sine", 0.15);
+      if ((streak || 1) >= 3) {
+        playTone(base * 1.5, 0.13, 0.26, "sine", 0.11);
+      }
+    },
+
+    milestone: function () {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach(function (n, i) {
+        playTone(n, i * 0.075, 0.28, "triangle", 0.14);
+      });
+    },
+
+    wrong: function () {
+      // צליל נמוך, רך ולא מעניש
+      playTone(230, 0, 0.16, "triangle", 0.11, 195);
+      playTone(174.6, 0.11, 0.24, "sine", 0.11, 155);
+    },
+
+    match: function () {
+      playTone(587.33, 0, 0.12, "triangle", 0.11);
+      playTone(880.0, 0.065, 0.2, "sine", 0.12);
+    },
+
+    mismatch: function () {
+      playTone(210, 0, 0.15, "sine", 0.09, 175);
+    },
+
+    flip: function () {
+      playTone(420, 0, 0.06, "sine", 0.05, 510);
+    }
+  };
+})();
+
+  </script>
   <script src="./quiz-a-data.js"></script>
-  <script src="./audio.js"></script>
-  <script type="module" src="./app.js"></script>
+  <script>
+// מנוע המשחק וחוויית הלמידה — בוחן 2 · תרבות המערב
+// עיצוב וזרימה אנושיים: מוקד אחד בכל מסך, פסקה רציפה במושגים, סעיף אחד בכל פעם בדיון.
+
+(function () {
+  "use strict";
+
+  const DATA = window.QUIZ2_DATA;
+  const QUIZ_A = window.QUIZ1_DATA;
+  const SFX = window.SoundFX;
+  const MARATHON_SECONDS = 16;
+  let selectedSourceQuiz = null;
+
+  if (!DATA || !QUIZ_A || !SFX) {
+    throw new Error("A quiz data bank or the sound module did not load.");
+  }
+
+  const quizAQuestions = [
+    ...QUIZ_A.histQuestions,
+    ...QUIZ_A.cultureQuestions,
+    ...QUIZ_A.scholarsBioQuestions
+  ].map(function (item, index) {
+    return {
+      id: "quiz-a-" + (index + 1),
+      q: item.q,
+      options: [item.correct].concat(item.wrong),
+      correct: 0,
+      explain: item.exp,
+      sourceQuiz: "A"
+    };
+  });
+  const allQuestions = DATA.questions.map(function (question) {
+    return Object.assign({}, question, { sourceQuiz: "B" });
+  }).concat(quizAQuestions);
+
+  const topicById = {};
+  const questionsByTopic = {};
+  const questionById = {};
+
+  DATA.topics.forEach(function (t) {
+    topicById[t.id] = t;
+    questionsByTopic[t.id] = [];
+  });
+
+  allQuestions.forEach(function (q) {
+    questionById[q.id] = q;
+    if (questionsByTopic[q.topicId]) {
+      questionsByTopic[q.topicId].push(q);
+    }
+  });
+
+  const appState = {
+    screen: "lobby",
+    theme: "light",
+    timerEnabled: false,
+    reducedMotion: Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+    masteredIds: new Set(),
+    mistakeIds: new Set(),
+    completedConceptIds: new Set(),
+    completedLabIds: new Set(),
+
+    run: null,
+    lastRunConfig: { mode: "smart", topicId: null },
+    lastRunQuestionIds: [],
+    lastMatchBoardKey: "",
+    activeCheatTopicId: DATA.topics[0].id,
+
+    match: {
+      topicFilter: "all",
+      boardPairs: [],
+      selectedRightId: null,
+      selectedLeftId: null,
+      matchedIds: new Set()
+    },
+
+    cards: {
+      topicFilter: "all",
+      deck: [],
+      index: 0,
+      revealed: false
+    },
+
+    conceptForge: {
+      index: 0,
+      stepIndex: 0,
+      sentences: [],
+      started: false
+    },
+
+    lab: {
+      index: 0,
+      stage: "A", // "A" | "B"
+      started: false
+    }
+  };
+
+  const el = {};
+  function cacheDom() {
+    const ids = [
+      "btnBackLobby", "lobbyWordmark", "modeTopLabel",
+      "btnTheme", "iconSun", "iconMoon", "btnSound", "iconSoundOn", "iconSoundOff",
+      "battleLobby", "lobbyBadgeProgress", "btnPlaySmart",
+      "btnOpenTopics", "btnOpenConcepts", "btnOpenCheat", "btnOpenMoreSheet",
+      "topicsContainer",
+      "flightBar", "flightBarFill", "hudStreak", "hudHearts",
+      "timerWrap", "timerFill", "battle",
+      "qTopicTag", "qRepeatTag", "questionText", "answersContainer",
+      "feedbackBox", "explainText", "btnNextGate",
+      "btnPickConcept", "conceptPickerLabel", "conceptSegments",
+      "conceptTitle", "conceptParagraph", "conceptDraft", "conceptDraftCount", "conceptStepArea",
+      "conceptPrompt", "conceptChoices", "conceptHint", "btnNextConcept",
+      "btnPickLab", "labPickerLabel", "labSegments", "labExcerpt",
+      "labStepKicker", "labPrompt", "labChoices", "labFeedback", "labExplain", "btnLabContinue",
+      "cheatTabs", "cheatBody",
+      "matchFilterPills", "matchRightCol", "matchLeftCol", "matchStatus", "btnNewMatchRound",
+      "cardsFilterPills", "cardMeta", "cardQuestion", "cardAnswerArea", "cardAnswer", "cardExplain",
+      "btnRevealCard", "cardJudgeBtns", "btnCardKnew", "btnCardAgain",
+      "summaryTitle", "summarySubtitle", "statPassed", "statAccuracy", "statBestStreak",
+      "summaryReviewWrap", "reviewHeading", "summaryReviewList",
+      "btnRetryRunMistakes", "btnOpenWeakCheat", "btnPlayAgainSame", "btnSummaryLobby",
+      "sheetBackdrop", "sheetTitle", "btnCloseSheet", "sheetList"
+    ];
+    ids.forEach(function (id) {
+      el[id] = document.getElementById(id);
+    });
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  // ערבוב שגם מוודא שהפריט הראשון שונה מהראשון של הסבב הקודם
+  function shuffleWithDifferentFirst(items, previousFirstId, getId) {
+    const out = shuffle(items);
+    if (out.length < 2 || !previousFirstId) return out;
+    const idOf = getId || function (item) { return item.id; };
+    if (idOf(out[0]) === previousFirstId) {
+      const swapIdx = 1 + Math.floor(Math.random() * (out.length - 1));
+      const tmp = out[0];
+      out[0] = out[swapIdx];
+      out[swapIdx] = tmp;
+    }
+    return out;
+  }
+
+  // הגרלה אקראית מכל מאגר השאלות: קודם שאלות שלא היו במעוף הקודם
+  // ולא פוצחו עדיין, ורק אם המאגר נגמר מרחיבים את הבחירה בהדרגה.
+  function drawRandomQuestions(count, excludedIds, previousIds, sourceQuiz) {
+    const chosen = [];
+    const used = new Set(excludedIds || []);
+    const previous = previousIds || new Set();
+    const pool = sourceQuiz
+      ? allQuestions.filter(function (q) { return q.sourceQuiz === sourceQuiz; })
+      : allQuestions;
+    const tiers = [
+      function (q) { return !previous.has(q.id) && !appState.masteredIds.has(q.id); },
+      function (q) { return !appState.masteredIds.has(q.id); },
+      function (q) { return !previous.has(q.id); },
+      function () { return true; }
+    ];
+
+    tiers.forEach(function (accepts) {
+      if (chosen.length >= count) return;
+      shuffle(pool).forEach(function (q) {
+        if (chosen.length < count && !used.has(q.id) && accepts(q)) {
+          used.add(q.id);
+          chosen.push(q);
+        }
+      });
+    });
+
+    return chosen;
+  }
+
+  function fillMixedQuestionDeck(count, entries, excludedIds, previousIds, sourceQuiz) {
+    const chosen = entries.filter(function (entry) {
+      return !sourceQuiz || entry.q.sourceQuiz === sourceQuiz;
+    });
+    const used = new Set(excludedIds || []);
+    chosen.forEach(function (entry) { used.add(entry.q.id); });
+    const targets = sourceQuiz
+      ? { A: sourceQuiz === "A" ? count : 0, B: sourceQuiz === "B" ? count : 0 }
+      : { A: Math.ceil(count / 2), B: Math.floor(count / 2) };
+
+    ["A", "B"].forEach(function (sourceQuiz) {
+      const current = chosen.filter(function (entry) {
+        return entry.q.sourceQuiz === sourceQuiz;
+      }).length;
+      drawRandomQuestions(targets[sourceQuiz] - current, used, previousIds, sourceQuiz)
+        .forEach(function (q) {
+          used.add(q.id);
+          chosen.push({ q: q, isRepeat: false });
+        });
+    });
+
+    return chosen;
+  }
+
+  function buildBossQuestions() {
+    const harari = QUIZ_A.westThinkers.find(function (thinker) { return thinker.id === "harari"; });
+    const others = shuffle(QUIZ_A.westThinkers.filter(function (thinker) { return thinker.id !== "harari"; }));
+    const thinkers = shuffle([harari].concat(others.slice(0, 4)).filter(Boolean));
+    const names = QUIZ_A.westThinkers.map(function (thinker) { return thinker.name; });
+    return thinkers.map(function (thinker, index) {
+      const options = shuffle(names.slice());
+      return {
+        id: "boss-" + index + "-" + thinker.id,
+        q: "איזה חוקר מקושר לטענה הזאת?\n״" + thinker.shortClaim + "״",
+        options: options,
+        correct: options.indexOf(thinker.name),
+        explain: thinker.fullClaim,
+        sourceQuiz: "A",
+        isBoss: true
+      };
+    });
+  }
+
+  // מושג / תרחיש אקראי: בפתיחה ראשונה מכל המאגר, בהמשך בלי לחזור על הנוכחי
+  // ועם עדיפות למה שטרם הושלם.
+  function randomConceptIndex(includeCurrent) {
+    const current = appState.conceptForge.index;
+    let candidates = DATA.concepts
+      .map(function (con, idx) { return idx; })
+      .filter(function (idx) {
+        return (includeCurrent || idx !== current) &&
+          !appState.completedConceptIds.has(DATA.concepts[idx].id);
+      });
+    if (candidates.length === 0) {
+      candidates = DATA.concepts
+        .map(function (con, idx) { return idx; })
+        .filter(function (idx) { return includeCurrent || idx !== current; });
+    }
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function randomLabIndex(includeCurrent) {
+    const current = appState.lab.index;
+    let candidates = DATA.discussionLabs
+      .map(function (item, idx) { return idx; })
+      .filter(function (idx) {
+        return (includeCurrent || idx !== current) &&
+          !appState.completedLabIds.has(DATA.discussionLabs[idx].id);
+      });
+    if (candidates.length === 0) {
+      candidates = DATA.discussionLabs
+        .map(function (item, idx) { return idx; })
+        .filter(function (idx) { return includeCurrent || idx !== current; });
+    }
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  // ============ ניווט מסכים נקי וללא כותרות כפולות ============
+  const MODE_LABELS = {
+    topics: "9 נושאי הבוחן",
+    game: "תרגול משולב · בוחן א׳ וב׳",
+    concepts: "בונה מושגים · 25 נק׳",
+    lab: "מעבדת דיון · 45 נק׳",
+    cheat: "שליף מהיר",
+    match: "התאמת זוגות",
+    cards: "כרטיסיות זיכרון",
+    summary: "סיכום גיחה"
+  };
+
+  function showScreen(name, customLabel) {
+    closeSheet();
+    stopMarathonTimer();
+    appState.screen = name;
+
+    const screens = ["lobby", "topics", "game", "concepts", "lab", "cheat", "match", "cards", "summary"];
+    screens.forEach(function (s) {
+      const node = document.getElementById("screen-" + s);
+      if (node) node.classList.toggle("is-active", s === name);
+    });
+
+    const inLobby = name === "lobby";
+    el.btnBackLobby.hidden = inLobby;
+    el.lobbyWordmark.hidden = !inLobby;
+    el.modeTopLabel.hidden = inLobby;
+    if (!inLobby) {
+      el.modeTopLabel.textContent = customLabel || MODE_LABELS[name] || "";
+    }
+
+    if (inLobby) {
+      updateLobbyUI();
+      resizeCanvas(el.battleLobby, lobbyScene);
+    } else if (name === "topics") {
+      renderTopicsScreen();
+    } else if (name === "game") {
+      resizeCanvas(el.battle, gameScene);
+    } else if (name === "cheat") {
+      renderCheatTabs();
+      renderCheatBody();
+    } else if (name === "concepts") {
+      renderConceptScreen();
+    } else if (name === "lab") {
+      renderLabScreen();
+    } else if (name === "match") {
+      renderMatchFilterPills();
+    } else if (name === "cards") {
+      renderCardsFilterPills();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function updateLobbyUI() {
+    el.lobbyBadgeProgress.textContent = appState.masteredIds.size + " / " + allQuestions.length + " שאלות";
+  }
+
+  // ============ מגירה תחתונה (Bottom Sheet) ============
+  function openSheet(title, rows) {
+    el.sheetTitle.textContent = title;
+    el.sheetList.innerHTML = "";
+
+    rows.forEach(function (r) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sheet-row-btn" + (r.active ? " is-active" : "");
+
+      const badgeHtml = r.badge != null
+        ? '<span class="quiet-count">' + r.badge + "</span>"
+        : '<span aria-hidden="true" style="color:var(--text-muted);font-weight:700;">←</span>';
+
+      btn.innerHTML =
+        '<div class="sheet-row-main">' +
+          '<span class="sheet-row-title">' + r.title + "</span>" +
+          (r.sub ? '<span class="sheet-row-sub">' + r.sub + "</span>" : "") +
+        "</div>" +
+        badgeHtml;
+
+      btn.addEventListener("click", function () {
+        closeSheet();
+        r.onSelect();
+      });
+      el.sheetList.appendChild(btn);
+    });
+
+    el.sheetBackdrop.hidden = false;
+  }
+
+  function closeSheet() {
+    if (el.sheetBackdrop) el.sheetBackdrop.hidden = true;
+  }
+
+  function openMoreModesSheet() {
+    const mistakesCount = appState.mistakeIds.size;
+    openSheet("עוד מצבי תרגול", [
+      {
+        title: "דיון ושאלת מחקר (45 נק׳)",
+        sub: "ניתוח קטע מקור, שאלת מחקר ומבנה 3 פרקים",
+        onSelect: function () {
+          startLabAt(appState.lab.started ? appState.lab.index : randomLabIndex(true));
+          showScreen("lab");
+        }
+      },
+      {
+        title: "מרתון על זמן",
+        sub: "12 שאלות אקראיות קצובות בזמן מכל הנושאים",
+        onSelect: function () {
+          startRun({ mode: "marathon" });
+        }
+      },
+      {
+        title: "התאמת זוגות",
+        sub: "חבר מושג, חוק מצוטט או חוקר למשמעות שלו",
+        onSelect: function () {
+          initMatchBoard();
+          showScreen("match");
+        }
+      },
+      {
+        title: "כרטיסיות זיכרון",
+        sub: "ניסיון שליפה בראש לפני הצגת הפתרון",
+        onSelect: function () {
+          initFlashcards();
+          showScreen("cards");
+        }
+      },
+      {
+        title: "הטעויות שלי",
+        sub: mistakesCount > 0 ? "חזרה ממוקדת על שאלות שהתפספסו" : "תרגול מוקדי סיכון חדשים בחומר",
+        badge: mistakesCount > 0 ? String(mistakesCount) : null,
+        onSelect: function () {
+          startRun({ mode: "mistakes" });
+        }
+      }
+    ]);
+  }
+
+  // ============ מסך 2: 9 הנושאים (לחיצה על כל השורה מתחילה מיד) ============
+  function renderTopicsScreen() {
+    el.topicsContainer.innerHTML = "";
+    DATA.topics.forEach(function (topic) {
+      const qs = questionsByTopic[topic.id] || [];
+      let mastered = 0;
+      qs.forEach(function (q) {
+        if (appState.masteredIds.has(q.id)) mastered++;
+      });
+      const pct = qs.length ? Math.round((mastered / qs.length) * 100) : 0;
+      const numStr = topic.num < 10 ? "0" + topic.num : String(topic.num);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "topic-clean-btn";
+      btn.innerHTML =
+        '<span class="topic-num-circle">' + numStr + "</span>" +
+        '<div class="topic-clean-body">' +
+          '<span class="topic-clean-title">' + topic.title + "</span>" +
+          '<div class="mini-bar-wrap">' +
+            '<div class="mini-bar-track"><div class="mini-bar-fill" style="width:' + pct + '%"></div></div>' +
+            '<span class="topic-clean-count">' + mastered + "/" + qs.length + "</span>" +
+          "</div>" +
+        "</div>" +
+        '<span aria-hidden="true" style="color:var(--text-muted);font-weight:700;">←</span>';
+
+      btn.addEventListener("click", function () {
+        startRun({ mode: "topic", topicId: topic.id });
+      });
+      el.topicsContainer.appendChild(btn);
+    });
+  }
+
+  // ============ מסך 3: בוחן 2 · תרבות המערב ============
+  // כל מעוף מוגרל מחדש מכל 72 השאלות — בלי סדר קבוע ובלי לחזור על המעוף הקודם.
+  // רק טעויות פתוחות חוזרות בכוונה (חזרה מרווחת), עד 3 במעוף.
+  function buildDeckForRun(config) {
+    const previousIds = new Set(appState.lastRunQuestionIds || []);
+    const previousFirstId = appState.lastRunQuestionIds[0] || null;
+    const entryId = function (entry) { return entry.q.id; };
+
+    if (config.mode === "topic" && config.topicId) {
+      const pool = shuffleWithDifferentFirst(questionsByTopic[config.topicId] || [], previousFirstId);
+      return pool.map(function (q) { return { q: q, isRepeat: false }; });
+    }
+
+    if (config.mode === "mistakes" && config.customIds && config.customIds.length > 0) {
+      const pool = shuffleWithDifferentFirst(
+        config.customIds.map(function (id) { return questionById[id]; }).filter(Boolean),
+        previousFirstId
+      );
+      return pool.map(function (q) { return { q: q, isRepeat: true }; });
+    }
+
+    if (config.mode === "mistakes") {
+      if (appState.mistakeIds.size > 0) {
+        const pool = shuffleWithDifferentFirst(
+          Array.from(appState.mistakeIds).map(function (id) { return questionById[id]; }).filter(Boolean),
+          previousFirstId
+        );
+        return pool.map(function (q) { return { q: q, isRepeat: true }; });
+      }
+      // אין טעויות פתוחות — מעוף אקראי רגיל
+      const fresh = fillMixedQuestionDeck(20, [], [], previousIds, config.sourceQuiz);
+      return shuffleWithDifferentFirst(fresh, previousFirstId, entryId);
+    }
+
+    const targetLen = 20;
+    const pickedIds = new Set();
+    const chosen = [];
+
+    // עד 3 טעויות פתוחות לחזרה מרווחת
+    shuffle(Array.from(appState.mistakeIds)).forEach(function (id) {
+      if (chosen.length < 3 && questionById[id] &&
+          (!config.sourceQuiz || questionById[id].sourceQuiz === config.sourceQuiz)) {
+        pickedIds.add(id);
+        chosen.push({ q: questionById[id], isRepeat: true });
+      }
+    });
+
+    // Keep the new questions balanced between both source banks.
+    const mixed = fillMixedQuestionDeck(targetLen, chosen, pickedIds, previousIds, config.sourceQuiz);
+    let bossEntries = [];
+    if (!config.sourceQuiz && config.mode !== "mistakes") {
+      bossEntries = buildBossQuestions().map(function (q) {
+        questionById[q.id] = q;
+        return { q: q, isRepeat: false };
+      });
+    }
+
+    return shuffleWithDifferentFirst(mixed, previousFirstId, entryId).concat(bossEntries);
+  }
+
+  function startRun(config) {
+    SFX.unlock();
+    appState.lastRunConfig = {
+      mode: config.mode,
+      topicId: config.topicId || null,
+      sourceQuiz: config.sourceQuiz || null
+    };
+    const queue = buildDeckForRun(config);
+    appState.lastRunQuestionIds = queue.map(function (entry) { return entry.q.id; });
+    let label = config.sourceQuiz === "A"
+      ? "תרגול · בוחן א׳"
+      : config.sourceQuiz === "B"
+        ? "תרגול · בוחן ב׳"
+        : "כל השנה · מעורבב";
+    if (config.mode === "topic" && topicById[config.topicId]) {
+      label = topicById[config.topicId].shortTitle;
+    } else if (config.mode === "marathon") {
+      label = "מרתון על זמן";
+    } else if (config.mode === "mistakes") {
+      label = "תיקון טעויות";
+    }
+
+    appState.run = {
+      mode: config.mode,
+      topicId: config.topicId || null,
+      queue: queue,
+      index: 0,
+      streak: 0,
+      bestStreak: 0,
+      passed: 0,
+      answered: 0,
+      bossCorrect: 0,
+      answeredCurrent: false,
+      currentShuffled: null,
+      missedInRunMap: {},
+      repeatCountById: {}
+    };
+
+    showScreen("game", label);
+    resetGameSceneForRun();
+    presentCurrentQuestion();
+  }
+
+  let marathonInterval = null;
+
+  function stopMarathonTimer() {
+    if (marathonInterval) {
+      clearInterval(marathonInterval);
+      marathonInterval = null;
+    }
+  }
+
+  function startMarathonTimer() {
+    stopMarathonTimer();
+    if (!appState.run || !appState.timerEnabled) {
+      el.timerWrap.hidden = true;
+      return;
+    }
+    el.timerWrap.hidden = false;
+    el.timerFill.style.width = "100%";
+    el.timerWrap.style.setProperty("--timer-progress", "100%");
+    el.timerWrap.classList.remove("is-low");
+    el.timerFill.classList.remove("is-low");
+
+    const startedAt = performance.now();
+    marathonInterval = setInterval(function () {
+      const elapsed = (performance.now() - startedAt) / 1000;
+      const rem = Math.max(0, MARATHON_SECONDS - elapsed);
+      const progress = ((rem / MARATHON_SECONDS) * 100).toFixed(1) + "%";
+      el.timerFill.style.width = progress;
+      el.timerWrap.style.setProperty("--timer-progress", progress);
+      el.timerFill.classList.toggle("is-low", rem < 4.5);
+      el.timerWrap.classList.toggle("is-low", rem < 4.5);
+      const timerNumber = el.timerWrap.querySelector(".timer-number");
+      if (timerNumber) timerNumber.textContent = String(Math.ceil(rem));
+      if (rem < 4.5 && Math.floor(rem) !== Math.floor(rem + 0.08)) {
+        document.dispatchEvent(new CustomEvent("quiz-timer-tick"));
+      }
+
+      if (rem <= 0) {
+        stopMarathonTimer();
+        if (appState.run && !appState.run.answeredCurrent) {
+          handleAnswerSelection(-1);
+        }
+      }
+    }, 80);
+  }
+
+  function renderHud() {
+    const run = appState.run;
+    if (!run) return;
+
+    const total = run.queue.length;
+    const current = Math.min(total, run.index + 1);
+    const pct = total ? Math.round(((run.index + (run.answeredCurrent ? 1 : 0)) / total) * 100) : 0;
+
+    el.flightBar.setAttribute("aria-valuemax", String(total));
+    el.flightBar.setAttribute("aria-valuenow", String(current));
+    el.flightBarFill.style.width = Math.max(8, pct) + "%";
+
+    if (run.streak >= 2) {
+      el.hudStreak.hidden = false;
+      el.hudStreak.textContent = "רצף " + run.streak;
+    } else {
+      el.hudStreak.hidden = true;
+    }
+
+    el.hudHearts.hidden = true;
+  }
+
+  function presentCurrentQuestion() {
+    const run = appState.run;
+    if (!run || run.index >= run.queue.length) {
+      finishRun();
+      return;
+    }
+
+    run.answeredCurrent = false;
+    const entry = run.queue[run.index];
+    const q = entry.q;
+    const topic = topicById[q.topicId];
+
+    renderHud();
+    prepareGateOnCanvas();
+
+    el.qTopicTag.textContent = (q.isBoss ? "אתגר בוס" : topic ? topic.shortTitle : "תרגול משולב") +
+      " · " + (run.index + 1) + "/" + run.queue.length;
+    el.qRepeatTag.hidden = !entry.isRepeat;
+    el.questionText.textContent = "";
+    window.dispatchEvent(new CustomEvent("quiz-question", {
+      detail: { text: q.q, source: q.sourceQuiz, isBoss: Boolean(q.isBoss) }
+    }));
+    el.feedbackBox.hidden = true;
+
+    const shuffled = shuffle(q.options.map(function (text, idx) {
+      return { text: text, isCorrect: idx === q.correct };
+    }));
+    run.currentShuffled = shuffled;
+
+    el.answersContainer.innerHTML = "";
+    shuffled.forEach(function (opt, i) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-card";
+      btn.textContent = opt.text;
+      btn.dataset.answerLabel = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ז׳", "ח׳"][i] || String(i + 1);
+      btn.addEventListener("click", function () {
+        handleAnswerSelection(i);
+      });
+      el.answersContainer.appendChild(btn);
+    });
+
+    startMarathonTimer();
+  }
+
+  function handleAnswerSelection(chosenIndex) {
+    const run = appState.run;
+    if (!run || run.answeredCurrent) return;
+    run.answeredCurrent = true;
+    stopMarathonTimer();
+
+    const entry = run.queue[run.index];
+    const q = entry.q;
+    const shuffled = run.currentShuffled;
+    const correctIdx = shuffled.findIndex(function (o) { return o.isCorrect; });
+    const isCorrect = chosenIndex === correctIdx;
+    document.dispatchEvent(new CustomEvent("quiz-answer-lock"));
+
+    run.answered++;
+
+    const buttons = el.answersContainer.querySelectorAll(".choice-card");
+    buttons.forEach(function (btn, idx) {
+      btn.disabled = true;
+      if (idx === correctIdx) {
+        btn.classList.add("is-correct");
+      } else if (idx === chosenIndex) {
+        btn.classList.add("is-wrong");
+      } else {
+        btn.classList.add("is-hidden");
+      }
+    });
+
+    el.feedbackBox.hidden = false;
+    const rawExplanation = String(q.explain || "").trim();
+    const explanation = rawExplanation.replace(/^(.+?)\s+\1$/u, "$1");
+    const answerLine = "התשובה הנכונה: " + q.options[q.correct] + ".";
+    el.explainText.textContent = isCorrect || /התשובה הנכונה\s*:/u.test(explanation)
+      ? explanation
+      : answerLine + " " + explanation;
+
+    if (isCorrect) {
+      run.passed++;
+      if (q.isBoss) run.bossCorrect++;
+      run.streak++;
+      if (run.streak > run.bestStreak) run.bestStreak = run.streak;
+
+      appState.masteredIds.add(q.id);
+      appState.mistakeIds.delete(q.id);
+
+      const isMilestone = run.streak > 0 && run.streak % 5 === 0;
+      if (isMilestone) SFX.milestone();
+      else SFX.correct(run.streak);
+
+      triggerGatePassAnimation(run.streak, isMilestone);
+      el.feedbackBox.className = "calm-feedback is-ok";
+    } else {
+      run.streak = 0;
+
+      appState.mistakeIds.add(q.id);
+      run.missedInRunMap[q.id] = q;
+
+      SFX.wrong();
+      triggerGateBumpAnimation();
+      el.feedbackBox.className = "calm-feedback is-warn";
+
+      const prevRepeats = run.repeatCountById[q.id] || 0;
+      if (prevRepeats < 2) {
+        run.repeatCountById[q.id] = prevRepeats + 1;
+        const bossStartIndex = run.queue.findIndex(function (queued) { return queued.q.isBoss; });
+        const insertAt = q.isBoss
+          ? run.queue.length
+          : Math.min(bossStartIndex < 0 ? run.queue.length : bossStartIndex, run.index + 4);
+        run.queue.splice(insertAt, 0, { q: q, isRepeat: true });
+      }
+    }
+
+    renderHud();
+    window.dispatchEvent(new CustomEvent("quiz-answer", {
+      detail: { correct: isCorrect, source: q.sourceQuiz, isBoss: Boolean(q.isBoss) }
+    }));
+
+    if (run.index >= run.queue.length - 1) {
+      el.btnNextGate.textContent = "לסיכום הגיחה ←";
+    } else {
+      el.btnNextGate.textContent = "לשער הבא ←";
+    }
+  }
+
+  function advanceToNextGate() {
+    const run = appState.run;
+    if (!run || !run.answeredCurrent) return;
+
+    if (run.index >= run.queue.length - 1) {
+      finishRun();
+    } else {
+      run.index++;
+      presentCurrentQuestion();
+    }
+  }
+
+  // ============ סיכום גיחה ============
+  function finishRun() {
+    stopMarathonTimer();
+    const run = appState.run;
+    if (!run) {
+      showScreen("lobby");
+      return;
+    }
+
+    const missedList = Object.keys(run.missedInRunMap).map(function (id) {
+      return run.missedInRunMap[id];
+    });
+    const accuracy = run.answered > 0 ? Math.round((run.passed / run.answered) * 100) : 0;
+
+    if (missedList.length === 0 || run.bossCorrect >= 3) SFX.milestone();
+
+    el.statPassed.textContent = String(run.passed);
+    el.statAccuracy.textContent = accuracy + "%";
+    el.statBestStreak.textContent = String(run.bestStreak);
+
+    if (run.bossCorrect >= 3) {
+      el.summaryTitle.textContent = "ניצחון באולפן! 🏆";
+      el.summarySubtitle.textContent = "השלמת את אתגרי הבוס. הטוש חוגג — וכל השאלות נשארות זמינות לתרגול.";
+    } else if (missedList.length === 0) {
+      el.summaryTitle.textContent = "מעוף חלק בלי אף טעות";
+      el.summarySubtitle.textContent = "כל השערים בגיחה הזו נפתחו בניסיון הראשון.";
+    } else {
+      el.summaryTitle.textContent = "הגיחה הושלמה";
+      el.summarySubtitle.textContent = "כדאי לעבור על הנקודות הבאות לפני הבוחן:";
+    }
+
+    el.summaryReviewList.innerHTML = "";
+
+    if (missedList.length > 0) {
+      el.summaryReviewWrap.hidden = false;
+      el.reviewHeading.textContent = "מה כדאי לחזק (" + missedList.length + ")";
+
+      const topicCounts = {};
+      let weakestTopicId = missedList[0].topicId;
+      missedList.forEach(function (q) {
+        topicCounts[q.topicId] = (topicCounts[q.topicId] || 0) + 1;
+        if (topicCounts[q.topicId] > (topicCounts[weakestTopicId] || 0)) {
+          weakestTopicId = q.topicId;
+        }
+
+        const item = document.createElement("div");
+        item.className = "missed-item";
+        item.innerHTML =
+          '<p class="missed-q">' + q.q + "</p>" +
+          '<p class="missed-a">' + q.options[q.correct] + "</p>" +
+          '<p class="missed-exp">' + q.explain + "</p>";
+        el.summaryReviewList.appendChild(item);
+      });
+
+      el.btnRetryRunMistakes.hidden = false;
+      el.btnRetryRunMistakes.onclick = function () {
+        startRun({
+          mode: "mistakes",
+          customIds: missedList.map(function (q) { return q.id; })
+        });
+      };
+
+      const weakTopic = topicById[weakestTopicId];
+      if (weakTopic) {
+        el.btnOpenWeakCheat.hidden = false;
+        el.btnOpenWeakCheat.textContent = "קרא בשליף על " + weakTopic.shortTitle;
+        el.btnOpenWeakCheat.onclick = function () {
+          appState.activeCheatTopicId = weakTopic.id;
+          showScreen("cheat");
+        };
+      } else {
+        el.btnOpenWeakCheat.hidden = true;
+      }
+    } else {
+      el.summaryReviewWrap.hidden = true;
+      el.btnRetryRunMistakes.hidden = true;
+
+      const nextTopicId = (DATA.recommendedTopicOrder || []).find(function (tid) {
+        return (questionsByTopic[tid] || []).some(function (q) {
+          return !appState.masteredIds.has(q.id);
+        });
+      });
+      const nextTopic = nextTopicId ? topicById[nextTopicId] : null;
+      if (nextTopic) {
+        el.btnOpenWeakCheat.hidden = false;
+        el.btnOpenWeakCheat.textContent = "המשך לנושא הבא: " + nextTopic.shortTitle;
+        el.btnOpenWeakCheat.onclick = function () {
+          startRun({ mode: "topic", topicId: nextTopic.id });
+        };
+      } else {
+        el.btnOpenWeakCheat.hidden = true;
+      }
+    }
+
+    showScreen("summary");
+  }
+
+  // ============ מסך 4: בונה מושגים (25 נק׳) — פסקה רציפה אחת! ============
+  function startConceptAt(index) {
+    const total = DATA.concepts.length;
+    const safeIdx = ((index % total) + total) % total;
+    appState.conceptForge.index = safeIdx;
+    appState.conceptForge.stepIndex = 0;
+    appState.conceptForge.sentences = [];
+    appState.conceptForge.started = true;
+    if (el.conceptDraft) el.conceptDraft.open = false;
+    if (appState.screen === "concepts") renderConceptScreen();
+  }
+
+  function openConceptPickerSheet() {
+    const rows = DATA.concepts.map(function (con, idx) {
+      const topic = topicById[con.topicId];
+      const done = appState.completedConceptIds.has(con.id);
+      return {
+        title: (idx + 1) + ". " + con.term,
+        sub: topic ? topic.shortTitle : "",
+        badge: done ? "הושלם" : null,
+        active: idx === appState.conceptForge.index,
+        onSelect: function () {
+          startConceptAt(idx);
+        }
+      };
+    });
+    openSheet("בחר מושג לתרגול (25 נק׳)", rows);
+  }
+
+  function renderConceptScreen() {
+    const cf = appState.conceptForge;
+    const con = DATA.concepts[cf.index];
+
+    el.conceptPickerLabel.textContent = "מושג " + (cf.index + 1) + " מתוך " + DATA.concepts.length;
+    el.conceptTitle.textContent = con.term;
+
+    // 4 קווי התקדמות שקטים
+    el.conceptSegments.innerHTML = "";
+    for (let i = 0; i < con.steps.length; i++) {
+      const seg = document.createElement("span");
+      seg.className = "step-seg";
+      if (i < cf.stepIndex) seg.classList.add("is-done");
+      else if (i === cf.stepIndex) seg.classList.add("is-active");
+      el.conceptSegments.appendChild(seg);
+    }
+
+    // מונה הטיוטה המקופלת; בסיום היא נפתחת עם הפסקה המלאה
+    const conceptDone = cf.stepIndex >= con.steps.length;
+    el.conceptDraftCount.textContent = conceptDone
+      ? "התשובה המלאה"
+      : cf.sentences.length === 0
+        ? "עוד ריקה"
+        : cf.sentences.length + " מתוך " + con.steps.length + " משפטים";
+    if (conceptDone) el.conceptDraft.open = true;
+
+    // פסקה אנושית רציפה על הדף
+    if (cf.sentences.length === 0) {
+      el.conceptParagraph.innerHTML = '<span class="notebook-empty">בחר את המשפט הנכון למטה — כל בחירה תתחבר כאן לפסקת תשובה מלאה לבוחן.</span>';
+    } else {
+      const htmlParts = cf.sentences.map(function (sent, idx) {
+        const isLast = idx === cf.sentences.length - 1 && cf.stepIndex < con.steps.length;
+        return isLast ? ('<span class="sentence-fresh">' + sent + "</span>") : sent;
+      });
+      el.conceptParagraph.innerHTML = htmlParts.join(" ");
+    }
+
+    if (cf.stepIndex >= con.steps.length) {
+      el.conceptStepArea.hidden = true;
+      el.btnNextConcept.hidden = false;
+      return;
+    }
+
+    el.conceptStepArea.hidden = false;
+    el.btnNextConcept.hidden = true;
+    el.conceptHint.textContent = "";
+
+    const step = con.steps[cf.stepIndex];
+    el.conceptPrompt.textContent = step.prompt;
+
+    const shuffled = shuffle(step.options.map(function (txt, idx) {
+      return { text: txt, isCorrect: idx === step.correct };
+    }));
+
+    el.conceptChoices.innerHTML = "";
+    shuffled.forEach(function (opt) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-card";
+      btn.textContent = opt.text;
+      btn.addEventListener("click", function () {
+        SFX.unlock();
+        if (opt.isCorrect) {
+          cf.sentences.push(opt.text);
+          cf.stepIndex++;
+          if (cf.stepIndex >= con.steps.length) {
+            appState.completedConceptIds.add(con.id);
+            SFX.milestone();
+          } else {
+            SFX.correct(cf.stepIndex + 1);
+          }
+          renderConceptScreen();
+        } else {
+          SFX.mismatch();
+          btn.classList.add("is-wrong");
+          btn.disabled = true;
+          el.conceptHint.textContent = "לא מדויק למושג הזה — נסה אפשרות אחרת.";
+        }
+      });
+      el.conceptChoices.appendChild(btn);
+    });
+  }
+
+  // ============ מסך 5: מעבדת דיון (45 נק׳) — סעיף אחד בכל פעם! ============
+  function startLabAt(index) {
+    const total = DATA.discussionLabs.length;
+    const safeIdx = ((index % total) + total) % total;
+    appState.lab.index = safeIdx;
+    appState.lab.stage = "A";
+    appState.lab.started = true;
+    if (appState.screen === "lab") renderLabScreen();
+  }
+
+  function openLabPickerSheet() {
+    const rows = DATA.discussionLabs.map(function (item, idx) {
+      const done = appState.completedLabIds.has(item.id);
+      return {
+        title: item.title,
+        sub: "סעיף א׳ + סעיף ב׳",
+        badge: done ? "הושלם" : null,
+        active: idx === appState.lab.index,
+        onSelect: function () {
+          startLabAt(idx);
+        }
+      };
+    });
+    openSheet("בחר תרחיש דיון (45 נק׳)", rows);
+  }
+
+  function renderLabScreen() {
+    const lb = appState.lab;
+    const item = DATA.discussionLabs[lb.index];
+    const isA = lb.stage === "A";
+    const part = isA ? item.partA : item.partB;
+
+    el.labPickerLabel.textContent = "תרחיש " + (lb.index + 1) + " מתוך " + DATA.discussionLabs.length;
+
+    el.labSegments.innerHTML =
+      '<span class="step-seg ' + (isA ? "is-active" : "is-done") + '"></span>' +
+      '<span class="step-seg ' + (!isA ? "is-active" : "") + '"></span>';
+
+    el.labExcerpt.textContent = item.sourceExcerpt;
+    el.labStepKicker.textContent = part.stepTitle;
+    el.labPrompt.textContent = part.prompt;
+    el.labFeedback.hidden = true;
+
+    const shuffled = shuffle(part.options.map(function (txt, idx) {
+      return { text: txt, isCorrect: idx === part.correct };
+    }));
+
+    el.labChoices.innerHTML = "";
+    let solved = false;
+
+    shuffled.forEach(function (opt) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-card";
+      btn.textContent = opt.text;
+      btn.addEventListener("click", function () {
+        SFX.unlock();
+        if (solved) return;
+        if (opt.isCorrect) {
+          solved = true;
+          btn.classList.add("is-correct");
+          el.labChoices.querySelectorAll(".choice-card").forEach(function (b) {
+            b.disabled = true;
+            if (b !== btn && !b.classList.contains("is-wrong")) {
+              b.classList.add("is-hidden");
+            }
+          });
+          el.labExplain.textContent = part.explain;
+          el.labFeedback.hidden = false;
+
+          if (isA) {
+            SFX.correct(2);
+            el.btnLabContinue.textContent = "המשך לסעיף ב׳ ←";
+            el.btnLabContinue.onclick = function () {
+              lb.stage = "B";
+              renderLabScreen();
+            };
+          } else {
+            appState.completedLabIds.add(item.id);
+            SFX.milestone();
+            el.btnLabContinue.textContent = "לתרחיש אקראי נוסף ←";
+            el.btnLabContinue.onclick = function () {
+              startLabAt(randomLabIndex(false));
+            };
+          }
+        } else {
+          SFX.mismatch();
+          btn.classList.add("is-wrong");
+          btn.disabled = true;
+        }
+      });
+      el.labChoices.appendChild(btn);
+    });
+  }
+
+  // ============ מסך 6: שליף ב-9 לשוניות (בולטים קצרים וסריקים) ============
+  function renderCheatTabs() {
+    el.cheatTabs.innerHTML = "";
+    DATA.topics.forEach(function (t) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill-tab";
+      btn.setAttribute("role", "tab");
+      const active = t.id === appState.activeCheatTopicId;
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.textContent = t.num + ". " + t.shortTitle;
+      btn.addEventListener("click", function () {
+        appState.activeCheatTopicId = t.id;
+        renderCheatTabs();
+        renderCheatBody();
+      });
+      el.cheatTabs.appendChild(btn);
+      if (active) {
+        setTimeout(function () {
+          btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }, 20);
+      }
+    });
+  }
+
+  function renderCheatBody() {
+    const topic = topicById[appState.activeCheatTopicId] || DATA.topics[0];
+    const c = topic.cheat;
+
+    let blocksHtml = "";
+    (c.sections || []).forEach(function (sec) {
+      const lis = sec.bullets.map(function (b) {
+        return "<li>" + b + "</li>";
+      }).join("");
+      blocksHtml +=
+        '<div class="cheat-block">' +
+          '<h3 class="cheat-block-title">' + sec.heading + "</h3>" +
+          '<ul class="cheat-bullets">' + lis + "</ul>" +
+        "</div>";
+    });
+
+    el.cheatBody.innerHTML =
+      '<p class="cheat-lead">' + c.coreIdea + "</p>" +
+      '<div class="cheat-cards-stack">' + blocksHtml + "</div>" +
+      '<div class="cheat-trap-note"><strong>שים לב בבוחן:</strong> ' + c.trap + "</div>" +
+      '<button type="button" id="btnFlyFromCheat" class="btn-continue">תרגל את ' + topic.shortTitle + " ←</button>";
+
+    const flyBtn = document.getElementById("btnFlyFromCheat");
+    if (flyBtn) {
+      flyBtn.addEventListener("click", function () {
+        startRun({ mode: "topic", topicId: topic.id });
+      });
+    }
+  }
+
+  // ============ מסך 7: התאמת זוגות (4 זוגות אווריריים) ============
+  function renderFilterPillsInto(container, activeValue, onPick) {
+    container.innerHTML = "";
+    const items = [{ id: "all", label: "הכול" }].concat(
+      DATA.topics.map(function (t) { return { id: t.id, label: t.shortTitle }; })
+    );
+
+    items.forEach(function (item) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill-tab" + (item.id === activeValue ? " is-selected" : "");
+      btn.textContent = item.label;
+      btn.addEventListener("click", function () {
+        onPick(item.id);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function renderMatchFilterPills() {
+    renderFilterPillsInto(el.matchFilterPills, appState.match.topicFilter, function (val) {
+      appState.match.topicFilter = val;
+      renderMatchFilterPills();
+      initMatchBoard();
+    });
+  }
+
+  function initMatchBoard() {
+    const filter = appState.match.topicFilter;
+    let pool = DATA.pairs;
+    if (filter !== "all") {
+      pool = DATA.pairs.filter(function (p) { return p.topicId === filter; });
+    }
+    let chosen = shuffle(pool).slice(0, Math.min(4, pool.length));
+    for (let attempt = 0; attempt < 8 && pool.length > chosen.length; attempt++) {
+      const key = chosen.map(function (p) { return p.id; }).sort().join(",");
+      if (key !== appState.lastMatchBoardKey) break;
+      chosen = shuffle(pool).slice(0, Math.min(4, pool.length));
+    }
+    appState.lastMatchBoardKey = chosen.map(function (p) { return p.id; }).sort().join(",");
+    appState.match.boardPairs = chosen;
+    appState.match.selectedRightId = null;
+    appState.match.selectedLeftId = null;
+    appState.match.matchedIds = new Set();
+
+    const rightOrder = shuffle(chosen);
+    const leftOrder = shuffle(chosen);
+
+    el.matchRightCol.innerHTML = "";
+    el.matchLeftCol.innerHTML = "";
+
+    rightOrder.forEach(function (p) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-card";
+      btn.setAttribute("data-right-id", p.id);
+      btn.textContent = p.right;
+      btn.addEventListener("click", function () {
+        onSelectMatchTile("right", p.id);
+      });
+      el.matchRightCol.appendChild(btn);
+    });
+
+    leftOrder.forEach(function (p) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-card";
+      btn.setAttribute("data-left-id", p.id);
+      btn.textContent = p.left;
+      btn.addEventListener("click", function () {
+        onSelectMatchTile("left", p.id);
+      });
+      el.matchLeftCol.appendChild(btn);
+    });
+
+    el.matchStatus.textContent = "בחר מושג מימין ואת המשמעות שלו משמאל.";
+  }
+
+  function onSelectMatchTile(side, pairId) {
+    SFX.unlock();
+    const m = appState.match;
+    if (m.matchedIds.has(pairId)) return;
+
+    if (side === "right") {
+      m.selectedRightId = m.selectedRightId === pairId ? null : pairId;
+    } else {
+      m.selectedLeftId = m.selectedLeftId === pairId ? null : pairId;
+    }
+
+    refreshMatchSelectionUI();
+
+    if (m.selectedRightId && m.selectedLeftId) {
+      const rId = m.selectedRightId;
+      const lId = m.selectedLeftId;
+      m.selectedRightId = null;
+      m.selectedLeftId = null;
+
+      if (rId === lId) {
+        m.matchedIds.add(rId);
+        const pair = m.boardPairs.find(function (p) { return p.id === rId; });
+        if (m.matchedIds.size === m.boardPairs.length) {
+          SFX.milestone();
+          el.matchStatus.textContent = "הלוח הושלם! " + (pair ? pair.note : "");
+        } else {
+          SFX.match();
+          el.matchStatus.textContent = pair ? pair.note : "חיבור מדויק.";
+        }
+        refreshMatchSelectionUI();
+      } else {
+        SFX.mismatch();
+        const rNode = el.matchRightCol.querySelector('[data-right-id="' + rId + '"]');
+        const lNode = el.matchLeftCol.querySelector('[data-left-id="' + lId + '"]');
+        if (rNode) rNode.classList.add("is-mismatch");
+        if (lNode) lNode.classList.add("is-mismatch");
+        el.matchStatus.textContent = "לא הזוג הנכון — נסה שילוב אחר.";
+        setTimeout(function () {
+          if (rNode) rNode.classList.remove("is-mismatch");
+          if (lNode) lNode.classList.remove("is-mismatch");
+          refreshMatchSelectionUI();
+        }, 420);
+      }
+    }
+  }
+
+  function refreshMatchSelectionUI() {
+    const m = appState.match;
+    el.matchRightCol.querySelectorAll(".match-card").forEach(function (btn) {
+      const id = btn.getAttribute("data-right-id");
+      const matched = m.matchedIds.has(id);
+      btn.classList.toggle("is-selected", m.selectedRightId === id);
+      btn.classList.toggle("is-matched", matched);
+      btn.disabled = matched;
+    });
+    el.matchLeftCol.querySelectorAll(".match-card").forEach(function (btn) {
+      const id = btn.getAttribute("data-left-id");
+      const matched = m.matchedIds.has(id);
+      btn.classList.toggle("is-selected", m.selectedLeftId === id);
+      btn.classList.toggle("is-matched", matched);
+      btn.disabled = matched;
+    });
+  }
+
+  // ============ מסך 8: כרטיסיות זיכרון ============
+  function renderCardsFilterPills() {
+    renderFilterPillsInto(el.cardsFilterPills, appState.cards.topicFilter, function (val) {
+      appState.cards.topicFilter = val;
+      renderCardsFilterPills();
+      initFlashcards();
+    });
+  }
+
+  function initFlashcards() {
+    const filter = appState.cards.topicFilter;
+    let pool = allQuestions;
+    if (filter !== "all") {
+      pool = questionsByTopic[filter] || [];
+    }
+    const prevFirst = appState.cards.deck[0] ? appState.cards.deck[0].id : null;
+    appState.cards.deck = shuffleWithDifferentFirst(pool, prevFirst);
+    appState.cards.index = 0;
+    renderCurrentFlashcard();
+  }
+
+  function renderCurrentFlashcard() {
+    const c = appState.cards;
+    if (!c.deck.length) return;
+    if (c.index >= c.deck.length) {
+      c.deck = shuffleWithDifferentFirst(c.deck, c.deck[c.deck.length - 1].id);
+      c.index = 0;
+    }
+    const q = c.deck[c.index];
+    const t = topicById[q.topicId];
+    c.revealed = false;
+
+    el.cardMeta.textContent = (t ? t.shortTitle : "תרגול משולב") + " · " + (c.index + 1) + " מתוך " + c.deck.length;
+    el.cardQuestion.textContent = q.q;
+    el.cardAnswer.textContent = q.options[q.correct];
+    el.cardExplain.textContent = q.explain;
+
+    el.cardAnswerArea.hidden = true;
+    el.btnRevealCard.hidden = false;
+    el.cardJudgeBtns.hidden = true;
+  }
+
+  // ============ מנוע קנבס חם ולכיד: אכילס מלאך מצחיק ושערי המקדש ============
+  function createSceneState(isLobby) {
+    return {
+      isLobby: isLobby,
+      w: 360,
+      h: 148,
+      t: 0,
+      scrollX: 0,
+      owlY: 0.46,
+      owlVy: 0,
+      wingPhase: 0,
+      gateX: 0.25,
+      gateState: "waiting",
+      speedLines: [],
+      sparkles: [],
+      feathers: [],
+      dizzyTimer: 0,
+      confetti: [],
+      popup: null,
+      enemyVariant: 0,
+      isHector: false,
+      enemyState: "waiting",
+      enemyFallT: 0,
+      dust: []
+    };
+  }
+
+  const lobbyScene = createSceneState(true);
+  const gameScene = createSceneState(false);
+
+  function resizeCanvas(canvas, scene) {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    scene.w = rect.width;
+    scene.h = rect.height;
+    scene.dpr = dpr;
+  }
+
+  function resetGameSceneForRun() {
+    gameScene.owlY = 0.45;
+    gameScene.owlVy = 0;
+    gameScene.speedLines = [];
+    gameScene.sparkles = [];
+    gameScene.feathers = [];
+    gameScene.confetti = [];
+    gameScene.dizzyTimer = 0;
+    gameScene.popup = null;
+  }
+
+  function prepareGateOnCanvas() {
+    gameScene.gateState = "waiting";
+    gameScene.gateX = appState.reducedMotion ? 0.28 : 0.08;
+    gameScene.dizzyTimer = 0;
+    const run = appState.run;
+    gameScene.enemyVariant = run ? run.index : 0;
+    gameScene.isHector = !!(run && run.queue.length > 1 && run.index === run.queue.length - 1);
+    gameScene.enemyState = "waiting";
+    gameScene.enemyFallT = 0;
+  }
+
+  function triggerGatePassAnimation(streak, isMilestone) {
+    const s = gameScene;
+    s.gateState = "pass";
+    s.enemyState = "fall";
+    s.enemyFallT = 0;
+    s.dizzyTimer = 0;
+
+    const bonus = streak >= 3 ? 15 : 10;
+    s.popup = {
+      text: streak >= 2 ? ("+" + bonus + " · רצף " + streak) : ("+" + bonus),
+      x: s.w * 0.66,
+      y: s.h * 0.34,
+      alpha: 1
+    };
+
+    if (!appState.reducedMotion) {
+      s.owlVy = -2.1;
+      for (let i = 0; i < 8; i++) {
+        s.speedLines.push({
+          x: s.w * (0.16 + Math.random() * 0.52),
+          y: s.h * (0.18 + Math.random() * 0.6),
+          len: 24 + Math.random() * 30,
+          speed: 6.5 + Math.random() * 4.5,
+          alpha: 0.78
+        });
+      }
+      const gx = s.w * s.gateX;
+      const gy = s.h * 0.46;
+      for (let j = 0; j < 12; j++) {
+        const ang = (Math.PI * 2 * j) / 12;
+        const spd = 1.3 + Math.random() * 2.1;
+        s.sparkles.push({
+          x: gx,
+          y: gy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 2.8 + Math.random() * 2.6,
+          life: 1
+        });
+      }
+      if (isMilestone) {
+        const colors = ["#e4a838", "#52a378", "#f3dfb2", "#dc6e53"];
+        for (let k = 0; k < 24; k++) {
+          s.confetti.push({
+            x: s.w * (0.15 + Math.random() * 0.7),
+            y: -8 - Math.random() * 22,
+            vx: (Math.random() - 0.5) * 2,
+            vy: 1.5 + Math.random() * 2,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.15,
+            color: colors[k % colors.length],
+            life: 1
+          });
+        }
+      }
+    }
+  }
+
+  function triggerGateBumpAnimation() {
+    const s = gameScene;
+    s.gateState = "bump";
+    s.enemyState = "standing";
+    s.dizzyTimer = 105;
+    s.popup = null;
+
+    if (!appState.reducedMotion) {
+      s.owlVy = -1.2;
+      const ox = s.w * 0.70;
+      const oy = s.h * s.owlY;
+      for (let i = 0; i < 4; i++) {
+        s.feathers.push({
+          x: ox - 8 + i * 7,
+          y: oy + 4,
+          vx: 0.4 + Math.random() * 0.8,
+          vy: 0.55 + Math.random() * 0.65,
+          sway: Math.random() * Math.PI * 2,
+          life: 1
+        });
+      }
+    }
+  }
+
+  function flapOwlManually(scene) {
+    SFX.unlock();
+    SFX.flap();
+    if (appState.reducedMotion) return;
+    scene.owlVy = -2.4;
+  }
+
+  function drawTempleScene(canvas, s) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = s.dpr || 1;
+    const w = s.w;
+    const h = s.h;
+    const isLight = appState.theme === "light";
+    const reduced = appState.reducedMotion;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // שמיים חמים והרמוניים לפלטת האפליקציה
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+    if (isLight) {
+      skyGrad.addColorStop(0, "#d6e7ee");
+      skyGrad.addColorStop(0.66, "#f3e9d3");
+      skyGrad.addColorStop(1, "#eadab8");
+    } else {
+      skyGrad.addColorStop(0, "#14161f");
+      skyGrad.addColorStop(0.65, "#1d2232");
+      skyGrad.addColorStop(1, "#262d42");
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    if (isLight) {
+      ctx.fillStyle = "rgba(228, 168, 56, 0.42)";
+      ctx.beginPath();
+      ctx.arc(w * 0.16, h * 0.24, 17, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = "rgba(243, 239, 230, 0.55)";
+      const stars = [[0.14, 0.18], [0.31, 0.12], [0.48, 0.21], [0.64, 0.14], [0.85, 0.18]];
+      stars.forEach(function (st, idx) {
+        const tw = reduced ? 1.3 : (1.0 + 0.45 * Math.sin(s.t * 0.035 + idx));
+        ctx.beginPath();
+        ctx.arc(w * st[0], h * st[1], tw, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = "#f0d9a8";
+      ctx.beginPath();
+      ctx.arc(w * 0.14, h * 0.23, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#161925";
+      ctx.beginPath();
+      ctx.arc(w * 0.14 + 3.8, h * 0.23 - 1.8, 8.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // צללית זיקורט ומקדש מעל הים
+    const seaTop = h * 0.73;
+    ctx.fillStyle = isLight ? "rgba(140, 130, 115, 0.26)" : "rgba(48, 54, 74, 0.7)";
+    const zx = ((w * 0.46 + s.scrollX * 0.1) % (w + 120)) - 60;
+    ctx.fillRect(zx - 26, seaTop - 13, 52, 13);
+    ctx.fillRect(zx - 18, seaTop - 23, 36, 10);
+    ctx.fillRect(zx - 10, seaTop - 31, 20, 8);
+
+    const ax = ((w * 0.86 + s.scrollX * 0.1) % (w + 120)) - 60;
+    ctx.fillRect(ax - 22, seaTop - 16, 44, 3.5);
+    for (let c = -16; c <= 16; c += 8) {
+      ctx.fillRect(ax + c - 1.8, seaTop - 12.5, 3.6, 12.5);
+    }
+    ctx.beginPath();
+    ctx.moveTo(ax - 24, seaTop - 16);
+    ctx.lineTo(ax, seaTop - 25);
+    ctx.lineTo(ax + 24, seaTop - 16);
+    ctx.closePath();
+    ctx.fill();
+
+    // מסלול תלת-ממדי: רצפת אבן בפרספקטיבה עם נקודת מגוז, שערים נסוגים ופרלקס
+    ctx.fillStyle = isLight ? "#9ec7d6" : "#182338";
+    ctx.fillRect(0, seaTop, w, h - seaTop);
+    const floorY = h - 17;
+    const horizonY = seaTop + 2;
+    const vpX = w * 0.30; // נקודת מגוז בצד השער (RTL: מתקדמים שמאלה)
+    // משטח המסלול כטרפז מתכנס
+    const trackGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+    if (isLight) { trackGrad.addColorStop(0,"#cfc4ae"); trackGrad.addColorStop(1,"#e6ddcb"); }
+    else { trackGrad.addColorStop(0,"#241c14"); trackGrad.addColorStop(1,"#3a2d1d"); }
+    ctx.fillStyle = trackGrad;
+    ctx.beginPath();
+    ctx.moveTo(vpX - w*0.16, horizonY); ctx.lineTo(vpX + w*0.16, horizonY);
+    ctx.lineTo(w*1.05, h); ctx.lineTo(-w*0.05, h); ctx.closePath(); ctx.fill();
+    // קווי אורך מתכנסים לנקודת המגוז
+    ctx.strokeStyle = isLight ? "rgba(120,105,80,.45)" : "rgba(224,166,60,.28)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i=-4;i<=4;i++){ ctx.moveTo(vpX + i*w*0.04, horizonY); ctx.lineTo(w*0.5 + i*w*0.22, h); }
+    ctx.stroke();
+    // קווי רוחב מתקרבים: מרווח גדל ככל שקרוב (עומק) וזז עם הגלילה
+    ctx.strokeStyle = isLight ? "rgba(120,105,80,.55)" : "rgba(245,236,220,.20)";
+    ctx.beginPath();
+    const phase = (s.scrollX % 90) / 90;
+    for (let i=0;i<6;i++){
+      const t = (i + phase) / 6; const yy = horizonY + Math.pow(t,1.9) * (h - horizonY);
+      const half = w*0.16 + Math.pow(t,1.9) * w*0.55;
+      ctx.moveTo(vpX - half, yy); ctx.lineTo(vpX + half + (w*0.5-vpX)*Math.pow(t,1.9), yy);
+    }
+    ctx.stroke();
+    // שערים נסוגים בפרספקטיבה מאחורי השער הראשי
+    for (let g=3; g>=1; g--){
+      const sc = 1 - g*0.24; const gx2 = vpX + (w*0.28 - vpX) * (1-sc) - g*w*0.055;
+      ctx.save(); ctx.globalAlpha = 0.16 + (3-g)*0.10;
+      ctx.translate(gx2, floorY); ctx.scale(sc, sc); ctx.translate(-gx2, -floorY);
+      drawTempleGate(ctx, gx2, floorY, "waiting", isLight); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+
+    const gx = s.isLobby ? w * 0.28 : w * s.gateX;
+    drawTempleGate(ctx, gx, floorY, s.isLobby ? "waiting" : s.gateState, isLight);
+    drawBattlefield(ctx, w, h, s, isLight, seaTop);
+    if (!s.isLobby) drawEnemySoldier(ctx, gx + w * 0.13, floorY, s);
+
+    if (s.speedLines.length > 0) {
+      ctx.strokeStyle = isLight ? "rgba(217, 138, 27, 0.55)" : "rgba(228, 168, 56, 0.68)";
+      ctx.lineWidth = 1.8;
+      s.speedLines.forEach(function (ln) {
+        ctx.globalAlpha = ln.alpha;
+        ctx.beginPath();
+        ctx.moveTo(ln.x, ln.y);
+        ctx.lineTo(ln.x + ln.len, ln.y);
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    drawWingedAchilles(ctx, w * 0.72, h * s.owlY, s);
+    (s.dust || []).forEach(function (d) {
+      ctx.save(); ctx.globalAlpha = d.life * 0.35; ctx.fillStyle = "#c9b48a";
+      ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r, d.r * 0.55, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+
+    s.feathers.forEach(function (f) {
+      ctx.save();
+      ctx.globalAlpha = f.life;
+      ctx.translate(f.x, f.y);
+      ctx.rotate(Math.sin(f.sway) * 0.4);
+      ctx.fillStyle = "#e4a838";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 5.5, 2.2, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    s.sparkles.forEach(function (sp) {
+      ctx.save();
+      ctx.globalAlpha = sp.life;
+      ctx.fillStyle = "#f3dfb2";
+      ctx.translate(sp.x, sp.y);
+      ctx.beginPath();
+      ctx.moveTo(0, -sp.size);
+      ctx.lineTo(sp.size * 0.35, -sp.size * 0.35);
+      ctx.lineTo(sp.size, 0);
+      ctx.lineTo(sp.size * 0.35, sp.size * 0.35);
+      ctx.lineTo(0, sp.size);
+      ctx.lineTo(-sp.size * 0.35, sp.size * 0.35);
+      ctx.lineTo(-sp.size, 0);
+      ctx.lineTo(-sp.size * 0.35, -sp.size * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+
+    s.confetti.forEach(function (cf) {
+      ctx.save();
+      ctx.globalAlpha = cf.life;
+      ctx.translate(cf.x, cf.y);
+      ctx.rotate(cf.rot);
+      ctx.fillStyle = cf.color;
+      ctx.fillRect(-3.8, -2.2, 7.6, 4.4);
+      ctx.restore();
+    });
+
+    if (s.popup && s.popup.alpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = s.popup.alpha;
+      ctx.font = "800 13.5px Rubik, Heebo, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = isLight ? "#1f5e3d" : "#f3dfb2";
+      ctx.fillText(s.popup.text, s.popup.x, s.popup.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawTempleGate(ctx, gx, floorY, gateState, isLight) {
+    const colW = 24;
+    const lintelH = 21;
+    const baseH = 19;
+    const portalTop = lintelH + 5;
+    const portalBottom = floorY - baseH;
+
+    const stoneMain = isLight ? "#e5ddd0" : "#383a45";
+    const stoneEdge = isLight ? "#c6bcab" : "#4d505e";
+    const goldTrim = "#e4a838";
+
+    ctx.fillStyle = stoneMain;
+    ctx.strokeStyle = stoneEdge;
+    ctx.lineWidth = 1.4;
+
+    ctx.fillRect(gx - 19, 0, 38, lintelH);
+    ctx.strokeRect(gx - 19, 0, 38, lintelH);
+    ctx.fillStyle = goldTrim;
+    ctx.fillRect(gx - 17, lintelH - 3.5, 34, 2.5);
+
+    ctx.fillStyle = stoneEdge;
+    ctx.fillRect(gx - 14, lintelH, 28, 5);
+
+    ctx.fillStyle = stoneMain;
+    ctx.fillRect(gx - 17, portalBottom, 34, baseH);
+    ctx.strokeRect(gx - 17, portalBottom, 34, baseH);
+    ctx.fillStyle = goldTrim;
+    ctx.fillRect(gx - 15, portalBottom + 2, 30, 2.5);
+
+    if (gateState === "pass") {
+      const glow = ctx.createLinearGradient(gx - 14, 0, gx + 14, 0);
+      glow.addColorStop(0, "rgba(82, 163, 120, 0)");
+      glow.addColorStop(0.5, "rgba(82, 163, 120, 0.36)");
+      glow.addColorStop(1, "rgba(82, 163, 120, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(gx - 14, portalTop, 28, portalBottom - portalTop);
+    } else if (gateState === "bump") {
+      ctx.fillStyle = isLight ? "#d4cdc0" : "#262830";
+      ctx.fillRect(gx - colW / 2, portalTop, colW, portalBottom - portalTop);
+      ctx.strokeStyle = "#dc6e53";
+      ctx.strokeRect(gx - colW / 2, portalTop, colW, portalBottom - portalTop);
+    } else {
+      const warm = ctx.createLinearGradient(gx - 12, 0, gx + 12, 0);
+      warm.addColorStop(0, "rgba(228, 168, 56, 0)");
+      warm.addColorStop(0.5, "rgba(228, 168, 56, 0.2)");
+      warm.addColorStop(1, "rgba(228, 168, 56, 0)");
+      ctx.fillStyle = warm;
+      ctx.fillRect(gx - 12, portalTop, 24, portalBottom - portalTop);
+    }
+  }
+
+  // כנף מלאך שטוחה בסגנון קרטון גזור: צורה אחת לבנה עם קווי נוצה פשוטים.
+  // side: 1 = ימין, ‎-1 = שמאל. flap מרים ומוריד את קצה הכנף.
+  function drawCutoutWing(ctx, side, flap, fill, shade) {
+    ctx.save();
+    ctx.translate(side * 9, 0);
+    ctx.scale(side, 1);
+    ctx.rotate(flap);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.quadraticCurveTo(16, -30, 58, -38);
+    ctx.quadraticCurveTo(54, -22, 43, -17);
+    ctx.quadraticCurveTo(56, -13, 50, -1);
+    ctx.quadraticCurveTo(39, -3, 32, 3);
+    ctx.quadraticCurveTo(41, 9, 30, 16);
+    ctx.quadraticCurveTo(13, 15, 0, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // קווי נוצות פנימיים, שטוחים ופשוטים
+    ctx.strokeStyle = shade;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(8, -3);
+    ctx.quadraticCurveTo(28, -20, 48, -29);
+    ctx.moveTo(10, 4);
+    ctx.quadraticCurveTo(26, -7, 42, -11);
+    ctx.moveTo(12, 9);
+    ctx.quadraticCurveTo(24, 3, 34, 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+
+  // שדה קרב: אוהלים, דגלים, חניתות ומגנים ברקע, אבק על הקרקע
+  function drawBattlefield(ctx, w, h, s, isLight, seaTop) {
+    const ink = isLight ? "rgba(90,70,50,.55)" : "rgba(20,16,12,.75)";
+    const cloth = isLight ? "rgba(190,150,100,.5)" : "rgba(120,84,52,.55)";
+    for (let i = 0; i < 3; i++) {
+      const tx = ((w * (0.12 + i * 0.34) + s.scrollX * 0.18) % (w + 140)) - 70;
+      ctx.fillStyle = cloth; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(tx - 26, seaTop); ctx.lineTo(tx, seaTop - 30); ctx.lineTo(tx + 26, seaTop); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx, seaTop - 30); ctx.lineTo(tx, seaTop - 42); ctx.stroke();
+      ctx.fillStyle = ["#a63a2e", "#31597a", "#6d7a35"][i];
+      ctx.beginPath(); ctx.moveTo(tx, seaTop - 42); ctx.lineTo(tx + 13, seaTop - 38); ctx.lineTo(tx, seaTop - 34); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = ink; ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+      const sx = ((w * (0.06 + i * 0.21) + s.scrollX * 0.3) % (w + 80)) - 40;
+      ctx.beginPath(); ctx.moveTo(sx, seaTop + 4); ctx.lineTo(sx + 5, seaTop - 24); ctx.stroke();
+      ctx.fillStyle = isLight ? "rgba(150,120,80,.6)" : "rgba(90,70,45,.7)";
+      ctx.beginPath(); ctx.ellipse(sx + 12, seaTop - 2, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // חייל אויב חתוך מנייר, שונה בכל שאלה; הקטור בשאלה האחרונה
+  function drawEnemySoldier(ctx, x, floorY, s) {
+    const variants = [
+      { helm: "#8c4a2f", shield: "#a63a2e", plume: "#d9c27a" },
+      { helm: "#4c5a68", shield: "#31597a", plume: "#c8d2dc" },
+      { helm: "#6d7a35", shield: "#7a5c2e", plume: "#e0d6a8" },
+      { helm: "#5d4a7a", shield: "#8c6d1f", plume: "#e8e2f2" },
+      { helm: "#7a3b4f", shield: "#3f6d5a", plume: "#f0d0c0" },
+      { helm: "#946b2d", shield: "#5a3d7a", plume: "#d94f3d" }
+    ];
+    const v = s.isHector ? { helm: "#b8862b", shield: "#7a1f1f", plume: "#d94f3d" } : variants[Math.abs(s.enemyVariant) % variants.length];
+    const ink = "#14100c", skin = "#e8b088";
+    const fall = s.enemyState === "fall" ? s.enemyFallT : 0;
+    const ease = 1 - Math.pow(1 - fall, 3);
+    const bob = appState.reducedMotion ? 0 : Math.sin(s.t * 0.12 + s.enemyVariant) * 1.6;
+    ctx.save();
+    ctx.translate(x, floorY);
+    const k = s.isHector ? 1.18 : 1;
+    ctx.scale(k, k);
+    ctx.rotate(-ease * Math.PI * 0.46); // נופל אחורה נקי, בלי דם
+    ctx.globalAlpha = 1 - ease * 0.25;
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    // צל
+    ctx.fillStyle = "rgba(2,6,23,.25)";
+    ctx.beginPath(); ctx.ellipse(0, 2, 24, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    // רגליים
+    ctx.strokeStyle = skin; ctx.lineWidth = 6.5;
+    ctx.beginPath(); ctx.moveTo(-6, -26); ctx.lineTo(-10, -4); ctx.moveTo(6, -26); ctx.lineTo(11, -4); ctx.stroke();
+    // גוף/שריון
+    ctx.fillStyle = v.helm; ctx.strokeStyle = ink; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(-14, -58 + bob); ctx.lineTo(14, -58 + bob); ctx.lineTo(11, -24); ctx.lineTo(-11, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // מגן עגול
+    ctx.fillStyle = v.shield;
+    ctx.beginPath(); ctx.arc(17, -40 + bob, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e4a838"; ctx.beginPath(); ctx.arc(17, -40 + bob, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // חנית
+    ctx.strokeStyle = "#7c4a21"; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(-20, -8); ctx.lineTo(-24, -78 + bob); ctx.stroke();
+    ctx.fillStyle = "#e5e7eb"; ctx.strokeStyle = ink; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(-24, -90 + bob); ctx.lineTo(-19, -76 + bob); ctx.lineTo(-29, -76 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // ראש
+    ctx.fillStyle = skin; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(0, -72 + bob, 15, 15.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // קסדה עם ציצה
+    ctx.fillStyle = v.helm;
+    ctx.beginPath(); ctx.ellipse(0, -78 + bob, 16, 11, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = v.plume;
+    ctx.beginPath(); ctx.ellipse(0, -92 + bob, s.isHector ? 15 : 11, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // עיניים ופה סגור
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-5, -72 + bob, 2, 0, Math.PI * 2); ctx.arc(5, -72 + bob, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#9a5a3c"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-4, -63 + bob); ctx.lineTo(4, -63 + bob); ctx.stroke();
+    ctx.restore();
+    if (s.isHector && fall < 0.9) {
+      ctx.save();
+      ctx.font = "800 13px Rubik, Heebo, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(20,16,12,.78)";
+      const label = "הקטור";
+      const tw = ctx.measureText(label).width + 16;
+      ctx.beginPath(); ctx.roundRect(x - tw / 2, floorY - 128, tw, 22, 8); ctx.fill();
+      ctx.fillStyle = "#f5ecdc"; ctx.fillText(label, x, floorY - 112);
+      ctx.restore();
+    }
+  }
+
+  // אכילס מכונף מצחיק: ראש ענק וגוף קטן, קרטון גזור שטוח, מרחף.
+  // הראש נפתח לשני חצאים כמו דמות קנדית מצוירת, עם הילה וכנפי מלאך.
+  // ציור מקורי בקנבס בלבד.
+  function drawWingedAchilles(ctx, x, y, s) {
+    const reduced = appState.reducedMotion;
+    const hover = reduced ? 0 : Math.sin(s.t * 0.075) * 4.5;
+    const sway = reduced ? 0 : Math.sin(s.t * 0.05) * 0.045;
+    const tilt = reduced ? 0 : Math.max(-0.14, Math.min(0.14, -s.owlVy * 0.04));
+
+    ctx.save();
+    ctx.translate(x, y + hover);
+    const k = Math.max(0.72, Math.min(0.98, s.h / 165));
+    ctx.scale(k, k);
+    ctx.rotate(sway + tilt);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    const ink = "#14100c"; // קו חיתוך נייר כהה ועבה, סגנון קרטון גזור שטוח
+    const skin = "#f2c094";
+    const skinShade = "#e0a06e";
+    const hair = "#f2c94c";
+    const hairShade = "#d9a62e";
+    const bronze = "#d99a35";
+    const bronzeDark = "#a96f1c";
+
+    // צל ריחוף רך מתחת לדמות (מתכווץ כשהיא עולה)
+    ctx.fillStyle = "rgba(2, 6, 23, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, 58 - hover * 0.5, 30 - hover * 0.8, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // גלימה אדומה קטנה מתנופפת מאחורי הגוף הזעיר
+    const capeWave = reduced ? 0 : Math.sin(s.t * 0.11) * 3;
+    ctx.fillStyle = "#c62f2f";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-13, 0);
+    ctx.quadraticCurveTo(-34, 8 + capeWave, -30, 30 + capeWave);
+    ctx.quadraticCurveTo(-18, 24, -12, 32);
+    ctx.lineTo(12, 32);
+    ctx.quadraticCurveTo(18, 24, 30, 30 - capeWave);
+    ctx.quadraticCurveTo(34, 8 - capeWave, 13, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // כנפי מלאך גדולות מתנפנפות משני הצדדים
+    const flap = reduced ? -0.18 : -0.22 + Math.sin(s.wingPhase) * 0.42;
+    drawCutoutWing(ctx, -1, flap, "#e8eef7", "#b9c6da");
+    drawCutoutWing(ctx, 1, flap, "#fff8e7", "#d8c9a3");
+
+    // רגליים קטנות משתלשלות ובועטות קלות באוויר
+    const kick = reduced ? 0 : Math.sin(s.t * 0.30) * 6; // ריצה בשדה הקרב
+    function tinyLeg(side, lift) {
+      const hipX = side * 7;
+      const footX = side * 11 + lift;
+      const footY = 50 - Math.abs(lift) * 0.7;
+      ctx.strokeStyle = skin;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(hipX, 30);
+      ctx.lineTo(footX, footY - 7);
+      ctx.stroke();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(hipX - 3.4, 31);
+      ctx.lineTo(footX - 3.4, footY - 8);
+      ctx.moveTo(hipX + 3.4, 31);
+      ctx.lineTo(footX + 3.4, footY - 8);
+      ctx.stroke();
+      // מגן שוק ברונזה וסנדל
+      ctx.strokeStyle = bronzeDark;
+      ctx.lineWidth = 7.4;
+      ctx.beginPath();
+      ctx.moveTo(footX - side * 1, footY - 13);
+      ctx.lineTo(footX, footY - 5);
+      ctx.stroke();
+      ctx.fillStyle = "#7c4a21";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(footX + side * 2, footY, 7, 3.4, side * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    tinyLeg(-1, kick);
+    tinyLeg(1, -kick);
+
+    // גוף זעיר: שריון ברונזה שטוח
+    ctx.fillStyle = bronze;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-15, -4);
+    ctx.lineTo(15, -4);
+    ctx.quadraticCurveTo(17, 12, 12, 24);
+    ctx.lineTo(-12, 24);
+    ctx.quadraticCurveTo(-17, 12, -15, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // שרירי חזה ובטן חרוטים, בכוונה מוגזמים לגוף הקטן
+    ctx.strokeStyle = bronzeDark;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-7, 5, 5.5, 0.15, Math.PI - 0.3);
+    ctx.arc(7, 5, 5.5, 0.3, Math.PI - 0.15);
+    ctx.moveTo(-8, 14);
+    ctx.lineTo(8, 14);
+    ctx.moveTo(-7, 19);
+    ctx.lineTo(7, 19);
+    ctx.moveTo(0, 11);
+    ctx.lineTo(0, 22);
+    ctx.stroke();
+    ctx.fillStyle = "#fde047";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 1, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // חצאית רצועות עור
+    for (let i = 0; i < 5; i++) {
+      const sx = -11 + i * 5.5;
+      ctx.fillStyle = i % 2 === 0 ? "#8a5a2b" : "#6b3d1a";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(sx - 2.4, 23, 4.8, 10, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // יד אחת מחזיקה חנית קטנה, השנייה מנופפת
+    const wave = reduced ? 0 : Math.sin(s.t * 0.16) * 4;
+    ctx.strokeStyle = skin;
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(14, 2);
+    ctx.lineTo(25, -6 + wave);
+    ctx.stroke();
+    ctx.fillStyle = skin;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(26, -7 + wave, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // חנית בצד שמאל
+    ctx.strokeStyle = "#7c4a21";
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(-27, 30);
+    ctx.lineTo(-31, -34);
+    ctx.stroke();
+    ctx.fillStyle = "#e5e7eb";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-31, -48);
+    ctx.quadraticCurveTo(-24, -38, -28.5, -31);
+    ctx.quadraticCurveTo(-34, -38, -31, -48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = skin;
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(-14, 2);
+    ctx.lineTo(-27, 8);
+    ctx.stroke();
+    ctx.fillStyle = skin;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-28, 8, 4.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // שיער בלונדיני ארוך מאחורי הראש הענק, קצוות גזורות בזיגזג
+    const hairWave = reduced ? 0 : Math.sin(s.t * 0.09) * 2;
+    ctx.fillStyle = hair;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-27, -34);
+    ctx.quadraticCurveTo(-28, -58, 0, -59);
+    ctx.quadraticCurveTo(28, -58, 27, -34);
+    ctx.quadraticCurveTo(30, -12, 24, 2 + hairWave);
+    ctx.lineTo(17, -6);
+    ctx.lineTo(13, 4 - hairWave);
+    ctx.lineTo(7, -5);
+    ctx.lineTo(-7, -5);
+    ctx.lineTo(-13, 4 + hairWave);
+    ctx.lineTo(-17, -6);
+    ctx.lineTo(-24, 2 - hairWave);
+    ctx.quadraticCurveTo(-30, -12, -27, -34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // הפה סגור תמיד: חיוך קבוע, בלי פתיחת ראש
+    const gap = 0;
+    const splitY = -19;
+    const headCx = 0;
+    const headCy = -30;
+    const headR = 27;
+
+    // פנים הפה כששני החצאים נפרדים
+    if (gap > 0.6) {
+      ctx.fillStyle = "#7f1d2d";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, splitY, 16, gap + 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#f27d8c";
+      ctx.beginPath();
+      ctx.ellipse(0, splitY + gap * 0.55, 8, Math.max(1.6, gap * 0.45), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function headHalf(isTop) {
+      ctx.save();
+      ctx.translate(0, isTop ? -gap * 0.75 : gap * 0.75);
+      ctx.rotate(isTop ? -gap * 0.012 : gap * 0.008);
+      ctx.beginPath();
+      if (isTop) ctx.rect(-34, -64, 68, 64 + splitY);
+      else ctx.rect(-34, splitY, 68, 34);
+      ctx.clip();
+
+      // פנים שטוחות
+      ctx.fillStyle = skin;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.ellipse(headCx, headCy, headR, headR * 1.02, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (isTop) {
+        // לחיים ורודות
+        ctx.fillStyle = "rgba(244, 114, 140, 0.55)";
+        ctx.beginPath();
+        ctx.ellipse(-17, -24, 5.5, 3.6, 0, 0, Math.PI * 2);
+        ctx.ellipse(17, -24, 5.5, 3.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (s.dizzyTimer > 0) {
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2.6;
+          [-10, 10].forEach(function (ex) {
+            ctx.beginPath();
+            ctx.moveTo(ex - 4, -38);
+            ctx.lineTo(ex + 4, -30);
+            ctx.moveTo(ex + 4, -38);
+            ctx.lineTo(ex - 4, -30);
+            ctx.stroke();
+          });
+        } else {
+          // עיניים נקודתיות וגבות גיבור נחושות
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.arc(-10, -34, 3, 0, Math.PI * 2);
+          ctx.arc(10, -34, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = hairShade;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(-16, -41);
+          ctx.lineTo(-5, -38.5);
+          ctx.moveTo(16, -41);
+          ctx.lineTo(5, -38.5);
+          ctx.stroke();
+        }
+        // אף קטן
+        ctx.strokeStyle = skinShade;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(1, -31);
+        ctx.lineTo(-2, -25);
+        ctx.quadraticCurveTo(0, -23.4, 3, -24);
+        ctx.stroke();
+
+        // כיפת שיער בלונדינית עם שביל באמצע וקצוות גזורים
+        ctx.fillStyle = hair;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-27, -38);
+        ctx.quadraticCurveTo(-26, -59, 0, -58);
+        ctx.quadraticCurveTo(26, -59, 27, -38);
+        ctx.lineTo(20, -44);
+        ctx.lineTo(15, -37);
+        ctx.lineTo(8, -45);
+        ctx.quadraticCurveTo(3, -50, 0, -46);
+        ctx.quadraticCurveTo(-3, -50, -8, -45);
+        ctx.lineTo(-15, -37);
+        ctx.lineTo(-20, -44);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = hairShade;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-19, -50);
+        ctx.quadraticCurveTo(-8, -55, 0, -51);
+        ctx.quadraticCurveTo(8, -55, 19, -50);
+        ctx.stroke();
+      } else {
+        // חיוך רחב וזיפי סנטר בלונדיניים קלים
+        ctx.strokeStyle = "#9a5a3c";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        if (s.dizzyTimer > 0) {
+          ctx.arc(0, -8, 7, Math.PI * 1.12, Math.PI * 1.88);
+        } else {
+          ctx.arc(0, -19, 10, Math.PI * 0.18, Math.PI * 0.82);
+        }
+        ctx.stroke();
+        ctx.fillStyle = "rgba(217, 166, 46, 0.5)";
+        ctx.beginPath();
+        ctx.ellipse(0, -6.5, 13, 5.5, 0, 0.15, Math.PI - 0.15);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    headHalf(false);
+    headHalf(true);
+
+    // הילה זהובה מרחפת מעל הראש, נוטה קצת הצידה
+    const haloBob = reduced ? 0 : Math.sin(s.t * 0.1 + 1) * 2;
+    ctx.save();
+    ctx.translate(3, -66 + haloBob);
+    ctx.rotate(-0.14 + (s.dizzyTimer > 0 && !reduced ? Math.sin(s.t * 0.3) * 0.22 : 0));
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.4)";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 17, 5.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 17, 5.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    if (s.dizzyTimer > 0) {
+      for (let i = 0; i < 3; i++) {
+        const ang = (reduced ? 0 : s.t * 0.09) + (i * Math.PI * 2) / 3;
+        const sx = Math.cos(ang) * 34;
+        const sy = -58 + Math.sin(ang) * 6;
+        ctx.fillStyle = "#fde047";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 5);
+        ctx.lineTo(sx + 1.8, sy - 1.8);
+        ctx.lineTo(sx + 5, sy);
+        ctx.lineTo(sx + 1.8, sy + 1.8);
+        ctx.lineTo(sx, sy + 5);
+        ctx.lineTo(sx - 1.8, sy + 1.8);
+        ctx.lineTo(sx - 5, sy);
+        ctx.lineTo(sx - 1.8, sy - 1.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function stepScene(s, dt) {
+    dt = Math.min(dt || 1, 3); // יחידות 60fps, חסום כדי שקפיצת טאב לא תשגר את אכילס
+    s.t += dt;
+    const reduced = appState.reducedMotion;
+
+    if (!reduced) {
+      const scrollSpeed = s.gateState === "pass" ? 5.0 : 1.0;
+      s.scrollX = (s.scrollX + scrollSpeed * dt) % 3600;
+      // כנפיים: מהירות זוויתית חלקה עם האצה הדרגתית במעבר שער
+      const wingTarget = s.gateState === "pass" ? 0.34 : 0.16;
+      s.wingSpeed = (s.wingSpeed || 0.16) + (wingTarget - (s.wingSpeed || 0.16)) * Math.min(1, 0.08 * dt);
+      s.wingPhase += s.wingSpeed * dt;
+
+      const targetY = 0.46 + Math.sin(s.t * 0.042) * 0.032;
+      s.owlVy += (targetY - s.owlY) * 0.08 * dt;
+      s.owlVy *= Math.pow(0.84, dt);
+      s.owlY = Math.max(0.2, Math.min(0.68, s.owlY + s.owlVy * 0.012 * dt));
+    } else {
+      s.owlY = 0.46;
+    }
+
+    if (!s.isLobby) {
+      if (s.gateState === "waiting") {
+        s.gateX += (0.28 - s.gateX) * (reduced ? 1 : 1 - Math.pow(0.91, dt));
+      } else if (s.gateState === "pass") {
+        s.gateX += reduced ? 0.9 : 0.032 * dt;
+      }
+    }
+
+    if (s.dizzyTimer > 0) s.dizzyTimer -= dt;
+    if (s.enemyState === "fall") s.enemyFallT = Math.min(1, s.enemyFallT + dt / (reduced ? 8 : 42));
+    if (!reduced && !s.isLobby && Math.random() < 0.35 * dt) {
+      s.dust.push({ x: s.w * 0.72 + 14, y: s.h * s.owlY + 52, vx: 0.8 + Math.random(), vy: -0.25 - Math.random() * 0.4, r: 3 + Math.random() * 5, life: 1 });
+    }
+    s.dust = (s.dust || []).filter(function (d) { d.x += d.vx * dt; d.y += d.vy * dt; d.r += 0.12 * dt; d.life -= 0.03 * dt; return d.life > 0; });
+
+    s.speedLines = s.speedLines.filter(function (ln) {
+      ln.x += ln.speed * dt;
+      ln.alpha -= 0.045 * dt;
+      return ln.alpha > 0 && ln.x < s.w + 40;
+    });
+
+    s.sparkles = s.sparkles.filter(function (sp) {
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= 0.035 * dt;
+      return sp.life > 0;
+    });
+
+    s.feathers = s.feathers.filter(function (f) {
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.sway += 0.11 * dt;
+      f.life -= 0.018 * dt;
+      return f.life > 0;
+    });
+
+    s.confetti = s.confetti.filter(function (cf) {
+      cf.x += cf.vx * dt;
+      cf.y += cf.vy * dt;
+      cf.rot += cf.vrot * dt;
+      if (cf.y > s.h) cf.life = 0;
+      return cf.life > 0;
+    });
+
+    if (s.popup) {
+      if (!reduced) s.popup.y -= 0.42 * dt;
+      s.popup.alpha -= 0.016 * dt;
+      if (s.popup.alpha <= 0) s.popup = null;
+    }
+  }
+
+  let lastFrameTs = 0;
+  function animationLoop(ts) {
+    const dt = lastFrameTs ? Math.min((ts - lastFrameTs) / 16.667, 3) : 1;
+    lastFrameTs = ts || 0;
+    if (appState.screen === "lobby") {
+      stepScene(lobbyScene, dt);
+      drawTempleScene(el.battleLobby, lobbyScene);
+    } else if (appState.screen === "game") {
+      stepScene(gameScene, dt);
+      drawTempleScene(el.battle, gameScene);
+    }
+    requestAnimationFrame(animationLoop);
+  }
+
+  // ============ אירועים ונגישות ============
+  function applyTheme(theme) {
+    appState.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    const isDark = theme === "dark";
+    el.iconSun.hidden = !isDark;
+    el.iconMoon.hidden = isDark;
+    el.btnTheme.setAttribute("aria-label", isDark ? "החלפה למצב בהיר" : "החלפה למצב כהה");
+  }
+
+  function bindEvents() {
+    el.btnBackLobby.addEventListener("click", function () {
+      showScreen("lobby");
+    });
+
+    el.btnTheme.addEventListener("click", function () {
+      applyTheme(appState.theme === "dark" ? "light" : "dark");
+    });
+
+    el.btnSound.addEventListener("click", function () {
+      const muted = SFX.toggleMute();
+      el.iconSoundOn.hidden = muted;
+      el.iconSoundOff.hidden = !muted;
+      el.btnSound.setAttribute("aria-pressed", muted ? "true" : "false");
+      el.btnSound.setAttribute("aria-label", muted ? "הפעלת צלילים" : "כיבוי צלילים");
+    });
+
+    document.addEventListener("quiz-source-change", function (event) {
+      selectedSourceQuiz = event.detail.source === "all" ? null : event.detail.source;
+    });
+
+    document.addEventListener("quiz-timer-mode", function (event) {
+      appState.timerEnabled = Boolean(event.detail.enabled);
+      if (appState.run) startMarathonTimer();
+    });
+
+    // לובי
+    el.btnPlaySmart.addEventListener("click", function () {
+      startRun({ mode: "smart", sourceQuiz: selectedSourceQuiz });
+    });
+
+    el.btnOpenTopics.addEventListener("click", function () {
+      showScreen("topics");
+    });
+
+    el.btnOpenConcepts.addEventListener("click", function () {
+      startConceptAt(appState.conceptForge.started
+        ? appState.conceptForge.index
+        : randomConceptIndex(true));
+      showScreen("concepts");
+    });
+
+    el.btnOpenCheat.addEventListener("click", function () {
+      showScreen("cheat");
+    });
+
+    el.btnOpenMoreSheet.addEventListener("click", function () {
+      openMoreModesSheet();
+    });
+
+    // מגירה תחתונה
+    el.btnCloseSheet.addEventListener("click", closeSheet);
+    el.sheetBackdrop.addEventListener("click", function (ev) {
+      if (ev.target === el.sheetBackdrop) closeSheet();
+    });
+
+    // משחק מעוף
+    el.battle.addEventListener("pointerdown", function () {
+      flapOwlManually(gameScene);
+    });
+    el.battleLobby.addEventListener("pointerdown", function () {
+      flapOwlManually(lobbyScene);
+    });
+    el.btnNextGate.addEventListener("click", advanceToNextGate);
+
+    // בונה מושגים
+    el.btnPickConcept.addEventListener("click", openConceptPickerSheet);
+    el.btnNextConcept.addEventListener("click", function () {
+      startConceptAt(randomConceptIndex(false));
+    });
+
+    // מעבדת דיון
+    el.btnPickLab.addEventListener("click", openLabPickerSheet);
+
+    // התאמות
+    el.btnNewMatchRound.addEventListener("click", initMatchBoard);
+
+    // כרטיסיות זיכרון
+    el.btnRevealCard.addEventListener("click", function () {
+      SFX.unlock();
+      SFX.flip();
+      appState.cards.revealed = true;
+      el.cardAnswerArea.hidden = false;
+      el.btnRevealCard.hidden = true;
+      el.cardJudgeBtns.hidden = false;
+    });
+
+    el.btnCardKnew.addEventListener("click", function () {
+      const q = appState.cards.deck[appState.cards.index];
+      if (q) {
+        appState.masteredIds.add(q.id);
+        appState.mistakeIds.delete(q.id);
+      }
+      SFX.correct(2);
+      appState.cards.index++;
+      renderCurrentFlashcard();
+    });
+
+    el.btnCardAgain.addEventListener("click", function () {
+      const q = appState.cards.deck[appState.cards.index];
+      if (q) appState.mistakeIds.add(q.id);
+      SFX.mismatch();
+      appState.cards.index++;
+      renderCurrentFlashcard();
+    });
+
+    // סיכום גיחה
+    el.btnPlayAgainSame.addEventListener("click", function () {
+      startRun(appState.lastRunConfig || { mode: "smart" });
+    });
+    el.btnSummaryLobby.addEventListener("click", function () {
+      showScreen("lobby");
+    });
+
+    // קיצורי מקלדת
+    window.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        if (!el.sheetBackdrop.hidden) {
+          closeSheet();
+        } else if (appState.screen !== "lobby") {
+          showScreen("lobby");
+        }
+        return;
+      }
+
+      if (appState.screen === "game" && appState.run && el.sheetBackdrop.hidden) {
+        const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, "א": 0, "ב": 1, "ג": 2, "ד": 3 };
+        if (!appState.run.answeredCurrent && Object.prototype.hasOwnProperty.call(keyMap, ev.key)) {
+          ev.preventDefault();
+          handleAnswerSelection(keyMap[ev.key]);
+        } else if (appState.run.answeredCurrent && (ev.key === "Enter" || ev.key === " ")) {
+          if (document.activeElement !== el.btnNextGate) {
+            ev.preventDefault();
+            advanceToNextGate();
+          }
+        }
+      } else if (appState.screen === "cards" && el.sheetBackdrop.hidden) {
+        if (!appState.cards.revealed && (ev.key === " " || ev.key === "Enter")) {
+          if (document.activeElement !== el.btnRevealCard) {
+            ev.preventDefault();
+            el.btnRevealCard.click();
+          }
+        }
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (appState.screen === "lobby") resizeCanvas(el.battleLobby, lobbyScene);
+      if (appState.screen === "game") resizeCanvas(el.battle, gameScene);
+    });
+  }
+
+
+
+
+  /* battle wiring: animation only, content untouched */
+  function prepareGateOnCanvas(){
+    const run=appState.run;
+    const idx=run?run.index:0;
+    const current=run&&run.queue[run.index]&&run.queue[run.index].q;
+    const hector=Boolean(current&&current.isBoss);
+    gameScene.enemyVariant=idx;gameScene.isHector=hector;
+    window.dispatchEvent(new CustomEvent("battle-load",{detail:{index:hector?71:idx,final:hector}}));
+  }
+  function triggerGatePassAnimation(){
+    const current=appState.run&&appState.run.queue[appState.run.index].q;
+    window.dispatchEvent(new CustomEvent("battle-answer",{detail:{correct:true,final:Boolean(current&&current.isBoss)}}));
+  }
+  function triggerGateBumpAnimation(){
+    const current=appState.run&&appState.run.queue[appState.run.index].q;
+    window.dispatchEvent(new CustomEvent("battle-answer",{detail:{correct:false,final:Boolean(current&&current.isBoss)}}));
+  }
+  function drawTempleScene(){}
+  function stepScene(){}
+  function flapOwlManually(){}
+  function animationLoop(){}
+  function resizeCanvas(){}
+  function init() {
+    cacheDom();
+    applyTheme("light");
+    bindEvents();
+    updateLobbyUI();
+    /* battle module loads below */
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+  </script>
+<script src="./studio.js"></script>
 </body>
 </html>
