@@ -1,1766 +1,1154 @@
-// מנוע המשחק וחוויית הלמידה — בוחן 2 · תרבות המערב (בוחן 2 בתרבות המערב)
-// עיצוב וזרימה אנושיים: מוקד אחד בכל מסך, פסקה רציפה במושגים, סעיף אחד בכל פעם בדיון.
+import * as THREE from "./vendor/three.module.min.js";
 
-(function () {
+(() => {
   "use strict";
 
-  const DATA = window.QUIZ2_DATA;
+  const QUIZ_A = window.QUIZ1_DATA;
+  const QUIZ_B = window.QUIZ2_DATA;
   const SFX = window.SoundFX;
-  const MARATHON_SECONDS = 16;
+  const ROUND_SIZE = 20;
+  const BOSS_SIZE = 5;
+  const BOSS_PASS = 3;
 
-  const HEART_SVG_PATH = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+  if (!QUIZ_A || !QUIZ_B || !SFX) {
+    throw new Error("Game data or sound module did not load.");
+  }
 
-  const topicById = {};
-  const questionsByTopic = {};
-  const questionById = {};
+  const $ = (id) => document.getElementById(id);
+  const ui = {
+    stage: $("stage-canvas"),
+    stageFallback: $("stage-fallback"),
+    fallbackMarker: $("fallback-marker"),
+    stageCaption: $("stage-caption"),
+    voiceToggle: $("voice-toggle"),
+    soundToggle: $("sound-toggle"),
+    lobby: $("lobby-screen"),
+    play: $("play-screen"),
+    bossResult: $("boss-result-screen"),
+    summary: $("summary-screen"),
+    start: $("start-round"),
+    roundLabel: $("round-label"),
+    questionCount: $("question-count"),
+    score: $("score-value"),
+    streak: $("streak-value"),
+    progress: document.querySelector(".progress-track"),
+    progressFill: $("progress-fill"),
+    questionIntro: $("question-intro"),
+    questionContext: $("question-context"),
+    question: $("question-text"),
+    choiceArea: $("choice-area"),
+    mapArea: $("map-area"),
+    mapBoard: $("map-board"),
+    matchingArea: $("matching-area"),
+    matchLeft: $("match-left"),
+    matchRight: $("match-right"),
+    matchProgress: $("match-progress"),
+    matchSubmit: $("submit-matching"),
+    flashcardArea: $("flashcard-area"),
+    revealCard: $("reveal-card"),
+    flashcardAnswer: $("flashcard-answer"),
+    flashcardRating: $("flashcard-rating"),
+    recallCorrect: $("recall-correct"),
+    recallMissed: $("recall-missed"),
+    feedback: $("feedback-panel"),
+    feedbackTitle: $("feedback-title"),
+    explanation: $("explanation-text"),
+    next: $("next-question"),
+    bossResultBadge: $("boss-result-badge"),
+    bossResultTitle: $("boss-result-title"),
+    bossResultCopy: $("boss-result-copy"),
+    bossScore: $("boss-score"),
+    continueRound: $("continue-round"),
+    finishSession: $("finish-session"),
+    summaryCopy: $("summary-copy"),
+    summaryScore: $("summary-score"),
+    summaryCorrect: $("summary-correct"),
+    summaryStreak: $("summary-streak"),
+    restart: $("restart-game"),
+    confetti: $("confetti-canvas")
+  };
 
-  DATA.topics.forEach(function (t) {
-    topicById[t.id] = t;
-    questionsByTopic[t.id] = [];
-  });
-
-  DATA.questions.forEach(function (q) {
-    questionById[q.id] = q;
-    if (questionsByTopic[q.topicId]) {
-      questionsByTopic[q.topicId].push(q);
-    }
-  });
-
-  const appState = {
+  const state = {
     screen: "lobby",
-    theme: "dark",
-    reducedMotion: Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
-    masteredIds: new Set(),
-    mistakeIds: new Set(),
-    completedConceptIds: new Set(),
-    completedLabIds: new Set(),
-
-    run: null,
-    lastRunConfig: { mode: "smart", topicId: null },
-    activeCheatTopicId: DATA.topics[0].id,
-
-    match: {
-      topicFilter: "all",
-      boardPairs: [],
-      selectedRightId: null,
-      selectedLeftId: null,
-      matchedIds: new Set()
-    },
-
-    cards: {
-      topicFilter: "all",
-      deck: [],
-      index: 0,
-      revealed: false
-    },
-
-    conceptForge: {
-      index: 0,
-      stepIndex: 0,
-      sentences: []
-    },
-
-    lab: {
-      index: 0,
-      stage: "A" // "A" | "B"
-    }
+    phase: "round",
+    roundNumber: 1,
+    roundQueue: [],
+    roundIndex: 0,
+    bossQueue: [],
+    bossIndex: 0,
+    score: 0,
+    totalCorrect: 0,
+    totalAnswered: 0,
+    streak: 0,
+    bestStreak: 0,
+    roundCorrect: 0,
+    bossCorrect: 0,
+    answered: false,
+    currentQuestion: null,
+    currentOptions: [],
+    sourceSeen: { A: new Set(), B: new Set() },
+    bossSeen: { A: new Set(), B: new Set() },
+    matchAssignments: {},
+    selectedLeft: null,
+    speechEnabled: false,
+    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    diagnostics: { lastRound: null, lastBoss: null }
   };
 
-  const el = {};
-  function cacheDom() {
-    const ids = [
-      "btnBackLobby", "lobbyWordmark", "modeTopLabel",
-      "btnTheme", "iconSun", "iconMoon", "btnSound", "iconSoundOn", "iconSoundOff",
-      "lobbyCanvas", "lobbyBadgeProgress", "btnPlaySmart",
-      "btnOpenTopics", "btnOpenConcepts", "btnOpenCheat", "btnOpenMoreSheet",
-      "topicsContainer",
-      "flightBar", "flightBarFill", "hudStreak", "hudHearts",
-      "timerWrap", "timerFill", "gameCanvas",
-      "qTopicTag", "qRepeatTag", "questionText", "answersContainer",
-      "feedbackBox", "explainText", "btnNextGate",
-      "btnPickConcept", "conceptPickerLabel", "conceptSegments",
-      "conceptTitle", "conceptParagraph", "conceptStepArea",
-      "conceptPrompt", "conceptChoices", "conceptHint", "btnNextConcept",
-      "btnPickLab", "labPickerLabel", "labSegments", "labExcerpt",
-      "labStepKicker", "labPrompt", "labChoices", "labFeedback", "labExplain", "btnLabContinue",
-      "cheatTabs", "cheatBody",
-      "matchFilterPills", "matchRightCol", "matchLeftCol", "matchStatus", "btnNewMatchRound",
-      "cardsFilterPills", "cardMeta", "cardQuestion", "cardAnswerArea", "cardAnswer", "cardExplain",
-      "btnRevealCard", "cardJudgeBtns", "btnCardKnew", "btnCardAgain",
-      "summaryTitle", "summarySubtitle", "statPassed", "statAccuracy", "statBestStreak",
-      "summaryReviewWrap", "reviewHeading", "summaryReviewList",
-      "btnRetryRunMistakes", "btnOpenWeakCheat", "btnPlayAgainSame", "btnSummaryLobby",
-      "sheetBackdrop", "sheetTitle", "btnCloseSheet", "sheetList"
-    ];
-    ids.forEach(function (id) {
-      el[id] = document.getElementById(id);
-    });
-  }
-
-  function shuffle(arr) {
-    const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
+  const shuffle = (items) => {
+    const result = items.slice();
+    for (let i = result.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      const tmp = copy[i];
-      copy[i] = copy[j];
-      copy[j] = tmp;
+      [result[i], result[j]] = [result[j], result[i]];
     }
-    return copy;
-  }
-
-  // ============ ניווט מסכים נקי וללא כותרות כפולות ============
-  const MODE_LABELS = {
-    topics: "9 נושאי הבוחן",
-    game: "בוחן 2 · תרבות המערב",
-    concepts: "בונה מושגים · 25 נק׳",
-    lab: "מעבדת דיון · 45 נק׳",
-    cheat: "שליף מהיר",
-    match: "התאמת זוגות",
-    cards: "כרטיסיות זיכרון",
-    summary: "סיכום גיחה"
+    return result;
   };
 
-  function showScreen(name, customLabel) {
-    closeSheet();
-    stopMarathonTimer();
-    appState.screen = name;
-
-    const screens = ["lobby", "topics", "game", "concepts", "lab", "cheat", "match", "cards", "summary"];
-    screens.forEach(function (s) {
-      const node = document.getElementById("screen-" + s);
-      if (node) node.classList.toggle("is-active", s === name);
-    });
-
-    const inLobby = name === "lobby";
-    el.btnBackLobby.hidden = inLobby;
-    el.lobbyWordmark.hidden = !inLobby;
-    el.modeTopLabel.hidden = inLobby;
-    if (!inLobby) {
-      el.modeTopLabel.textContent = customLabel || MODE_LABELS[name] || "";
+  function makeChoice({ id, sourceQuiz, exerciseType, prompt, options, correctAnswer, explanation, context = "" }) {
+    if (!Array.isArray(options) || !options.includes(correctAnswer)) {
+      throw new Error(`Invalid answer options for ${id}.`);
     }
-
-    if (inLobby) {
-      updateLobbyUI();
-      resizeCanvas(el.lobbyCanvas, lobbyScene);
-    } else if (name === "topics") {
-      renderTopicsScreen();
-    } else if (name === "game") {
-      resizeCanvas(el.gameCanvas, gameScene);
-    } else if (name === "cheat") {
-      renderCheatTabs();
-      renderCheatBody();
-    } else if (name === "concepts") {
-      renderConceptScreen();
-    } else if (name === "lab") {
-      renderLabScreen();
-    } else if (name === "match") {
-      renderMatchFilterPills();
-    } else if (name === "cards") {
-      renderCardsFilterPills();
-    }
-    window.scrollTo(0, 0);
+    return {
+      id,
+      sourceQuiz,
+      exerciseType,
+      format: "choice",
+      prompt,
+      options: options.slice(),
+      correctAnswer,
+      explanation: explanation || `התשובה הנכונה: ${correctAnswer}`,
+      context
+    };
   }
 
-  function updateLobbyUI() {
-    el.lobbyBadgeProgress.textContent = appState.masteredIds.size + " / " + DATA.questions.length + " שערים";
-  }
-
-  // ============ מגירה תחתונה (Bottom Sheet) ============
-  function openSheet(title, rows) {
-    el.sheetTitle.textContent = title;
-    el.sheetList.innerHTML = "";
-
-    rows.forEach(function (r) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "sheet-row-btn" + (r.active ? " is-active" : "");
-
-      const badgeHtml = r.badge != null
-        ? '<span class="quiet-count">' + r.badge + "</span>"
-        : '<span aria-hidden="true" style="color:var(--text-muted);font-weight:700;">←</span>';
-
-      btn.innerHTML =
-        '<div class="sheet-row-main">' +
-          '<span class="sheet-row-title">' + r.title + "</span>" +
-          (r.sub ? '<span class="sheet-row-sub">' + r.sub + "</span>" : "") +
-        "</div>" +
-        badgeHtml;
-
-      btn.addEventListener("click", function () {
-        closeSheet();
-        r.onSelect();
+  function buildQuizAQuestions() {
+    const bank = [];
+    const addBank = (items, type, prefix) => {
+      items.forEach((item, index) => {
+        bank.push(makeChoice({
+          id: `a-${prefix}-${index + 1}`,
+          sourceQuiz: "A",
+          exerciseType: type,
+          prompt: item.q,
+          options: [item.correct].concat(item.wrong),
+          correctAnswer: item.correct,
+          explanation: item.exp,
+          context: item.badge || ""
+        }));
       });
-      el.sheetList.appendChild(btn);
-    });
-
-    el.sheetBackdrop.hidden = false;
-  }
-
-  function closeSheet() {
-    if (el.sheetBackdrop) el.sheetBackdrop.hidden = true;
-  }
-
-  function openMoreModesSheet() {
-    const mistakesCount = appState.mistakeIds.size;
-    openSheet("עוד מצבי תרגול", [
-      {
-        title: "דיון ושאלת מחקר (45 נק׳)",
-        sub: "ניתוח קטע מקור, שאלת מחקר ומבנה 3 פרקים",
-        onSelect: function () {
-          startLabAt(appState.lab.index);
-          showScreen("lab");
-        }
-      },
-      {
-        title: "מרתון על זמן",
-        sub: "12 שאלות קצובות לפי סדר העדיפות לבוחן",
-        onSelect: function () {
-          startRun({ mode: "marathon" });
-        }
-      },
-      {
-        title: "התאמת זוגות",
-        sub: "חבר מושג, חוק מצוטט או חוקר למשמעות שלו",
-        onSelect: function () {
-          initMatchBoard();
-          showScreen("match");
-        }
-      },
-      {
-        title: "כרטיסיות זיכרון",
-        sub: "ניסיון שליפה בראש לפני הצגת הפתרון",
-        onSelect: function () {
-          initFlashcards();
-          showScreen("cards");
-        }
-      },
-      {
-        title: "הטעויות שלי",
-        sub: mistakesCount > 0 ? "חזרה ממוקדת על שאלות שהתפספסו" : "תרגול מוקדי סיכון חדשים בחומר",
-        badge: mistakesCount > 0 ? String(mistakesCount) : null,
-        onSelect: function () {
-          startRun({ mode: "mistakes" });
-        }
-      }
-    ]);
-  }
-
-  // ============ מסך 2: 9 הנושאים (לחיצה על כל השורה מתחילה מיד) ============
-  function renderTopicsScreen() {
-    el.topicsContainer.innerHTML = "";
-    DATA.topics.forEach(function (topic) {
-      const qs = questionsByTopic[topic.id] || [];
-      let mastered = 0;
-      qs.forEach(function (q) {
-        if (appState.masteredIds.has(q.id)) mastered++;
-      });
-      const pct = qs.length ? Math.round((mastered / qs.length) * 100) : 0;
-      const numStr = topic.num < 10 ? "0" + topic.num : String(topic.num);
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "topic-clean-btn";
-      btn.innerHTML =
-        '<span class="topic-num-circle">' + numStr + "</span>" +
-        '<div class="topic-clean-body">' +
-          '<span class="topic-clean-title">' + topic.title + "</span>" +
-          '<div class="mini-bar-wrap">' +
-            '<div class="mini-bar-track"><div class="mini-bar-fill" style="width:' + pct + '%"></div></div>' +
-            '<span class="topic-clean-count">' + mastered + "/" + qs.length + "</span>" +
-          "</div>" +
-        "</div>" +
-        '<span aria-hidden="true" style="color:var(--text-muted);font-weight:700;">←</span>';
-
-      btn.addEventListener("click", function () {
-        startRun({ mode: "topic", topicId: topic.id });
-      });
-      el.topicsContainer.appendChild(btn);
-    });
-  }
-
-  // ============ מסך 3: בוחן 2 · תרבות המערב ============
-  function buildDeckForRun(config) {
-    let pool = [];
-    if (config.mode === "topic" && config.topicId) {
-      pool = shuffle(questionsByTopic[config.topicId] || []);
-      return pool.map(function (q) { return { q: q, isRepeat: false }; });
-    }
-
-    if (config.mode === "mistakes" && config.customIds && config.customIds.length > 0) {
-      pool = shuffle(config.customIds.map(function (id) { return questionById[id]; }).filter(Boolean));
-      return pool.map(function (q) { return { q: q, isRepeat: true }; });
-    }
-
-    if (config.mode === "mistakes") {
-      if (appState.mistakeIds.size > 0) {
-        pool = shuffle(Array.from(appState.mistakeIds).map(function (id) { return questionById[id]; }).filter(Boolean));
-        return pool.map(function (q) { return { q: q, isRepeat: true }; });
-      }
-      const priorityTopics = DATA.recommendedTopicOrder.slice(0, 5);
-      priorityTopics.forEach(function (tid) {
-        pool.push.apply(pool, shuffle(questionsByTopic[tid] || []).slice(0, 2));
-      });
-      return shuffle(pool).map(function (q) { return { q: q, isRepeat: false }; });
-    }
-
-    const targetLen = config.mode === "marathon" ? 12 : 10;
-    const pickedIds = new Set();
-    const chosen = [];
-
-    shuffle(Array.from(appState.mistakeIds)).forEach(function (id) {
-      if (chosen.length < 3 && questionById[id]) {
-        pickedIds.add(id);
-        chosen.push({ q: questionById[id], isRepeat: true });
-      }
-    });
-
-    (DATA.recommendedTopicOrder || []).forEach(function (tid) {
-      if (chosen.length >= targetLen) return;
-      const candidates = shuffle(questionsByTopic[tid] || []).filter(function (q) {
-        return !pickedIds.has(q.id) && !appState.masteredIds.has(q.id);
-      });
-      if (candidates.length > 0) {
-        pickedIds.add(candidates[0].id);
-        chosen.push({ q: candidates[0], isRepeat: false });
-      }
-    });
-
-    const remaining = shuffle(DATA.questions).filter(function (q) {
-      return !pickedIds.has(q.id);
-    });
-    for (let i = 0; i < remaining.length && chosen.length < targetLen; i++) {
-      chosen.push({ q: remaining[i], isRepeat: false });
-    }
-
-    return shuffle(chosen);
-  }
-
-  function startRun(config) {
-    SFX.unlock();
-    appState.lastRunConfig = { mode: config.mode, topicId: config.topicId || null };
-    const queue = buildDeckForRun(config);
-    const maxHearts = config.mode === "marathon" ? 3 : 4;
-
-    let label = "בוחן 2 · תרבות המערב";
-    if (config.mode === "topic" && topicById[config.topicId]) {
-      label = topicById[config.topicId].shortTitle;
-    } else if (config.mode === "marathon") {
-      label = "מרתון על זמן";
-    } else if (config.mode === "mistakes") {
-      label = "תיקון טעויות";
-    }
-
-    appState.run = {
-      mode: config.mode,
-      topicId: config.topicId || null,
-      queue: queue,
-      index: 0,
-      hearts: maxHearts,
-      maxHearts: maxHearts,
-      streak: 0,
-      bestStreak: 0,
-      passed: 0,
-      answered: 0,
-      answeredCurrent: false,
-      currentShuffled: null,
-      missedInRunMap: {},
-      repeatCountById: {}
     };
 
-    showScreen("game", label);
-    resetGameSceneForRun();
-    presentCurrentQuestion();
-  }
+    addBank(QUIZ_A.histQuestions, "historian-lab", "history");
+    addBank(QUIZ_A.cultureQuestions, "culture", "culture");
+    addBank(QUIZ_A.scholarsBioQuestions, "scholar-id", "scholars");
 
-  let marathonInterval = null;
+    QUIZ_A.westThinkers.forEach((thinker) => {
+      bank.push(makeChoice({
+        id: `a-west-${thinker.id}`,
+        sourceQuiz: "A",
+        exerciseType: "big-claims",
+        prompt: "מי מבין החוקרים ניסח את הטענה הבאה?",
+        options: [thinker.name].concat(shuffle(QUIZ_A.westThinkers.filter((item) => item.id !== thinker.id)).slice(0, 3).map((item) => item.name)),
+        correctAnswer: thinker.name,
+        explanation: `${thinker.name}: ${thinker.shortClaim}`,
+        context: thinker.fullClaim
+      }));
+    });
 
-  function stopMarathonTimer() {
-    if (marathonInterval) {
-      clearInterval(marathonInterval);
-      marathonInterval = null;
-    }
-  }
+    QUIZ_A.periods.forEach((period) => {
+      let year = period.minYear + Math.floor(Math.random() * (period.maxYear - period.minYear + 1));
+      if (year === 0) year = 1;
+      const yearText = year < 0 ? `${Math.abs(year)} לפנה״ס` : `${year} לספירה`;
+      bank.push(makeChoice({
+        id: `a-period-${period.id}`,
+        sourceQuiz: "A",
+        exerciseType: "historical-period",
+        prompt: `השנה ${yearText} שייכת לאיזו תקופה?`,
+        options: QUIZ_A.periods.map((item) => item.name),
+        correctAnswer: period.name,
+        explanation: `${period.name} (${period.rangeText}).`
+      }));
+    });
 
-  function startMarathonTimer() {
-    stopMarathonTimer();
-    if (!appState.run || appState.run.mode !== "marathon") {
-      el.timerWrap.hidden = true;
-      return;
-    }
-    el.timerWrap.hidden = false;
-    el.timerFill.style.width = "100%";
-    el.timerFill.classList.remove("is-low");
-
-    const startedAt = performance.now();
-    marathonInterval = setInterval(function () {
-      const elapsed = (performance.now() - startedAt) / 1000;
-      const rem = Math.max(0, MARATHON_SECONDS - elapsed);
-      el.timerFill.style.width = ((rem / MARATHON_SECONDS) * 100).toFixed(1) + "%";
-      el.timerFill.classList.toggle("is-low", rem < 4.5);
-
-      if (rem <= 0) {
-        stopMarathonTimer();
-        if (appState.run && !appState.run.answeredCurrent) {
-          handleAnswerSelection(-1);
-        }
-      }
-    }, 80);
-  }
-
-  function renderHud() {
-    const run = appState.run;
-    if (!run) return;
-
-    const total = run.queue.length;
-    const current = Math.min(total, run.index + 1);
-    const pct = total ? Math.round(((run.index + (run.answeredCurrent ? 1 : 0)) / total) * 100) : 0;
-
-    el.flightBar.setAttribute("aria-valuemax", String(total));
-    el.flightBar.setAttribute("aria-valuenow", String(current));
-    el.flightBarFill.style.width = Math.max(8, pct) + "%";
-
-    if (run.streak >= 2) {
-      el.hudStreak.hidden = false;
-      el.hudStreak.textContent = "רצף " + run.streak;
-    } else {
-      el.hudStreak.hidden = true;
-    }
-
-    let heartsHtml = "";
-    for (let i = 0; i < run.maxHearts; i++) {
-      const lostClass = i >= run.hearts ? " is-lost" : "";
-      heartsHtml +=
-        '<svg class="heart-svg' + lostClass + '" viewBox="0 0 24 24" aria-hidden="true">' +
-          '<path d="' + HEART_SVG_PATH + '"></path>' +
-        "</svg>";
-    }
-    el.hudHearts.innerHTML = heartsHtml;
-    el.hudHearts.setAttribute("aria-label", run.hearts + " מתוך " + run.maxHearts + " לבבות נותרו");
-  }
-
-  function presentCurrentQuestion() {
-    const run = appState.run;
-    if (!run || run.index >= run.queue.length) {
-      finishRun();
-      return;
+    for (let i = 0; i < 20; i++) {
+      const isBce = Math.random() < 0.45;
+      const century = Math.floor(Math.random() * (isBce ? 14 : 19)) + 2;
+      const half = Math.random() < 0.5 ? 0 : 1;
+      const year = isBce
+        ? (half === 0
+          ? century * 100 - Math.floor(Math.random() * 50)
+          : century * 100 - 50 - Math.floor(Math.random() * 49))
+        : (half === 0
+          ? (century - 1) * 100 + 1 + Math.floor(Math.random() * 50)
+          : (century - 1) * 100 + 51 + Math.floor(Math.random() * 50));
+      const suffix = isBce ? " לפנה״ס" : "";
+      const rightAnswer = `${half === 0 ? "הראשון" : "השני"} של המאה ה-${century}${suffix}`;
+      const options = [
+        `הראשון של המאה ה-${century}${suffix}`,
+        `השני של המאה ה-${century}${suffix}`,
+        `הראשון של המאה ה-${century - 1}${suffix}`,
+        `השני של המאה ה-${century - 1}${suffix}`
+      ];
+      bank.push(makeChoice({
+        id: `a-century-${i + 1}`,
+        sourceQuiz: "A",
+        exerciseType: "century-and-year",
+        prompt: `באיזה חלק של המאה נמצאת שנת ${year}${isBce ? " לפנה״ס" : ""}?`,
+        options,
+        correctAnswer: rightAnswer,
+        explanation: isBce
+          ? `בשנים לפנה״ס המספרים יורדים: ${year} לפנה״ס נמצאת בחציה ${rightAnswer}.`
+          : `שנת ${year} נמצאת בחציה ${rightAnswer}.`
+      }));
     }
 
-    run.answeredCurrent = false;
-    const entry = run.queue[run.index];
-    const q = entry.q;
-    const topic = topicById[q.topicId];
-
-    renderHud();
-    prepareGateOnCanvas();
-
-    el.qTopicTag.textContent = (topic ? topic.shortTitle : "בוחן 2") + " · " + (run.index + 1) + "/" + run.queue.length;
-    el.qRepeatTag.hidden = !entry.isRepeat;
-    el.questionText.textContent = q.q;
-    el.feedbackBox.hidden = true;
-
-    const shuffled = shuffle(q.options.map(function (text, idx) {
-      return { text: text, isCorrect: idx === q.correct };
-    }));
-    run.currentShuffled = shuffled;
-
-    el.answersContainer.innerHTML = "";
-    shuffled.forEach(function (opt, i) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "choice-card";
-      btn.textContent = opt.text;
-      btn.addEventListener("click", function () {
-        handleAnswerSelection(i);
+    QUIZ_A.mapItems.forEach((item) => {
+      bank.push({
+        id: `a-map-${item.id}`,
+        sourceQuiz: "A",
+        exerciseType: "map-location",
+        format: "map",
+        prompt: `סמנו במפה את המיקום של ${item.name}.`,
+        correctMapId: item.id,
+        mapItems: QUIZ_A.mapItems.map(({ id, x, y }) => ({ id, x, y })),
+        explanation: `${item.name} נמצאים באזור המסומן במפה.`
       });
-      el.answersContainer.appendChild(btn);
     });
 
-    startMarathonTimer();
+    return bank;
   }
 
-  function handleAnswerSelection(chosenIndex) {
-    const run = appState.run;
-    if (!run || run.answeredCurrent) return;
-    run.answeredCurrent = true;
-    stopMarathonTimer();
+  function buildQuizBQuestions() {
+    const bank = [];
 
-    const entry = run.queue[run.index];
-    const q = entry.q;
-    const shuffled = run.currentShuffled;
-    const correctIdx = shuffled.findIndex(function (o) { return o.isCorrect; });
-    const isCorrect = chosenIndex === correctIdx;
-
-    run.answered++;
-
-    const buttons = el.answersContainer.querySelectorAll(".choice-card");
-    buttons.forEach(function (btn, idx) {
-      btn.disabled = true;
-      if (idx === correctIdx) {
-        btn.classList.add("is-correct");
-      } else if (idx === chosenIndex) {
-        btn.classList.add("is-wrong");
-      } else {
-        btn.classList.add("is-hidden");
-      }
+    QUIZ_B.questions.forEach((item, index) => {
+      const isFlashcard = index % 8 === 7;
+      bank.push({
+        id: `b-question-${item.id}`,
+        sourceQuiz: "B",
+        exerciseType: isFlashcard ? "flashcard" : "multiple-choice",
+        format: isFlashcard ? "flashcard" : "choice",
+        prompt: item.q,
+        options: item.options.slice(),
+        correctAnswer: item.options[item.correct],
+        explanation: item.explain,
+        topicId: item.topicId
+      });
     });
 
-    el.feedbackBox.hidden = false;
-    el.explainText.textContent = q.explain;
+    QUIZ_B.concepts.forEach((concept) => {
+      concept.steps.forEach((step, index) => {
+        bank.push(makeChoice({
+          id: `b-concept-${concept.id}-${index + 1}`,
+          sourceQuiz: "B",
+          exerciseType: "concept-builder",
+          prompt: `${concept.term} · ${step.prompt}`,
+          options: step.options,
+          correctAnswer: step.options[step.correct],
+          explanation: step.explain || `התשובה הנכונה: ${step.options[step.correct]}`
+        }));
+      });
+    });
+
+    QUIZ_B.discussionLabs.forEach((lab) => {
+      ["partA", "partB"].forEach((partName) => {
+        const part = lab[partName];
+        bank.push(makeChoice({
+          id: `b-lab-${lab.id}-${partName}`,
+          sourceQuiz: "B",
+          exerciseType: "discussion-lab",
+          prompt: part.prompt,
+          options: part.options,
+          correctAnswer: part.options[part.correct],
+          explanation: part.explain,
+          context: `${lab.title} — ${lab.sourceExcerpt}`
+        }));
+      });
+    });
+
+    const pairs = QUIZ_B.pairs;
+    for (let i = 0; i < pairs.length; i += 3) {
+      const group = pairs.slice(i, i + 3);
+      if (group.length !== 3) continue;
+      bank.push({
+        id: `b-matching-${i / 3 + 1}`,
+        sourceQuiz: "B",
+        exerciseType: "matching",
+        format: "matching",
+        prompt: "חברו בין שלושת המושגים וההגדרות.",
+        matchPairs: group.map((pair) => ({
+          id: pair.id,
+          left: pair.left,
+          right: pair.right,
+          note: pair.note || ""
+        })),
+        explanation: group.map((pair) => `${pair.left} — ${pair.right}.${pair.note ? ` ${pair.note}` : ""}`).join(" ")
+      });
+    }
+
+    return bank;
+  }
+
+  const allQuestions = buildQuizAQuestions().concat(buildQuizBQuestions());
+  const roundBanks = {
+    A: allQuestions.filter((question) => question.sourceQuiz === "A"),
+    B: allQuestions.filter((question) => question.sourceQuiz === "B")
+  };
+  const bossBanks = {
+    A: QUIZ_A.westThinkers.map((thinker) => makeChoice({
+      id: `boss-a-${thinker.id}`,
+      sourceQuiz: "A",
+      exerciseType: "historical-claim",
+      prompt: "איזו בדיקה היסטורית נדרשת לפני שמקבלים את הטענה הרחבה הזאת?",
+      options: [
+        "לבחון אותה מול מקורות והקשר, ולהשוות בין חברות ותקופות שונות.",
+        "לקבל אותה כעובדה כי חוקר מודרני ניסח אותה.",
+        "להחיל את אותם ערכים על כל חברה בלי לבדוק את התקופה.",
+        "להתעלם ממקורות ראשוניים ולהישען רק על תחושת בטן."
+      ],
+      correctAnswer: "לבחון אותה מול מקורות והקשר, ולהשוות בין חברות ותקופות שונות.",
+      explanation: `הטענה של ${thinker.name} היא פרשנות שצריך לבדוק מול מקורות, הקשר והשוואה; אין להניח שטענה אחת מסבירה כל חברה. ${thinker.shortClaim}`,
+      context: thinker.fullClaim
+    })),
+    B: QUIZ_B.discussionLabs.flatMap((lab) => ["partA", "partB"].map((partName) => {
+      const part = lab[partName];
+      return makeChoice({
+        id: `boss-b-${lab.id}-${partName}`,
+        sourceQuiz: "B",
+        exerciseType: "boss-analysis",
+        prompt: part.prompt,
+        options: part.options,
+        correctAnswer: part.options[part.correct],
+        explanation: part.explain,
+        context: `${lab.title} — ${lab.sourceExcerpt}`
+      });
+    }))
+  };
+
+  const game = {
+    sources: allQuestions.length,
+    seenQuestionIds: { A: new Set(), B: new Set() },
+    seenBossIds: { A: new Set(), B: new Set() }
+  };
+
+  function takeUnseen(source, count, bank, seen) {
+    let available = bank.filter((question) => !seen[source].has(question.id));
+    if (available.length < count) {
+      seen[source].clear();
+      available = bank.slice();
+    }
+    const selected = shuffle(available).slice(0, count);
+    selected.forEach((question) => seen[source].add(question.id));
+    return selected;
+  }
+
+  function buildRound() {
+    const selected = [
+      ...takeUnseen("A", ROUND_SIZE / 2, roundBanks.A, game.seenQuestionIds),
+      ...takeUnseen("B", ROUND_SIZE / 2, roundBanks.B, game.seenQuestionIds)
+    ];
+    const queue = shuffle(selected);
+    state.diagnostics.lastRound = queue.reduce((result, question) => {
+      result.sources[question.sourceQuiz] += 1;
+      result.formats[question.format] = (result.formats[question.format] || 0) + 1;
+      return result;
+    }, { sources: { A: 0, B: 0 }, formats: {} });
+    return queue;
+  }
+
+  function buildBossRound() {
+    const selected = [
+      ...takeUnseen("A", 2, bossBanks.A, game.seenBossIds),
+      ...takeUnseen("B", 3, bossBanks.B, game.seenBossIds)
+    ];
+    state.diagnostics.lastBoss = selected.reduce((result, question) => {
+      result[question.sourceQuiz] += 1;
+      return result;
+    }, { A: 0, B: 0 });
+    return shuffle(selected);
+  }
+
+  function setScreen(screen) {
+    state.screen = screen;
+    ui.lobby.hidden = screen !== "lobby";
+    ui.play.hidden = screen !== "play";
+    ui.bossResult.hidden = screen !== "boss-result";
+    ui.summary.hidden = screen !== "summary";
+  }
+
+  function setCaption(text) {
+    ui.stageCaption.textContent = text;
+  }
+
+  function startGame() {
+    state.roundNumber = 1;
+    state.score = 0;
+    state.totalCorrect = 0;
+    state.totalAnswered = 0;
+    state.streak = 0;
+    state.bestStreak = 0;
+    game.seenQuestionIds.A.clear();
+    game.seenQuestionIds.B.clear();
+    game.seenBossIds.A.clear();
+    game.seenBossIds.B.clear();
+    startRound();
+  }
+
+  function startRound() {
+    state.phase = "round";
+    state.roundQueue = buildRound();
+    state.roundIndex = 0;
+    state.roundCorrect = 0;
+    setCaption("סבב " + state.roundNumber + " · שאלות מעורבבות");
+    setScreen("play");
+    presentQuestion();
+  }
+
+  function presentQuestion() {
+    const isBoss = state.phase === "boss";
+    const queue = isBoss ? state.bossQueue : state.roundQueue;
+    const index = isBoss ? state.bossIndex : state.roundIndex;
+    const question = queue[index];
+    if (!question) throw new Error("No question is available for the current game phase.");
+
+    state.currentQuestion = question;
+    state.currentOptions = [];
+    state.answered = false;
+    state.matchAssignments = {};
+    state.selectedLeft = null;
+    ui.feedback.hidden = true;
+    ui.next.hidden = true;
+    ui.choiceArea.hidden = true;
+    ui.mapArea.hidden = true;
+    ui.matchingArea.hidden = true;
+    ui.flashcardArea.hidden = true;
+    ui.questionContext.hidden = !question.context;
+    ui.questionContext.textContent = question.context || "";
+    ui.question.textContent = question.prompt;
+    ui.questionIntro.textContent = isBoss ? `פרופ׳ גורף: ${question.prompt}` : question.prompt;
+
+    ui.roundLabel.textContent = isBoss ? "קרב הבוס" : `סבב ${state.roundNumber}`;
+    ui.questionCount.textContent = isBoss
+      ? `אתגר ${index + 1} מתוך ${BOSS_SIZE}`
+      : `שאלה ${index + 1} מתוך ${ROUND_SIZE}`;
+    ui.progress.setAttribute("aria-valuemax", String(isBoss ? BOSS_SIZE : ROUND_SIZE));
+    ui.progress.setAttribute("aria-valuenow", String(index));
+    ui.progressFill.style.width = `${(index / (isBoss ? BOSS_SIZE : ROUND_SIZE)) * 100}%`;
+    ui.score.textContent = String(state.score);
+    ui.streak.textContent = String(state.streak);
+
+    if (question.format === "map") {
+      renderMapQuestion(question);
+    } else if (question.format === "matching") {
+      renderMatchingQuestion(question);
+    } else if (question.format === "flashcard") {
+      renderFlashcardQuestion(question);
+    } else {
+      renderChoiceQuestion(question);
+    }
+    speak(question.prompt);
+    renderStage();
+  }
+
+  function renderChoiceQuestion(question) {
+    ui.choiceArea.hidden = false;
+    const options = shuffle(question.options);
+    state.currentOptions = options;
+    ui.choiceArea.replaceChildren();
+    options.forEach((option, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice-button";
+      button.textContent = option;
+      button.addEventListener("click", () => {
+        ui.choiceArea.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+        const isCorrect = option === question.correctAnswer;
+        button.classList.add(isCorrect ? "is-correct" : "is-wrong");
+        const correctButton = Array.from(ui.choiceArea.querySelectorAll("button"))
+          .find((item) => item.textContent === question.correctAnswer);
+        if (correctButton) correctButton.classList.add("is-correct");
+        recordAnswer(isCorrect);
+      });
+      button.dataset.optionIndex = String(index);
+      ui.choiceArea.appendChild(button);
+    });
+  }
+
+  function renderMapQuestion(question) {
+    ui.mapArea.hidden = false;
+    ui.mapBoard.querySelectorAll(".map-hotspot").forEach((button) => button.remove());
+    question.mapItems.forEach((item, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "map-hotspot";
+      button.style.left = `${item.x}%`;
+      button.style.top = `${item.y}%`;
+      button.textContent = String(index + 1);
+      button.setAttribute("aria-label", `נקודת מפה ${index + 1}`);
+      button.addEventListener("click", () => {
+        if (state.answered) return;
+        ui.mapBoard.querySelectorAll("button").forEach((node) => { node.disabled = true; });
+        const isCorrect = item.id === question.correctMapId;
+        button.classList.add(isCorrect ? "is-correct" : "is-wrong");
+        const correctButton = Array.from(ui.mapBoard.querySelectorAll("button"))
+          .find((node) => node.dataset.mapId === question.correctMapId);
+        if (correctButton) correctButton.classList.add("is-correct");
+        recordAnswer(isCorrect);
+      });
+      button.dataset.mapId = item.id;
+      ui.mapBoard.appendChild(button);
+    });
+  }
+
+  function renderMatchingQuestion(question) {
+    ui.matchingArea.hidden = false;
+    ui.matchLeft.replaceChildren();
+    ui.matchRight.replaceChildren();
+    const leftItems = shuffle(question.matchPairs);
+    const rightItems = shuffle(question.matchPairs);
+    leftItems.forEach((pair) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice-button";
+      button.textContent = pair.left;
+      button.dataset.pairId = pair.id;
+      button.addEventListener("click", () => {
+        if (state.answered) return;
+        state.selectedLeft = pair.id;
+        updateMatchButtons();
+      });
+      ui.matchLeft.appendChild(button);
+    });
+    rightItems.forEach((pair) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice-button";
+      button.textContent = pair.right;
+      button.dataset.pairId = pair.id;
+      button.addEventListener("click", () => {
+        if (state.answered || !state.selectedLeft) return;
+        Object.keys(state.matchAssignments).forEach((leftId) => {
+          if (state.matchAssignments[leftId] === pair.id) delete state.matchAssignments[leftId];
+        });
+        state.matchAssignments[state.selectedLeft] = pair.id;
+        state.selectedLeft = null;
+        updateMatchButtons();
+      });
+      ui.matchRight.appendChild(button);
+    });
+    ui.matchSubmit.disabled = true;
+    ui.matchSubmit.onclick = () => {
+      const isCorrect = question.matchPairs.every((pair) => state.matchAssignments[pair.id] === pair.id);
+      recordAnswer(isCorrect);
+    };
+    updateMatchButtons();
+  }
+
+  function updateMatchButtons() {
+    const matchNumberByLeft = new Map(
+      Object.keys(state.matchAssignments).map((leftId, index) => [leftId, String(index + 1)])
+    );
+    ui.matchLeft.querySelectorAll("button").forEach((button) => {
+      const id = button.dataset.pairId;
+      button.classList.toggle("is-selected", id === state.selectedLeft || Object.hasOwn(state.matchAssignments, id));
+      button.dataset.matchNumber = matchNumberByLeft.get(id) || "";
+    });
+    ui.matchRight.querySelectorAll("button").forEach((button) => {
+      const matchedLeft = Object.keys(state.matchAssignments)
+        .find((leftId) => state.matchAssignments[leftId] === button.dataset.pairId);
+      button.classList.toggle("is-selected", Boolean(matchedLeft));
+      button.dataset.matchNumber = matchedLeft ? matchNumberByLeft.get(matchedLeft) : "";
+    });
+    const count = Object.keys(state.matchAssignments).length;
+    ui.matchProgress.textContent = `${count} מתוך ${state.currentQuestion.matchPairs.length} התאמות`;
+    ui.matchSubmit.disabled = count !== state.currentQuestion.matchPairs.length;
+  }
+
+  function renderFlashcardQuestion(question) {
+    ui.flashcardArea.hidden = false;
+    ui.revealCard.hidden = false;
+    ui.revealCard.disabled = false;
+    ui.flashcardAnswer.hidden = true;
+    ui.flashcardRating.hidden = true;
+    ui.flashcardAnswer.replaceChildren();
+    ui.revealCard.onclick = () => {
+      ui.revealCard.hidden = true;
+      ui.flashcardAnswer.hidden = false;
+      const answerLabel = document.createElement("strong");
+      answerLabel.textContent = "התשובה";
+      const answerText = document.createElement("span");
+      answerText.textContent = question.correctAnswer;
+      ui.flashcardAnswer.append(answerLabel, answerText);
+      ui.flashcardRating.hidden = false;
+    };
+    ui.recallCorrect.onclick = () => recordAnswer(true);
+    ui.recallMissed.onclick = () => recordAnswer(false);
+  }
+
+  function recordAnswer(isCorrect) {
+    if (state.answered) return;
+    state.answered = true;
+    if (state.currentQuestion.format === "matching" || state.currentQuestion.format === "flashcard") {
+      ui.matchingArea.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+      ui.flashcardArea.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+    }
+    state.totalAnswered += 1;
+    if (state.phase === "round" && isCorrect) state.roundCorrect += 1;
+    if (state.phase === "boss" && isCorrect) state.bossCorrect += 1;
 
     if (isCorrect) {
-      run.passed++;
-      run.streak++;
-      if (run.streak > run.bestStreak) run.bestStreak = run.streak;
-
-      appState.masteredIds.add(q.id);
-      appState.mistakeIds.delete(q.id);
-
-      const isMilestone = run.streak > 0 && run.streak % 5 === 0;
-      if (isMilestone) SFX.milestone();
-      else SFX.correct(run.streak);
-
-      triggerGatePassAnimation(run.streak, isMilestone);
-      el.feedbackBox.className = "calm-feedback is-ok";
+      state.totalCorrect += 1;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      state.score += 100 + Math.min(state.streak * 10, 50);
+      if (state.streak > 0 && state.streak % 5 === 0) SFX.milestone();
+      else SFX.correct(state.streak);
+      setMarkerMood("happy");
+      ui.feedback.classList.remove("is-wrong");
+      ui.feedbackTitle.textContent = state.streak > 1 ? `נכון! רצף של ${state.streak}` : "נכון!";
+      ui.questionIntro.textContent = state.streak > 1 ? "יפה, הרצף ממשיך!" : "בדיוק. ממשיכים.";
     } else {
-      run.streak = 0;
-      run.hearts = Math.max(0, run.hearts - 1);
-
-      appState.mistakeIds.add(q.id);
-      run.missedInRunMap[q.id] = q;
-
+      state.streak = 0;
       SFX.wrong();
-      triggerGateBumpAnimation();
-      el.feedbackBox.className = "calm-feedback is-warn";
+      setMarkerMood("fallen");
+      ui.feedback.classList.add("is-wrong");
+      ui.feedbackTitle.textContent = "לא הפעם — הטוש נפל, אבל המשחק ממשיך";
+      ui.questionIntro.textContent = "אופס. הטוש מתאושש, וההסבר נשאר.";
+    }
 
-      const prevRepeats = run.repeatCountById[q.id] || 0;
-      if (run.hearts > 0 && prevRepeats < 2) {
-        run.repeatCountById[q.id] = prevRepeats + 1;
-        const insertAt = Math.min(run.queue.length, run.index + 4);
-        run.queue.splice(insertAt, 0, { q: q, isRepeat: true });
+    const question = state.currentQuestion;
+    const correction = !isCorrect && question.correctAnswer
+      ? `התשובה הנכונה: ${question.correctAnswer}. `
+      : "";
+    ui.explanation.textContent = correction + question.explanation;
+    ui.feedback.hidden = false;
+    ui.score.textContent = String(state.score);
+    ui.streak.textContent = String(state.streak);
+    ui.next.textContent = nextButtonLabel();
+    ui.next.hidden = false;
+    renderStage();
+  }
+
+  function nextButtonLabel() {
+    if (state.phase === "round" && state.roundIndex === ROUND_SIZE - 1) return "לקרב הבוס ←";
+    if (state.phase === "boss" && state.bossIndex === BOSS_SIZE - 1) return "לסיכום הקרב ←";
+    return "לשאלה הבאה ←";
+  }
+
+  function advanceQuestion() {
+    if (!state.answered) return;
+    if (state.phase === "round") {
+      if (state.roundIndex < ROUND_SIZE - 1) {
+        state.roundIndex += 1;
+        presentQuestion();
+      } else {
+        startBoss();
       }
-    }
-
-    renderHud();
-
-    if (run.hearts <= 0 || run.index >= run.queue.length - 1) {
-      el.btnNextGate.textContent = "לסיכום הגיחה ←";
-    } else {
-      el.btnNextGate.textContent = "לשער הבא ←";
-    }
-  }
-
-  function advanceToNextGate() {
-    const run = appState.run;
-    if (!run || !run.answeredCurrent) return;
-
-    if (run.hearts <= 0 || run.index >= run.queue.length - 1) {
-      finishRun();
-    } else {
-      run.index++;
-      presentCurrentQuestion();
-    }
-  }
-
-  // ============ סיכום גיחה ============
-  function finishRun() {
-    stopMarathonTimer();
-    const run = appState.run;
-    if (!run) {
-      showScreen("lobby");
       return;
     }
-
-    const missedList = Object.keys(run.missedInRunMap).map(function (id) {
-      return run.missedInRunMap[id];
-    });
-    const accuracy = run.answered > 0 ? Math.round((run.passed / run.answered) * 100) : 0;
-
-    if (run.hearts > 0 && missedList.length === 0) SFX.milestone();
-
-    el.statPassed.textContent = String(run.passed);
-    el.statAccuracy.textContent = accuracy + "%";
-    el.statBestStreak.textContent = String(run.bestStreak);
-
-    if (run.hearts <= 0) {
-      el.summaryTitle.textContent = "המעוף נעצר — זמן לסגור פערים";
-      el.summarySubtitle.textContent = "הנה הנקודות שעצרו אותך בגיחה הזו, עם ההסבר המדויק שלהן:";
-    } else if (missedList.length === 0) {
-      el.summaryTitle.textContent = "מעוף חלק בלי אף טעות";
-      el.summarySubtitle.textContent = "כל השערים בגיחה הזו נפתחו בניסיון הראשון.";
+    if (state.bossIndex < BOSS_SIZE - 1) {
+      state.bossIndex += 1;
+      presentQuestion();
     } else {
-      el.summaryTitle.textContent = "הגיחה הושלמה";
-      el.summarySubtitle.textContent = "כדאי לעבור על הנקודות הבאות לפני הבוחן:";
+      showBossResult();
     }
+  }
 
-    el.summaryReviewList.innerHTML = "";
+  function startBoss() {
+    state.phase = "boss";
+    state.bossQueue = buildBossRound();
+    state.bossIndex = 0;
+    state.bossCorrect = 0;
+    setCaption("אתגר הבוס · טענות גדולות, בדיקה היסטורית");
+    presentQuestion();
+  }
 
-    if (missedList.length > 0) {
-      el.summaryReviewWrap.hidden = false;
-      el.reviewHeading.textContent = "מה כדאי לחזק (" + missedList.length + ")";
-
-      const topicCounts = {};
-      let weakestTopicId = missedList[0].topicId;
-      missedList.forEach(function (q) {
-        topicCounts[q.topicId] = (topicCounts[q.topicId] || 0) + 1;
-        if (topicCounts[q.topicId] > (topicCounts[weakestTopicId] || 0)) {
-          weakestTopicId = q.topicId;
-        }
-
-        const item = document.createElement("div");
-        item.className = "missed-item";
-        item.innerHTML =
-          '<p class="missed-q">' + q.q + "</p>" +
-          '<p class="missed-a">' + q.options[q.correct] + "</p>" +
-          '<p class="missed-exp">' + q.explain + "</p>";
-        el.summaryReviewList.appendChild(item);
-      });
-
-      el.btnRetryRunMistakes.hidden = false;
-      el.btnRetryRunMistakes.onclick = function () {
-        startRun({
-          mode: "mistakes",
-          customIds: missedList.map(function (q) { return q.id; })
-        });
-      };
-
-      const weakTopic = topicById[weakestTopicId];
-      if (weakTopic) {
-        el.btnOpenWeakCheat.hidden = false;
-        el.btnOpenWeakCheat.textContent = "קרא בשליף על " + weakTopic.shortTitle;
-        el.btnOpenWeakCheat.onclick = function () {
-          appState.activeCheatTopicId = weakTopic.id;
-          showScreen("cheat");
-        };
-      } else {
-        el.btnOpenWeakCheat.hidden = true;
-      }
+  function showBossResult() {
+    const won = state.bossCorrect >= BOSS_PASS;
+    setScreen("boss-result");
+    ui.bossResultBadge.textContent = won ? "ניצחון · קונפטי באולפן" : "העט נפל על הרצפה";
+    ui.bossResultTitle.textContent = won
+      ? "פרופ׳ גורף נאלץ לבדוק את המקורות"
+      : "הטענה ניצחה בסיבוב הזה";
+    ui.bossResultCopy.textContent = won
+      ? "חיברתם בין הטענות לחומר הקורס. אפשר להמשיך לסבב הבא או לעצור כאן."
+      : "לא נורא: עוברים על ההסברים, הטוש קם, ואפשר להמשיך לסבב נוסף.";
+    ui.bossScore.textContent = `${state.bossCorrect}/${BOSS_SIZE}`;
+    setCaption(won ? "הבוס הובס · ממשיכים ללמוד" : "הטוש קם · ממשיכים ללמוד");
+    if (won) {
+      SFX.milestone();
+      burstConfetti();
     } else {
-      el.summaryReviewWrap.hidden = true;
-      el.btnRetryRunMistakes.hidden = true;
-
-      const nextTopicId = (DATA.recommendedTopicOrder || []).find(function (tid) {
-        return (questionsByTopic[tid] || []).some(function (q) {
-          return !appState.masteredIds.has(q.id);
-        });
-      });
-      const nextTopic = nextTopicId ? topicById[nextTopicId] : null;
-      if (nextTopic) {
-        el.btnOpenWeakCheat.hidden = false;
-        el.btnOpenWeakCheat.textContent = "המשך לנושא הבא: " + nextTopic.shortTitle;
-        el.btnOpenWeakCheat.onclick = function () {
-          startRun({ mode: "topic", topicId: nextTopic.id });
-        };
-      } else {
-        el.btnOpenWeakCheat.hidden = true;
-      }
-    }
-
-    showScreen("summary");
-  }
-
-  // ============ מסך 4: בונה מושגים (25 נק׳) — פסקה רציפה אחת! ============
-  function startConceptAt(index) {
-    const total = DATA.concepts.length;
-    const safeIdx = ((index % total) + total) % total;
-    appState.conceptForge.index = safeIdx;
-    appState.conceptForge.stepIndex = 0;
-    appState.conceptForge.sentences = [];
-    if (appState.screen === "concepts") renderConceptScreen();
-  }
-
-  function openConceptPickerSheet() {
-    const rows = DATA.concepts.map(function (con, idx) {
-      const topic = topicById[con.topicId];
-      const done = appState.completedConceptIds.has(con.id);
-      return {
-        title: (idx + 1) + ". " + con.term,
-        sub: topic ? topic.shortTitle : "",
-        badge: done ? "הושלם" : null,
-        active: idx === appState.conceptForge.index,
-        onSelect: function () {
-          startConceptAt(idx);
-        }
-      };
-    });
-    openSheet("בחר מושג לתרגול (25 נק׳)", rows);
-  }
-
-  function renderConceptScreen() {
-    const cf = appState.conceptForge;
-    const con = DATA.concepts[cf.index];
-
-    el.conceptPickerLabel.textContent = "מושג " + (cf.index + 1) + " מתוך " + DATA.concepts.length;
-    el.conceptTitle.textContent = con.term;
-
-    // 4 קווי התקדמות שקטים
-    el.conceptSegments.innerHTML = "";
-    for (let i = 0; i < con.steps.length; i++) {
-      const seg = document.createElement("span");
-      seg.className = "step-seg";
-      if (i < cf.stepIndex) seg.classList.add("is-done");
-      else if (i === cf.stepIndex) seg.classList.add("is-active");
-      el.conceptSegments.appendChild(seg);
-    }
-
-    // פסקה אנושית רציפה על הדף
-    if (cf.sentences.length === 0) {
-      el.conceptParagraph.innerHTML = '<span class="notebook-empty">בחר את המשפט הנכון למטה — כל בחירה תתחבר כאן לפסקת תשובה מלאה לבוחן.</span>';
-    } else {
-      const htmlParts = cf.sentences.map(function (sent, idx) {
-        const isLast = idx === cf.sentences.length - 1 && cf.stepIndex < con.steps.length;
-        return isLast ? ('<span class="sentence-fresh">' + sent + "</span>") : sent;
-      });
-      el.conceptParagraph.innerHTML = htmlParts.join(" ");
-    }
-
-    if (cf.stepIndex >= con.steps.length) {
-      el.conceptStepArea.hidden = true;
-      el.btnNextConcept.hidden = false;
-      return;
-    }
-
-    el.conceptStepArea.hidden = false;
-    el.btnNextConcept.hidden = true;
-    el.conceptHint.textContent = "";
-
-    const step = con.steps[cf.stepIndex];
-    el.conceptPrompt.textContent = step.prompt;
-
-    const shuffled = shuffle(step.options.map(function (txt, idx) {
-      return { text: txt, isCorrect: idx === step.correct };
-    }));
-
-    el.conceptChoices.innerHTML = "";
-    shuffled.forEach(function (opt) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "choice-card";
-      btn.textContent = opt.text;
-      btn.addEventListener("click", function () {
-        SFX.unlock();
-        if (opt.isCorrect) {
-          cf.sentences.push(opt.text);
-          cf.stepIndex++;
-          if (cf.stepIndex >= con.steps.length) {
-            appState.completedConceptIds.add(con.id);
-            SFX.milestone();
-          } else {
-            SFX.correct(cf.stepIndex + 1);
-          }
-          renderConceptScreen();
-        } else {
-          SFX.mismatch();
-          btn.classList.add("is-wrong");
-          btn.disabled = true;
-          el.conceptHint.textContent = "לא מדויק למושג הזה — נסה אפשרות אחרת.";
-        }
-      });
-      el.conceptChoices.appendChild(btn);
-    });
-  }
-
-  // ============ מסך 5: מעבדת דיון (45 נק׳) — סעיף אחד בכל פעם! ============
-  function startLabAt(index) {
-    const total = DATA.discussionLabs.length;
-    const safeIdx = ((index % total) + total) % total;
-    appState.lab.index = safeIdx;
-    appState.lab.stage = "A";
-    if (appState.screen === "lab") renderLabScreen();
-  }
-
-  function openLabPickerSheet() {
-    const rows = DATA.discussionLabs.map(function (item, idx) {
-      const done = appState.completedLabIds.has(item.id);
-      return {
-        title: item.title,
-        sub: "סעיף א׳ + סעיף ב׳",
-        badge: done ? "הושלם" : null,
-        active: idx === appState.lab.index,
-        onSelect: function () {
-          startLabAt(idx);
-        }
-      };
-    });
-    openSheet("בחר תרחיש דיון (45 נק׳)", rows);
-  }
-
-  function renderLabScreen() {
-    const lb = appState.lab;
-    const item = DATA.discussionLabs[lb.index];
-    const isA = lb.stage === "A";
-    const part = isA ? item.partA : item.partB;
-
-    el.labPickerLabel.textContent = "תרחיש " + (lb.index + 1) + " מתוך " + DATA.discussionLabs.length;
-
-    el.labSegments.innerHTML =
-      '<span class="step-seg ' + (isA ? "is-active" : "is-done") + '"></span>' +
-      '<span class="step-seg ' + (!isA ? "is-active" : "") + '"></span>';
-
-    el.labExcerpt.textContent = item.sourceExcerpt;
-    el.labStepKicker.textContent = part.stepTitle;
-    el.labPrompt.textContent = part.prompt;
-    el.labFeedback.hidden = true;
-
-    const shuffled = shuffle(part.options.map(function (txt, idx) {
-      return { text: txt, isCorrect: idx === part.correct };
-    }));
-
-    el.labChoices.innerHTML = "";
-    let solved = false;
-
-    shuffled.forEach(function (opt) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "choice-card";
-      btn.textContent = opt.text;
-      btn.addEventListener("click", function () {
-        SFX.unlock();
-        if (solved) return;
-        if (opt.isCorrect) {
-          solved = true;
-          btn.classList.add("is-correct");
-          el.labChoices.querySelectorAll(".choice-card").forEach(function (b) {
-            b.disabled = true;
-            if (b !== btn && !b.classList.contains("is-wrong")) {
-              b.classList.add("is-hidden");
-            }
-          });
-          el.labExplain.textContent = part.explain;
-          el.labFeedback.hidden = false;
-
-          if (isA) {
-            SFX.correct(2);
-            el.btnLabContinue.textContent = "המשך לסעיף ב׳ ←";
-            el.btnLabContinue.onclick = function () {
-              lb.stage = "B";
-              renderLabScreen();
-            };
-          } else {
-            appState.completedLabIds.add(item.id);
-            SFX.milestone();
-            el.btnLabContinue.textContent = "לתרחיש הבא ←";
-            el.btnLabContinue.onclick = function () {
-              startLabAt(lb.index + 1);
-            };
-          }
-        } else {
-          SFX.mismatch();
-          btn.classList.add("is-wrong");
-          btn.disabled = true;
-        }
-      });
-      el.labChoices.appendChild(btn);
-    });
-  }
-
-  // ============ מסך 6: שליף ב-9 לשוניות (בולטים קצרים וסריקים) ============
-  function renderCheatTabs() {
-    el.cheatTabs.innerHTML = "";
-    DATA.topics.forEach(function (t) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "pill-tab";
-      btn.setAttribute("role", "tab");
-      const active = t.id === appState.activeCheatTopicId;
-      btn.setAttribute("aria-selected", active ? "true" : "false");
-      btn.textContent = t.num + ". " + t.shortTitle;
-      btn.addEventListener("click", function () {
-        appState.activeCheatTopicId = t.id;
-        renderCheatTabs();
-        renderCheatBody();
-      });
-      el.cheatTabs.appendChild(btn);
-      if (active) {
-        setTimeout(function () {
-          btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        }, 20);
-      }
-    });
-  }
-
-  function renderCheatBody() {
-    const topic = topicById[appState.activeCheatTopicId] || DATA.topics[0];
-    const c = topic.cheat;
-
-    let blocksHtml = "";
-    (c.sections || []).forEach(function (sec) {
-      const lis = sec.bullets.map(function (b) {
-        return "<li>" + b + "</li>";
-      }).join("");
-      blocksHtml +=
-        '<div class="cheat-block">' +
-          '<h3 class="cheat-block-title">' + sec.heading + "</h3>" +
-          '<ul class="cheat-bullets">' + lis + "</ul>" +
-        "</div>";
-    });
-
-    el.cheatBody.innerHTML =
-      '<p class="cheat-lead">' + c.coreIdea + "</p>" +
-      '<div class="cheat-cards-stack">' + blocksHtml + "</div>" +
-      '<div class="cheat-trap-note"><strong>שים לב בבוחן:</strong> ' + c.trap + "</div>" +
-      '<button type="button" id="btnFlyFromCheat" class="btn-continue">תרגל את ' + topic.shortTitle + " ←</button>";
-
-    const flyBtn = document.getElementById("btnFlyFromCheat");
-    if (flyBtn) {
-      flyBtn.addEventListener("click", function () {
-        startRun({ mode: "topic", topicId: topic.id });
-      });
+      SFX.wrong();
+      setMarkerMood("fallen");
+      renderStage();
     }
   }
 
-  // ============ מסך 7: התאמת זוגות (4 זוגות אווריריים) ============
-  function renderFilterPillsInto(container, activeValue, onPick) {
-    container.innerHTML = "";
-    const items = [{ id: "all", label: "הכול" }].concat(
-      DATA.topics.map(function (t) { return { id: t.id, label: t.shortTitle }; })
+  function finishSession() {
+    setScreen("summary");
+    ui.summaryScore.textContent = String(state.score);
+    ui.summaryCorrect.textContent = String(state.totalCorrect);
+    ui.summaryStreak.textContent = String(state.bestStreak);
+    ui.summaryCopy.textContent = `השלמתם ${state.roundNumber} סבב${state.roundNumber > 1 ? "ים" : ""} ועניתם על ${state.totalAnswered} שאלות ואתגרי בוס. אין ציון נכשל — יש עוד מקום לתרגל.`;
+    setCaption("תודה ששיחקתם · הטוש מחכה לסיבוב הבא");
+  }
+
+  function speak(text) {
+    if (!state.speechEnabled || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "he-IL";
+    utterance.rate = 0.92;
+    const hebrewVoice = window.speechSynthesis.getVoices().find((voice) => voice.lang.toLowerCase().startsWith("he"));
+    if (hebrewVoice) utterance.voice = hebrewVoice;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function setSpeechEnabled(enabled) {
+    state.speechEnabled = enabled;
+    ui.voiceToggle.setAttribute("aria-pressed", String(enabled));
+    ui.voiceToggle.textContent = enabled ? "🔊 הקראה פועלת" : "🔊 הקראה כבויה";
+    if (enabled && state.currentQuestion) speak(state.currentQuestion.prompt);
+    if (!enabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  function setMarkerMood(mood) {
+    stageMood = mood;
+    if (mood === "fallen") markerRecoverAt = performance.now() + 780;
+    if (ui.fallbackMarker) {
+      ui.fallbackMarker.classList.toggle("is-fallen", mood === "fallen");
+    }
+    if (mood === "happy") markerJump = 1;
+    if (state.reducedMotion && marker) {
+      marker.rotation.z = mood === "fallen" ? 1.32 : 0;
+      marker.position.y = mood === "fallen" ? .19 : .02;
+    }
+  }
+
+  let renderer = null;
+  let scene = null;
+  let camera = null;
+  let marker = null;
+  let bossProp = null;
+  let stageMood = "idle";
+  let markerJump = 0;
+  let markerRecoverAt = 0;
+  let lastFrameTime = 0;
+  let stageFrame = 0;
+  let dustPoints = null;
+  let cameraTargetZ = 10.4;
+  let confettiFrame = 0;
+
+  function createGlowTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 64;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas 2D context is unavailable for light halos.");
+    const gradient = context.createRadialGradient(32, 32, 2, 32, 32, 32);
+    gradient.addColorStop(0, "rgba(255,244,204,.9)");
+    gradient.addColorStop(.24, "rgba(255,222,158,.45)");
+    gradient.addColorStop(1, "rgba(255,222,158,0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  function addBulb(targetScene, x, color) {
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(.12, 16, 12),
+      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2.2, roughness: .2 })
     );
-
-    items.forEach(function (item) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "pill-tab" + (item.id === activeValue ? " is-selected" : "");
-      btn.textContent = item.label;
-      btn.addEventListener("click", function () {
-        onPick(item.id);
-      });
-      container.appendChild(btn);
-    });
+    bulb.position.set(x, 4.05, -.6);
+    targetScene.add(bulb);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: createGlowTexture(),
+      color,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      opacity: .46
+    }));
+    halo.position.copy(bulb.position);
+    halo.scale.set(1.35, 1.35, 1);
+    targetScene.add(halo);
   }
 
-  function renderMatchFilterPills() {
-    renderFilterPillsInto(el.matchFilterPills, appState.match.topicFilter, function (val) {
-      appState.match.topicFilter = val;
-      renderMatchFilterPills();
-      initMatchBoard();
+  function createMarker() {
+    const group = new THREE.Group();
+    const barrel = new THREE.Mesh(
+      new THREE.CylinderGeometry(.19, .23, 1.72, 28, 1),
+      new THREE.MeshStandardMaterial({ color: 0xe9a184, roughness: .18, metalness: .12 })
+    );
+    barrel.position.y = 1.16;
+    barrel.castShadow = true;
+    group.add(barrel);
+
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(.205, .205, .31, 28),
+      new THREE.MeshStandardMaterial({ color: 0x73917d, roughness: .22, metalness: .2 })
+    );
+    cap.position.y = 2.15;
+    cap.castShadow = true;
+    group.add(cap);
+
+    const tip = new THREE.Mesh(
+      new THREE.ConeGeometry(.19, .42, 28),
+      new THREE.MeshStandardMaterial({ color: 0x454947, roughness: .52, metalness: .32 })
+    );
+    tip.rotation.x = Math.PI;
+    tip.position.y = .09;
+    tip.castShadow = true;
+    group.add(tip);
+
+    const band = new THREE.Mesh(
+      new THREE.CylinderGeometry(.235, .235, .1, 28),
+      new THREE.MeshStandardMaterial({ color: 0xb9c2b9, roughness: .26, metalness: .72 })
+    );
+    band.position.y = .43;
+    group.add(band);
+
+    const faceMaterial = new THREE.MeshStandardMaterial({ color: 0x383c38, roughness: .34 });
+    [-.07, .07].forEach((x) => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.027, 10, 8), faceMaterial);
+      eye.position.set(x, 1.2, .19);
+      group.add(eye);
     });
+    const smileCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-.055, 1.08, .196),
+      new THREE.Vector3(0, 1.045, .211),
+      new THREE.Vector3(.055, 1.08, .196)
+    ]);
+    const smile = new THREE.Mesh(
+      new THREE.TubeGeometry(smileCurve, 8, .009, 5, false),
+      faceMaterial
+    );
+    group.add(smile);
+    return group;
   }
 
-  function initMatchBoard() {
-    const filter = appState.match.topicFilter;
-    let pool = DATA.pairs;
-    if (filter !== "all") {
-      pool = DATA.pairs.filter(function (p) { return p.topicId === filter; });
-    }
-    const chosen = shuffle(pool).slice(0, Math.min(4, pool.length));
-    appState.match.boardPairs = chosen;
-    appState.match.selectedRightId = null;
-    appState.match.selectedLeftId = null;
-    appState.match.matchedIds = new Set();
+  function createBossProp() {
+    const group = new THREE.Group();
+    const coverMaterial = new THREE.MeshStandardMaterial({ color: 0x748c7b, roughness: .34, metalness: .08 });
+    const pageMaterial = new THREE.MeshStandardMaterial({ color: 0xf2e5c7, roughness: .74 });
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(.92, 1.24, .24), coverMaterial);
+    cover.position.y = .77;
+    cover.castShadow = true;
+    group.add(cover);
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(.82, 1.1, .12), pageMaterial);
+    pages.position.set(0, .77, .135);
+    group.add(pages);
+    const spine = new THREE.Mesh(
+      new THREE.BoxGeometry(.11, 1.22, .26),
+      new THREE.MeshStandardMaterial({ color: 0xc07b63, roughness: .3, metalness: .12 })
+    );
+    spine.position.set(-.42, .77, .02);
+    group.add(spine);
 
-    const rightOrder = shuffle(chosen);
-    const leftOrder = shuffle(chosen);
-
-    el.matchRightCol.innerHTML = "";
-    el.matchLeftCol.innerHTML = "";
-
-    rightOrder.forEach(function (p) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "match-card";
-      btn.setAttribute("data-right-id", p.id);
-      btn.textContent = p.right;
-      btn.addEventListener("click", function () {
-        onSelectMatchTile("right", p.id);
-      });
-      el.matchRightCol.appendChild(btn);
+    const faceMaterial = new THREE.MeshStandardMaterial({ color: 0x3e4942, roughness: .42, metalness: .12 });
+    [-.14, .14].forEach((x) => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.035, 10, 8), faceMaterial);
+      eye.position.set(x, .92, .21);
+      group.add(eye);
+      const lens = new THREE.Mesh(
+        new THREE.TorusGeometry(.085, .012, 6, 18),
+        new THREE.MeshStandardMaterial({ color: 0xb9a36f, roughness: .23, metalness: .78 })
+      );
+      lens.position.set(x, .92, .2);
+      group.add(lens);
     });
-
-    leftOrder.forEach(function (p) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "match-card";
-      btn.setAttribute("data-left-id", p.id);
-      btn.textContent = p.left;
-      btn.addEventListener("click", function () {
-        onSelectMatchTile("left", p.id);
-      });
-      el.matchLeftCol.appendChild(btn);
-    });
-
-    el.matchStatus.textContent = "בחר מושג מימין ואת המשמעות שלו משמאל.";
+    const mouthCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-.06, .62, .207),
+      new THREE.Vector3(0, .6, .218),
+      new THREE.Vector3(.06, .62, .207)
+    ]);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(mouthCurve, 8, .009, 5, false), faceMaterial));
+    group.position.set(2.25, 0, .1);
+    group.visible = false;
+    return group;
   }
 
-  function onSelectMatchTile(side, pairId) {
-    SFX.unlock();
-    const m = appState.match;
-    if (m.matchedIds.has(pairId)) return;
+  function initThreeScene() {
+    try {
+      const width = ui.stage.clientWidth;
+      const height = ui.stage.clientHeight;
+      renderer = new THREE.WebGLRenderer({
+        canvas: ui.stage,
+        alpha: true,
+        antialias: window.innerWidth > 680,
+        powerPreference: "low-power"
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 680 ? 1.35 : 1.75));
+      renderer.setSize(width, height, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.13;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    if (side === "right") {
-      m.selectedRightId = m.selectedRightId === pairId ? null : pairId;
-    } else {
-      m.selectedLeftId = m.selectedLeftId === pairId ? null : pairId;
-    }
+      scene = new THREE.Scene();
+      scene.fog = new THREE.Fog(0xdce9e3, 10, 24);
+      camera = new THREE.PerspectiveCamera(45, width / height, .1, 80);
+      camera.position.set(0, 3.3, cameraTargetZ);
+      camera.lookAt(0, 1.45, -.3);
 
-    refreshMatchSelectionUI();
+      scene.add(new THREE.HemisphereLight(0xe9f3ea, 0x877e6d, 1.5));
+      const key = new THREE.DirectionalLight(0xffe5bd, 3.1);
+      key.position.set(-4, 7, 5);
+      key.castShadow = true;
+      key.shadow.mapSize.set(768, 768);
+      key.shadow.camera.left = -6;
+      key.shadow.camera.right = 6;
+      key.shadow.camera.top = 7;
+      key.shadow.camera.bottom = -2;
+      key.shadow.bias = -.0004;
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0xc5e2e7, 1.45);
+      fill.position.set(5, 3, 2);
+      scene.add(fill);
+      const rim = new THREE.PointLight(0xffdab0, 32, 14, 2);
+      rim.position.set(0, 4.3, -3);
+      scene.add(rim);
 
-    if (m.selectedRightId && m.selectedLeftId) {
-      const rId = m.selectedRightId;
-      const lId = m.selectedLeftId;
-      m.selectedRightId = null;
-      m.selectedLeftId = null;
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.MeshStandardMaterial({ color: 0xd7cdbb, roughness: .5, metalness: .08 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -.025;
+      floor.receiveShadow = true;
+      scene.add(floor);
 
-      if (rId === lId) {
-        m.matchedIds.add(rId);
-        const pair = m.boardPairs.find(function (p) { return p.id === rId; });
-        if (m.matchedIds.size === m.boardPairs.length) {
-          SFX.milestone();
-          el.matchStatus.textContent = "הלוח הושלם! " + (pair ? pair.note : "");
-        } else {
-          SFX.match();
-          el.matchStatus.textContent = pair ? pair.note : "חיבור מדויק.";
-        }
-        refreshMatchSelectionUI();
+      const board = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 3.4),
+        new THREE.MeshStandardMaterial({ color: 0xf9f8ef, roughness: .14, metalness: .035 })
+      );
+      board.position.set(0, 2.38, -1.65);
+      board.receiveShadow = true;
+      scene.add(board);
+
+      const boardFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(10.2, 3.58, .12),
+        new THREE.MeshStandardMaterial({ color: 0xaab5a8, roughness: .33, metalness: .42 })
+      );
+      boardFrame.position.set(0, 2.38, -1.73);
+      boardFrame.receiveShadow = true;
+      scene.add(boardFrame);
+      board.position.z = -1.655;
+
+      const buttonMaterial = new THREE.MeshStandardMaterial({ color: 0xf0c66f, roughness: .24, metalness: .38 });
+      [-4.25, 4.25].forEach((x) => {
+        const button = new THREE.Mesh(new THREE.SphereGeometry(.13, 16, 12), buttonMaterial);
+        button.position.set(x, 2.35, -.99);
+        button.castShadow = true;
+        scene.add(button);
+      });
+
+      const shadowCanvas = document.createElement("canvas");
+      shadowCanvas.width = 128;
+      shadowCanvas.height = 64;
+      const shadowContext = shadowCanvas.getContext("2d");
+      if (!shadowContext) throw new Error("Canvas 2D context is unavailable for the contact shadow.");
+      const shadowGradient = shadowContext.createRadialGradient(64, 32, 4, 64, 32, 62);
+      shadowGradient.addColorStop(0, "rgba(36,43,38,.32)");
+      shadowGradient.addColorStop(1, "rgba(36,43,38,0)");
+      shadowContext.fillStyle = shadowGradient;
+      shadowContext.fillRect(0, 0, 128, 64);
+      const contactShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.55, .72),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+      );
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.position.set(0, .012, .1);
+      scene.add(contactShadow);
+
+      marker = createMarker();
+      scene.add(marker);
+      bossProp = createBossProp();
+      scene.add(bossProp);
+
+      const audienceGeometry = new THREE.SphereGeometry(.07, 8, 6);
+      const audienceMaterial = new THREE.MeshStandardMaterial({ color: 0xb5c6b5, roughness: .42, metalness: .08 });
+      const audience = new THREE.InstancedMesh(audienceGeometry, audienceMaterial, 18);
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < 18; i++) {
+        const x = -4.7 + (i % 9) * 1.18;
+        const row = Math.floor(i / 9);
+        dummy.position.set(x, .12 + (i % 3) * .035, -2.35 - row * .42);
+        dummy.scale.setScalar(.78 + (i % 4) * .08);
+        dummy.updateMatrix();
+        audience.setMatrixAt(i, dummy.matrix);
+      }
+      audience.instanceMatrix.needsUpdate = true;
+      scene.add(audience);
+
+      const dustGeometry = new THREE.BufferGeometry();
+      const dustPositions = new Float32Array(24 * 3);
+      for (let i = 0; i < 24; i++) {
+        dustPositions[i * 3] = (Math.random() - .5) * 8;
+        dustPositions[i * 3 + 1] = Math.random() * 3.2;
+        dustPositions[i * 3 + 2] = .2 + Math.random() * 2.8;
+      }
+      dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
+      dustPoints = new THREE.Points(
+        dustGeometry,
+        new THREE.PointsMaterial({ color: 0xfff1d0, size: .035, transparent: true, opacity: .45, sizeAttenuation: true })
+      );
+      scene.add(dustPoints);
+
+      addBulb(scene, -3.4, 0xffd88f);
+      addBulb(scene, 3.4, 0xc6e8ed);
+      ui.stageFallback.hidden = true;
+      if (!state.reducedMotion) {
+        stageFrame = requestAnimationFrame(animateStage);
       } else {
-        SFX.mismatch();
-        const rNode = el.matchRightCol.querySelector('[data-right-id="' + rId + '"]');
-        const lNode = el.matchLeftCol.querySelector('[data-left-id="' + lId + '"]');
-        if (rNode) rNode.classList.add("is-mismatch");
-        if (lNode) lNode.classList.add("is-mismatch");
-        el.matchStatus.textContent = "לא הזוג הנכון — נסה שילוב אחר.";
-        setTimeout(function () {
-          if (rNode) rNode.classList.remove("is-mismatch");
-          if (lNode) lNode.classList.remove("is-mismatch");
-          refreshMatchSelectionUI();
-        }, 420);
+        renderStage();
       }
+    } catch (error) {
+      ui.stage.hidden = true;
+      ui.stageFallback.hidden = false;
+      const message = document.createElement("span");
+      message.className = "stage-error";
+      message.setAttribute("role", "note");
+      message.textContent = "התלת־ממד לא זמין במכשיר הזה; המשחק ממשיך במצב קל.";
+      $("stage-shell").appendChild(message);
+      console.error("Three.js stage could not initialize:", error);
     }
   }
 
-  function refreshMatchSelectionUI() {
-    const m = appState.match;
-    el.matchRightCol.querySelectorAll(".match-card").forEach(function (btn) {
-      const id = btn.getAttribute("data-right-id");
-      const matched = m.matchedIds.has(id);
-      btn.classList.toggle("is-selected", m.selectedRightId === id);
-      btn.classList.toggle("is-matched", matched);
-      btn.disabled = matched;
-    });
-    el.matchLeftCol.querySelectorAll(".match-card").forEach(function (btn) {
-      const id = btn.getAttribute("data-left-id");
-      const matched = m.matchedIds.has(id);
-      btn.classList.toggle("is-selected", m.selectedLeftId === id);
-      btn.classList.toggle("is-matched", matched);
-      btn.disabled = matched;
-    });
-  }
-
-  // ============ מסך 8: כרטיסיות זיכרון ============
-  function renderCardsFilterPills() {
-    renderFilterPillsInto(el.cardsFilterPills, appState.cards.topicFilter, function (val) {
-      appState.cards.topicFilter = val;
-      renderCardsFilterPills();
-      initFlashcards();
-    });
-  }
-
-  function initFlashcards() {
-    const filter = appState.cards.topicFilter;
-    let pool = DATA.questions;
-    if (filter !== "all") {
-      pool = questionsByTopic[filter] || [];
+  function animateStage(timestamp) {
+    if (!renderer || !scene || !camera) return;
+    stageFrame = requestAnimationFrame(animateStage);
+    if (document.hidden) {
+      lastFrameTime = timestamp;
+      return;
     }
-    appState.cards.deck = shuffle(pool);
-    appState.cards.index = 0;
-    renderCurrentFlashcard();
-  }
-
-  function renderCurrentFlashcard() {
-    const c = appState.cards;
-    if (!c.deck.length) return;
-    if (c.index >= c.deck.length) {
-      c.deck = shuffle(c.deck);
-      c.index = 0;
+    const delta = Math.min((timestamp - (lastFrameTime || timestamp)) / 1000, .05);
+    lastFrameTime = timestamp;
+    if (marker) {
+      if (stageMood === "fallen" && timestamp >= markerRecoverAt) stageMood = "idle";
+      const fallTarget = stageMood === "fallen" ? 1.32 : 0;
+      marker.rotation.z = THREE.MathUtils.damp(marker.rotation.z, fallTarget, stageMood === "fallen" ? 10 : 4.5, delta);
+      const yTarget = stageMood === "fallen" ? .19 : .02 + (stageMood === "happy" ? markerJump * .24 : 0);
+      marker.position.y = THREE.MathUtils.damp(marker.position.y, yTarget, stageMood === "fallen" ? 11 : 4, delta);
+      marker.rotation.y = Math.sin(timestamp * .0008) * .035;
+      if (stageMood === "happy" && marker.position.y > .18) markerJump *= .9;
     }
-    const q = c.deck[c.index];
-    const t = topicById[q.topicId];
-    c.revealed = false;
-
-    el.cardMeta.textContent = (t ? t.shortTitle : "בוחן 2") + " · " + (c.index + 1) + " מתוך " + c.deck.length;
-    el.cardQuestion.textContent = q.q;
-    el.cardAnswer.textContent = q.options[q.correct];
-    el.cardExplain.textContent = q.explain;
-
-    el.cardAnswerArea.hidden = true;
-    el.btnRevealCard.hidden = false;
-    el.cardJudgeBtns.hidden = true;
-  }
-
-  // ============ מנוע קנבס חם ולכיד: ינשוף אתנה ושערי המקדש ============
-  function createSceneState(isLobby) {
-    return {
-      isLobby: isLobby,
-      w: 360,
-      h: 148,
-      t: 0,
-      scrollX: 0,
-      owlY: 0.46,
-      owlVy: 0,
-      wingPhase: 0,
-      gateX: 0.25,
-      gateState: "waiting",
-      speedLines: [],
-      sparkles: [],
-      feathers: [],
-      dizzyTimer: 0,
-      confetti: [],
-      popup: null
-    };
-  }
-
-  const lobbyScene = createSceneState(true);
-  const gameScene = createSceneState(false);
-
-  function resizeCanvas(canvas, scene) {
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    scene.w = rect.width;
-    scene.h = rect.height;
-    scene.dpr = dpr;
-  }
-
-  function resetGameSceneForRun() {
-    gameScene.owlY = 0.45;
-    gameScene.owlVy = 0;
-    gameScene.speedLines = [];
-    gameScene.sparkles = [];
-    gameScene.feathers = [];
-    gameScene.confetti = [];
-    gameScene.dizzyTimer = 0;
-    gameScene.popup = null;
-  }
-
-  function prepareGateOnCanvas() {
-    gameScene.gateState = "waiting";
-    gameScene.gateX = appState.reducedMotion ? 0.28 : 0.08;
-    gameScene.dizzyTimer = 0;
-  }
-
-  function triggerGatePassAnimation(streak, isMilestone) {
-    const s = gameScene;
-    s.gateState = "pass";
-    s.dizzyTimer = 0;
-
-    const bonus = streak >= 3 ? 15 : 10;
-    s.popup = {
-      text: streak >= 2 ? ("+" + bonus + " · רצף " + streak) : ("+" + bonus),
-      x: s.w * 0.66,
-      y: s.h * 0.34,
-      alpha: 1
-    };
-
-    if (!appState.reducedMotion) {
-      s.owlVy = -2.1;
-      for (let i = 0; i < 8; i++) {
-        s.speedLines.push({
-          x: s.w * (0.16 + Math.random() * 0.52),
-          y: s.h * (0.18 + Math.random() * 0.6),
-          len: 24 + Math.random() * 30,
-          speed: 6.5 + Math.random() * 4.5,
-          alpha: 0.78
-        });
-      }
-      const gx = s.w * s.gateX;
-      const gy = s.h * 0.46;
-      for (let j = 0; j < 12; j++) {
-        const ang = (Math.PI * 2 * j) / 12;
-        const spd = 1.3 + Math.random() * 2.1;
-        s.sparkles.push({
-          x: gx,
-          y: gy,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          size: 2.8 + Math.random() * 2.6,
-          life: 1
-        });
-      }
-      if (isMilestone) {
-        const colors = ["#e4a838", "#52a378", "#f3dfb2", "#dc6e53"];
-        for (let k = 0; k < 24; k++) {
-          s.confetti.push({
-            x: s.w * (0.15 + Math.random() * 0.7),
-            y: -8 - Math.random() * 22,
-            vx: (Math.random() - 0.5) * 2,
-            vy: 1.5 + Math.random() * 2,
-            rot: Math.random() * Math.PI,
-            vrot: (Math.random() - 0.5) * 0.15,
-            color: colors[k % colors.length],
-            life: 1
-          });
-        }
-      }
+    if (bossProp) {
+      bossProp.visible = state.phase === "boss";
+      if (bossProp.visible) bossProp.position.y = .06 + Math.sin(timestamp * .0012) * .045;
     }
+    cameraTargetZ = state.phase === "boss" ? 9.2 : 10.4;
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, cameraTargetZ, 1.8, delta);
+    camera.lookAt(0, 1.45, -.3);
+    if (dustPoints) dustPoints.rotation.y += delta * .018;
+    renderer.render(scene, camera);
   }
 
-  function triggerGateBumpAnimation() {
-    const s = gameScene;
-    s.gateState = "bump";
-    s.dizzyTimer = 105;
-    s.popup = null;
-
-    if (!appState.reducedMotion) {
-      s.owlVy = -1.2;
-      const ox = s.w * 0.70;
-      const oy = s.h * s.owlY;
-      for (let i = 0; i < 4; i++) {
-        s.feathers.push({
-          x: ox - 8 + i * 7,
-          y: oy + 4,
-          vx: 0.4 + Math.random() * 0.8,
-          vy: 0.55 + Math.random() * 0.65,
-          sway: Math.random() * Math.PI * 2,
-          life: 1
-        });
-      }
-    }
+  function renderStage() {
+    if (bossProp) bossProp.visible = state.phase === "boss";
+    if (renderer && scene && camera) renderer.render(scene, camera);
   }
 
-  function flapOwlManually(scene) {
-    SFX.unlock();
-    SFX.flap();
-    if (appState.reducedMotion) return;
-    scene.owlVy = -2.4;
+  function resizeStage() {
+    if (!renderer || !camera) return;
+    const width = ui.stage.clientWidth;
+    const height = ui.stage.clientHeight;
+    if (!width || !height) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 680 ? 1.35 : 1.75));
+    renderer.setSize(width, height, false);
+    renderStage();
   }
 
-  function drawTempleScene(canvas, s) {
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const dpr = s.dpr || 1;
-    const w = s.w;
-    const h = s.h;
-    const isLight = appState.theme === "light";
-    const reduced = appState.reducedMotion;
-
-    ctx.save();
-    ctx.scale(dpr, dpr);
-
-    // שמיים חמים והרמוניים לפלטת האפליקציה
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-    if (isLight) {
-      skyGrad.addColorStop(0, "#d6e7ee");
-      skyGrad.addColorStop(0.66, "#f3e9d3");
-      skyGrad.addColorStop(1, "#eadab8");
-    } else {
-      skyGrad.addColorStop(0, "#14161f");
-      skyGrad.addColorStop(0.65, "#1d2232");
-      skyGrad.addColorStop(1, "#262d42");
-    }
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    if (isLight) {
-      ctx.fillStyle = "rgba(228, 168, 56, 0.42)";
-      ctx.beginPath();
-      ctx.arc(w * 0.16, h * 0.24, 17, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.fillStyle = "rgba(243, 239, 230, 0.55)";
-      const stars = [[0.14, 0.18], [0.31, 0.12], [0.48, 0.21], [0.64, 0.14], [0.85, 0.18]];
-      stars.forEach(function (st, idx) {
-        const tw = reduced ? 1.3 : (1.0 + 0.45 * Math.sin(s.t * 0.035 + idx));
-        ctx.beginPath();
-        ctx.arc(w * st[0], h * st[1], tw, 0, Math.PI * 2);
-        ctx.fill();
+  function burstConfetti() {
+    const canvas = ui.confetti;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    if (confettiFrame) cancelAnimationFrame(confettiFrame);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.floor(window.innerWidth * ratio);
+    canvas.height = Math.floor(window.innerHeight * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const colors = ["#e6a180", "#f0c66f", "#91b29d", "#b8d7dc", "#fff4d8"];
+    const bits = Array.from({ length: 92 }, () => ({
+      x: window.innerWidth * (.2 + Math.random() * .6),
+      y: -20 - Math.random() * window.innerHeight * .35,
+      vx: (Math.random() - .5) * 3,
+      vy: 2 + Math.random() * 3,
+      size: 4 + Math.random() * 6,
+      spin: Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let frames = 150;
+    const draw = () => {
+      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      bits.forEach((bit) => {
+        bit.x += bit.vx;
+        bit.y += bit.vy;
+        bit.spin += .08;
+        context.save();
+        context.translate(bit.x, bit.y);
+        context.rotate(bit.spin);
+        context.fillStyle = bit.color;
+        context.fillRect(-bit.size / 2, -bit.size / 2, bit.size, bit.size * .62);
+        context.restore();
       });
-      ctx.fillStyle = "#f0d9a8";
-      ctx.beginPath();
-      ctx.arc(w * 0.14, h * 0.23, 9.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#161925";
-      ctx.beginPath();
-      ctx.arc(w * 0.14 + 3.8, h * 0.23 - 1.8, 8.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // צללית זיקורט ומקדש מעל הים
-    const seaTop = h * 0.73;
-    ctx.fillStyle = isLight ? "rgba(140, 130, 115, 0.26)" : "rgba(48, 54, 74, 0.7)";
-    const zx = ((w * 0.46 + s.scrollX * 0.1) % (w + 120)) - 60;
-    ctx.fillRect(zx - 26, seaTop - 13, 52, 13);
-    ctx.fillRect(zx - 18, seaTop - 23, 36, 10);
-    ctx.fillRect(zx - 10, seaTop - 31, 20, 8);
-
-    const ax = ((w * 0.86 + s.scrollX * 0.1) % (w + 120)) - 60;
-    ctx.fillRect(ax - 22, seaTop - 16, 44, 3.5);
-    for (let c = -16; c <= 16; c += 8) {
-      ctx.fillRect(ax + c - 1.8, seaTop - 12.5, 3.6, 12.5);
-    }
-    ctx.beginPath();
-    ctx.moveTo(ax - 24, seaTop - 16);
-    ctx.lineTo(ax, seaTop - 25);
-    ctx.lineTo(ax + 24, seaTop - 16);
-    ctx.closePath();
-    ctx.fill();
-
-    // רצועת הים וטיילת האבן
-    ctx.fillStyle = isLight ? "#9ec7d6" : "#182338";
-    ctx.fillRect(0, seaTop, w, h - seaTop);
-
-    const floorY = h - 17;
-    ctx.fillStyle = isLight ? "#d8d0c1" : "#25262e";
-    ctx.fillRect(0, floorY, w, 17);
-    ctx.strokeStyle = isLight ? "#bfb6a5" : "#363844";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, floorY);
-    ctx.lineTo(w, floorY);
-    const step = 36;
-    for (let x = s.scrollX % step; x < w; x += step) {
-      ctx.moveTo(x, floorY);
-      ctx.lineTo(x, h);
-    }
-    ctx.stroke();
-
-    const gx = s.isLobby ? w * 0.28 : w * s.gateX;
-    drawTempleGate(ctx, gx, floorY, s.isLobby ? "waiting" : s.gateState, isLight);
-
-    if (s.speedLines.length > 0) {
-      ctx.strokeStyle = isLight ? "rgba(217, 138, 27, 0.55)" : "rgba(228, 168, 56, 0.68)";
-      ctx.lineWidth = 1.8;
-      s.speedLines.forEach(function (ln) {
-        ctx.globalAlpha = ln.alpha;
-        ctx.beginPath();
-        ctx.moveTo(ln.x, ln.y);
-        ctx.lineTo(ln.x + ln.len, ln.y);
-        ctx.stroke();
-      });
-      ctx.globalAlpha = 1;
-    }
-
-    drawAthenaOwl(ctx, w * 0.72, h * s.owlY, s);
-
-    s.feathers.forEach(function (f) {
-      ctx.save();
-      ctx.globalAlpha = f.life;
-      ctx.translate(f.x, f.y);
-      ctx.rotate(Math.sin(f.sway) * 0.4);
-      ctx.fillStyle = "#e4a838";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 5.5, 2.2, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    s.sparkles.forEach(function (sp) {
-      ctx.save();
-      ctx.globalAlpha = sp.life;
-      ctx.fillStyle = "#f3dfb2";
-      ctx.translate(sp.x, sp.y);
-      ctx.beginPath();
-      ctx.moveTo(0, -sp.size);
-      ctx.lineTo(sp.size * 0.35, -sp.size * 0.35);
-      ctx.lineTo(sp.size, 0);
-      ctx.lineTo(sp.size * 0.35, sp.size * 0.35);
-      ctx.lineTo(0, sp.size);
-      ctx.lineTo(-sp.size * 0.35, sp.size * 0.35);
-      ctx.lineTo(-sp.size, 0);
-      ctx.lineTo(-sp.size * 0.35, -sp.size * 0.35);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    });
-
-    s.confetti.forEach(function (cf) {
-      ctx.save();
-      ctx.globalAlpha = cf.life;
-      ctx.translate(cf.x, cf.y);
-      ctx.rotate(cf.rot);
-      ctx.fillStyle = cf.color;
-      ctx.fillRect(-3.8, -2.2, 7.6, 4.4);
-      ctx.restore();
-    });
-
-    if (s.popup && s.popup.alpha > 0.02) {
-      ctx.save();
-      ctx.globalAlpha = s.popup.alpha;
-      ctx.font = "800 13.5px Rubik, Heebo, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = isLight ? "#1f5e3d" : "#f3dfb2";
-      ctx.fillText(s.popup.text, s.popup.x, s.popup.y);
-      ctx.restore();
-    }
-
-    ctx.restore();
-  }
-
-  function drawTempleGate(ctx, gx, floorY, gateState, isLight) {
-    const colW = 24;
-    const lintelH = 21;
-    const baseH = 19;
-    const portalTop = lintelH + 5;
-    const portalBottom = floorY - baseH;
-
-    const stoneMain = isLight ? "#e5ddd0" : "#383a45";
-    const stoneEdge = isLight ? "#c6bcab" : "#4d505e";
-    const goldTrim = "#e4a838";
-
-    ctx.fillStyle = stoneMain;
-    ctx.strokeStyle = stoneEdge;
-    ctx.lineWidth = 1.4;
-
-    ctx.fillRect(gx - 19, 0, 38, lintelH);
-    ctx.strokeRect(gx - 19, 0, 38, lintelH);
-    ctx.fillStyle = goldTrim;
-    ctx.fillRect(gx - 17, lintelH - 3.5, 34, 2.5);
-
-    ctx.fillStyle = stoneEdge;
-    ctx.fillRect(gx - 14, lintelH, 28, 5);
-
-    ctx.fillStyle = stoneMain;
-    ctx.fillRect(gx - 17, portalBottom, 34, baseH);
-    ctx.strokeRect(gx - 17, portalBottom, 34, baseH);
-    ctx.fillStyle = goldTrim;
-    ctx.fillRect(gx - 15, portalBottom + 2, 30, 2.5);
-
-    if (gateState === "pass") {
-      const glow = ctx.createLinearGradient(gx - 14, 0, gx + 14, 0);
-      glow.addColorStop(0, "rgba(82, 163, 120, 0)");
-      glow.addColorStop(0.5, "rgba(82, 163, 120, 0.36)");
-      glow.addColorStop(1, "rgba(82, 163, 120, 0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(gx - 14, portalTop, 28, portalBottom - portalTop);
-    } else if (gateState === "bump") {
-      ctx.fillStyle = isLight ? "#d4cdc0" : "#262830";
-      ctx.fillRect(gx - colW / 2, portalTop, colW, portalBottom - portalTop);
-      ctx.strokeStyle = "#dc6e53";
-      ctx.strokeRect(gx - colW / 2, portalTop, colW, portalBottom - portalTop);
-    } else {
-      const warm = ctx.createLinearGradient(gx - 12, 0, gx + 12, 0);
-      warm.addColorStop(0, "rgba(228, 168, 56, 0)");
-      warm.addColorStop(0.5, "rgba(228, 168, 56, 0.2)");
-      warm.addColorStop(1, "rgba(228, 168, 56, 0)");
-      ctx.fillStyle = warm;
-      ctx.fillRect(gx - 12, portalTop, 24, portalBottom - portalTop);
-    }
-  }
-
-  function drawAthenaOwl(ctx, x, y, s) {
-    ctx.save();
-    ctx.translate(x, y);
-
-    const tilt = appState.reducedMotion ? 0 : Math.max(-0.2, Math.min(0.2, -s.owlVy * 0.055));
-    ctx.rotate(tilt);
-
-    ctx.fillStyle = "#c98527";
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 15.5, 12.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#f5e7c6";
-    ctx.beginPath();
-    ctx.ellipse(-3, 4.8, 9.5, 7.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#9e6416";
-    ctx.beginPath();
-    ctx.moveTo(-10, -7);
-    ctx.lineTo(-13.5, -14.5);
-    ctx.lineTo(-5, -9.5);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(4, -7.5);
-    ctx.lineTo(7.5, -14.5);
-    ctx.lineTo(8.5, -7);
-    ctx.closePath();
-    ctx.fill();
-
-    const flapY = appState.reducedMotion ? 0 : Math.sin(s.wingPhase) * 5.5;
-    ctx.fillStyle = "#9e6416";
-    ctx.beginPath();
-    ctx.ellipse(4, 1 + flapY * 0.35, 9.5, 6.2, -0.2 + flapY * 0.04, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#f6dc8b";
-    ctx.beginPath();
-    ctx.arc(-8, -2, 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#6b420b";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    if (s.dizzyTimer > 0) {
-      ctx.strokeStyle = "#1c1917";
-      ctx.lineWidth = 1.7;
-      ctx.beginPath();
-      ctx.moveTo(-10, -3.8);
-      ctx.lineTo(-6.2, -2);
-      ctx.lineTo(-10, -0.2);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = "#1c1917";
-      ctx.beginPath();
-      ctx.arc(-8.8, -2, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(-9.6, -2.9, 0.85, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.fillStyle = "#e4a838";
-    ctx.beginPath();
-    ctx.moveTo(-13.5, -1);
-    ctx.lineTo(-18.5, 1.4);
-    ctx.lineTo(-13.5, 3.3);
-    ctx.closePath();
-    ctx.fill();
-
-    if (s.dizzyTimer > 0) {
-      for (let i = 0; i < 3; i++) {
-        const ang = (appState.reducedMotion ? 0 : s.t * 0.09) + (i * Math.PI * 2) / 3;
-        ctx.fillStyle = "#f6dc8b";
-        ctx.beginPath();
-        ctx.arc(Math.cos(ang) * 12.5, -17.5 + Math.sin(ang) * 3.2, 2.2, 0, Math.PI * 2);
-        ctx.fill();
+      frames -= 1;
+      if (frames > 0) confettiFrame = requestAnimationFrame(draw);
+      else {
+        context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        confettiFrame = 0;
       }
-    }
-
-    ctx.restore();
+    };
+    draw();
   }
 
-  function stepScene(s) {
-    s.t++;
-    const reduced = appState.reducedMotion;
-
-    if (!reduced) {
-      const scrollSpeed = s.gateState === "pass" ? 5.0 : 1.0;
-      s.scrollX = (s.scrollX + scrollSpeed) % 3600;
-      s.wingPhase += s.gateState === "pass" ? 0.34 : 0.16;
-
-      const targetY = 0.46 + Math.sin(s.t * 0.042) * 0.032;
-      s.owlVy += (targetY - s.owlY) * 0.08;
-      s.owlVy *= 0.84;
-      s.owlY = Math.max(0.2, Math.min(0.68, s.owlY + s.owlVy * 0.012));
-    } else {
-      s.owlY = 0.46;
-    }
-
-    if (!s.isLobby) {
-      if (s.gateState === "waiting") {
-        s.gateX += (0.28 - s.gateX) * (reduced ? 1 : 0.09);
-      } else if (s.gateState === "pass") {
-        s.gateX += reduced ? 0.9 : 0.032;
-      }
-    }
-
-    if (s.dizzyTimer > 0) s.dizzyTimer--;
-
-    s.speedLines = s.speedLines.filter(function (ln) {
-      ln.x += ln.speed;
-      ln.alpha -= 0.045;
-      return ln.alpha > 0 && ln.x < s.w + 40;
-    });
-
-    s.sparkles = s.sparkles.filter(function (sp) {
-      sp.x += sp.vx;
-      sp.y += sp.vy;
-      sp.life -= 0.035;
-      return sp.life > 0;
-    });
-
-    s.feathers = s.feathers.filter(function (f) {
-      f.x += f.vx;
-      f.y += f.vy;
-      f.sway += 0.11;
-      f.life -= 0.018;
-      return f.life > 0;
-    });
-
-    s.confetti = s.confetti.filter(function (cf) {
-      cf.x += cf.vx;
-      cf.y += cf.vy;
-      cf.rot += cf.vrot;
-      if (cf.y > s.h) cf.life = 0;
-      return cf.life > 0;
-    });
-
-    if (s.popup) {
-      if (!reduced) s.popup.y -= 0.42;
-      s.popup.alpha -= 0.016;
-      if (s.popup.alpha <= 0) s.popup = null;
-    }
-  }
-
-  function animationLoop() {
-    if (appState.screen === "lobby") {
-      stepScene(lobbyScene);
-      drawTempleScene(el.lobbyCanvas, lobbyScene);
-    } else if (appState.screen === "game") {
-      stepScene(gameScene);
-      drawTempleScene(el.gameCanvas, gameScene);
-    }
-    requestAnimationFrame(animationLoop);
-  }
-
-  // ============ אירועים ונגישות ============
-  function applyTheme(theme) {
-    appState.theme = theme;
-    document.documentElement.setAttribute("data-theme", theme);
-    const isDark = theme === "dark";
-    el.iconSun.hidden = !isDark;
-    el.iconMoon.hidden = isDark;
-    el.btnTheme.setAttribute("aria-label", isDark ? "החלפה למצב בהיר" : "החלפה למצב כהה");
-  }
-
-  function bindEvents() {
-    el.btnBackLobby.addEventListener("click", function () {
-      showScreen("lobby");
-    });
-
-    el.btnTheme.addEventListener("click", function () {
-      applyTheme(appState.theme === "dark" ? "light" : "dark");
-    });
-
-    el.btnSound.addEventListener("click", function () {
-      const muted = SFX.toggleMute();
-      el.iconSoundOn.hidden = muted;
-      el.iconSoundOff.hidden = !muted;
-      el.btnSound.setAttribute("aria-pressed", muted ? "true" : "false");
-      el.btnSound.setAttribute("aria-label", muted ? "הפעלת צלילים" : "כיבוי צלילים");
-    });
-
-    // לובי
-    el.btnPlaySmart.addEventListener("click", function () {
-      startRun({ mode: "smart" });
-    });
-
-    el.btnOpenTopics.addEventListener("click", function () {
-      showScreen("topics");
-    });
-
-    el.btnOpenConcepts.addEventListener("click", function () {
-      startConceptAt(appState.conceptForge.index);
-      showScreen("concepts");
-    });
-
-    el.btnOpenCheat.addEventListener("click", function () {
-      showScreen("cheat");
-    });
-
-    el.btnOpenMoreSheet.addEventListener("click", function () {
-      openMoreModesSheet();
-    });
-
-    // מגירה תחתונה
-    el.btnCloseSheet.addEventListener("click", closeSheet);
-    el.sheetBackdrop.addEventListener("click", function (ev) {
-      if (ev.target === el.sheetBackdrop) closeSheet();
-    });
-
-    // משחק מעוף
-    el.gameCanvas.addEventListener("pointerdown", function () {
-      flapOwlManually(gameScene);
-    });
-    el.lobbyCanvas.addEventListener("pointerdown", function () {
-      flapOwlManually(lobbyScene);
-    });
-    el.btnNextGate.addEventListener("click", advanceToNextGate);
-
-    // בונה מושגים
-    el.btnPickConcept.addEventListener("click", openConceptPickerSheet);
-    el.btnNextConcept.addEventListener("click", function () {
-      startConceptAt(appState.conceptForge.index + 1);
-    });
-
-    // מעבדת דיון
-    el.btnPickLab.addEventListener("click", openLabPickerSheet);
-
-    // התאמות
-    el.btnNewMatchRound.addEventListener("click", initMatchBoard);
-
-    // כרטיסיות זיכרון
-    el.btnRevealCard.addEventListener("click", function () {
+  function wireEvents() {
+    ui.start.addEventListener("click", () => {
       SFX.unlock();
-      SFX.flip();
-      appState.cards.revealed = true;
-      el.cardAnswerArea.hidden = false;
-      el.btnRevealCard.hidden = true;
-      el.cardJudgeBtns.hidden = false;
+      startGame();
     });
-
-    el.btnCardKnew.addEventListener("click", function () {
-      const q = appState.cards.deck[appState.cards.index];
-      if (q) {
-        appState.masteredIds.add(q.id);
-        appState.mistakeIds.delete(q.id);
+    ui.next.addEventListener("click", advanceQuestion);
+    ui.continueRound.addEventListener("click", () => {
+      state.roundNumber += 1;
+      startRound();
+    });
+    ui.finishSession.addEventListener("click", finishSession);
+    ui.restart.addEventListener("click", startGame);
+    ui.voiceToggle.addEventListener("click", () => setSpeechEnabled(!state.speechEnabled));
+    ui.soundToggle.addEventListener("click", () => {
+      const muted = SFX.toggleMute();
+      ui.soundToggle.setAttribute("aria-pressed", String(muted));
+      ui.soundToggle.setAttribute("aria-label", muted ? "הפעלת צלילים" : "השתקת צלילים");
+      ui.soundToggle.textContent = muted ? "♫̸" : "♫";
+    });
+    window.addEventListener("resize", resizeStage, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !state.reducedMotion && !stageFrame) {
+        lastFrameTime = 0;
+        stageFrame = requestAnimationFrame(animateStage);
       }
-      SFX.correct(2);
-      appState.cards.index++;
-      renderCurrentFlashcard();
-    });
-
-    el.btnCardAgain.addEventListener("click", function () {
-      const q = appState.cards.deck[appState.cards.index];
-      if (q) appState.mistakeIds.add(q.id);
-      SFX.mismatch();
-      appState.cards.index++;
-      renderCurrentFlashcard();
-    });
-
-    // סיכום גיחה
-    el.btnPlayAgainSame.addEventListener("click", function () {
-      startRun(appState.lastRunConfig || { mode: "smart" });
-    });
-    el.btnSummaryLobby.addEventListener("click", function () {
-      showScreen("lobby");
-    });
-
-    // קיצורי מקלדת
-    window.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") {
-        if (!el.sheetBackdrop.hidden) {
-          closeSheet();
-        } else if (appState.screen !== "lobby") {
-          showScreen("lobby");
-        }
-        return;
-      }
-
-      if (appState.screen === "game" && appState.run && el.sheetBackdrop.hidden) {
-        const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, "א": 0, "ב": 1, "ג": 2, "ד": 3 };
-        if (!appState.run.answeredCurrent && Object.prototype.hasOwnProperty.call(keyMap, ev.key)) {
-          ev.preventDefault();
-          handleAnswerSelection(keyMap[ev.key]);
-        } else if (appState.run.answeredCurrent && (ev.key === "Enter" || ev.key === " ")) {
-          if (document.activeElement !== el.btnNextGate) {
-            ev.preventDefault();
-            advanceToNextGate();
-          }
-        }
-      } else if (appState.screen === "cards" && el.sheetBackdrop.hidden) {
-        if (!appState.cards.revealed && (ev.key === " " || ev.key === "Enter")) {
-          if (document.activeElement !== el.btnRevealCard) {
-            ev.preventDefault();
-            el.btnRevealCard.click();
-          }
-        }
-      }
-    });
-
-    window.addEventListener("resize", function () {
-      if (appState.screen === "lobby") resizeCanvas(el.lobbyCanvas, lobbyScene);
-      if (appState.screen === "game") resizeCanvas(el.gameCanvas, gameScene);
     });
   }
 
-  function init() {
-    cacheDom();
-    applyTheme("dark");
-    bindEvents();
-    updateLobbyUI();
-    resizeCanvas(el.lobbyCanvas, lobbyScene);
-    requestAnimationFrame(animationLoop);
-  }
+  window.quizDiagnostics = () => ({
+    bankSizes: {
+      A: roundBanks.A.length,
+      B: roundBanks.B.length,
+      bossA: bossBanks.A.length,
+      bossB: bossBanks.B.length
+    },
+    lastRound: state.diagnostics.lastRound,
+    lastBoss: state.diagnostics.lastBoss
+  });
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
+  wireEvents();
+  if (!("speechSynthesis" in window)) {
+    ui.voiceToggle.disabled = true;
+    ui.voiceToggle.textContent = "הקראה לא זמינה";
   }
+  initThreeScene();
 })();
