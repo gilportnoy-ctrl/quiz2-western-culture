@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#090f2b" />
-  <meta name="description" content="העט שנפל — שעשועון הכנה צבעוני לכל השנה בתרבות המערב." />
-  <meta property="og:title" content="העט שנפל — משחק הכנה לתרבות המערב" />
-  <meta property="og:description" content="בוחן א׳ וב׳ נפגשים במשחק תרגול צבעוני." />
+  <meta name="description" content="אל תפיל את הטוש — שעשועון הכנה לתרבות המערב." />
+  <meta property="og:title" content="אל תפיל את הטוש — משחק הכנה לתרבות המערב" />
+  <meta property="og:description" content="תרגול אינטראקטיבי עם שאלות, הסברים ואתגרי אולפן." />
   <meta property="og:type" content="website" />
-  <title>העט שנפל — משחק הכנה לתרבות המערב</title>
+  <title>אל תפיל את הטוש — משחק הכנה לתרבות המערב</title>
   <style>
 /* בוחן 2 · תרבות המערב — עיצוב אנושי, חם, שקט בעיניים וממוקד בלמידה */
 /* מצב כהה חם כברירת מחדל + מצב נייר בהיר */
@@ -25,8 +25,8 @@
   --lip: #0b0b0d;
 
   --text: #f3efe6;
-  --text-sub: #aba59a;
-  --text-muted: #7c776e;
+  --text-sub: #c8c3b9;
+  --text-muted: #b7b1a7;
 
   --gold: #e4a838;
   --gold-hover: #eeb64c;
@@ -59,7 +59,7 @@
 
   --text: #1c1917;
   --text-sub: #57534e;
-  --text-muted: #857f78;
+  --text-muted: #5a5d56;
 
   --gold: #d98a1b;
   --gold-hover: #c57b14;
@@ -274,28 +274,6 @@ button:focus-visible,
 }
 
 .lobby-scene-card canvas,.scene-frame canvas{width:100%;height:100%;display:block}
-
-.scene-progress-badge {
-  position: absolute;
-  top: 11px;
-  right: 12px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: rgba(16, 16, 18, 0.68);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #f3efe6;
-  font-size: 0.78rem;
-  font-weight: 700;
-  pointer-events: none;
-}
-
-.lobby-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 2px 2px 0;
-}
 
 .lobby-title {
   margin: 0;
@@ -1287,7 +1265,7 @@ button:focus-visible,
   --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
   --bg-page:#14100c; --bg-shell:#1a1510; --bg-card:#241c14; --bg-card-hover:#2e2419; --bg-subtle:#1f1811;
   --border:rgba(245,236,220,.16); --border-hover:rgba(245,236,220,.28); --lip:#0d0a07;
-  --text:#f5ecdc; --text-sub:#c9bca8; --text-muted:#a2937c;
+  --text:#f5ecdc;   --text-sub:#d3cbbb; --text-muted:#c0b9ab;
   --gold:#e0a63c; --gold-hover:#ecb654; --gold-lip:#9a6a18; --gold-ink:#1d1508; --gold-soft:rgba(224,166,60,.14);
   --sage:#9bbf7a; --sage-text:#b7d69a; --terra:#e07a5f; --terra-text:#f0a58f; --focus:#ecb654;
 }
@@ -1318,8 +1296,7 @@ small{font-weight:600}
 .choice-card.is-correct::after{content:"✓";position:absolute;inset-inline-end:.75rem;top:50%;transform:translateY(-50%);color:var(--sage-text);font-weight:800;pointer-events:none}
 .choice-card.is-wrong::after{content:"✕";position:absolute;inset-inline-end:.75rem;top:50%;transform:translateY(-50%);color:var(--terra-text);font-weight:800;pointer-events:none}
 .flight-progress-fill{background:var(--gold);transition:inline-size 240ms var(--ease-out),width 240ms var(--ease-out)}
-.scene-progress-badge,.flight-progress-track{direction:ltr;unicode-bidi:isolate}
-.scene-progress-badge{font-variant-numeric:tabular-nums slashed-zero}
+.flight-progress-track{direction:ltr;unicode-bidi:isolate}
 .choices-stack>*{animation:choice-in 320ms var(--ease-out) both}
 .choices-stack>*:nth-child(2){animation-delay:40ms}.choices-stack>*:nth-child(3){animation-delay:80ms}.choices-stack>*:nth-child(4){animation-delay:120ms}
 @keyframes choice-in{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
@@ -1333,7 +1310,7 @@ small{font-weight:600}
 .bt-fb[data-s=lose] .hero{transform:rotate(18deg)}
 .choice-card{padding-inline-end:2.75rem}
   /* צבעוניות חמה ועליזה: נייר, מרווה, אפרסק, צהוב ושמים. */
-  :root, [data-theme="light"] {
+  [data-theme="light"] {
     --bg-page: #dcebe2;
     --bg-shell: #fff8eb;
     --bg-card: #fffdf6;
@@ -1343,8 +1320,8 @@ small{font-weight:600}
     --border-hover: rgba(91, 104, 79, .3);
     --lip: #e6d5bd;
     --text: #383d35;
-    --text-sub: #59695b;
-    --text-muted: #788273;
+    --text-sub: #435247;
+    --text-muted: #4f5b51;
     --gold: #f0b747;
     --gold-hover: #f7c95f;
     --gold-lip: #c88925;
@@ -1373,7 +1350,7 @@ small{font-weight:600}
     box-shadow: 0 15px 34px rgba(89, 104, 82, .18);
     background: linear-gradient(180deg, #c9e6e2 0%, #e4efcf 62%, #f5d6a8 100%);
   }
-  .lobby-title { color: #4a745a; }
+  .lobby-title { color: #fff8e7; }
   .app-shell { max-width: 620px; }
   .lobby-scene-card { height: clamp(190px, 30svh, 300px); }
   #battle, #battleLobby {
@@ -1381,17 +1358,11 @@ small{font-weight:600}
     background: linear-gradient(180deg, #c9e6e2 0%, #e4efcf 62%, #f5d6a8 100%);
   }
   #battle canvas, #battleLobby canvas { border-radius: inherit; }
-  .lobby-intro { padding: 8px 6px 2px; }
   .lobby-title { font-size: clamp(2.15rem, 8vw, 3.2rem); line-height: 1.08; }
-  .lobby-title span { color: #e48669; }
+  .lobby-title span { color: #ffe08a; }
   .lobby-subtitle { max-width: 40ch; margin-inline: auto; }
   .lobby-tile { transition: transform 170ms ease, box-shadow 170ms ease; }
   .lobby-tile:hover { transform: translateY(-3px) rotate(-.5deg); }
-  .scene-progress-badge {
-    color: #405c4c;
-    background: rgba(255, 250, 239, .9);
-    border: 1px solid rgba(255,255,255,.9);
-  }
   .marker-stage-fallback {
     position: absolute;
     z-index: 2;
@@ -1459,10 +1430,6 @@ small{font-weight:600}
           <span aria-hidden="true">→</span>
           <span>חזרה</span>
         </button>
-        <div id="lobbyWordmark" class="wordmark">
-          <span class="wordmark-main">העט שנפל</span>
-        </div>
-        <span id="modeTopLabel" class="topbar-mode-label" hidden></span>
       </div>
 
       <div class="topbar-end">
@@ -1495,23 +1462,11 @@ small{font-weight:600}
     <main id="screen-lobby" class="screen is-active" aria-label="מסך ראשי">
       <div class="lobby-scene-card">
         <div id="battleLobby" aria-hidden="true"></div>
-        <span id="lobbyBadgeProgress" class="scene-progress-badge">0 שאלות נלמדו</span>
-      </div>
-
-      <div class="lobby-intro">
-        <h1 class="lobby-title">כל השנה.<br><span>באולפן אחד.</span></h1>
-        <p class="lobby-subtitle">שעשועון חי על חומר הקורס. שאלות המקור נשארות כמו שהן — טעות מפילה את הטוש, ואז ממשיכים ללמוד.</p>
-      </div>
-
-      <div class="quiz-source-picker" role="group" aria-label="בחירת מאגר שאלות">
-        <button type="button" class="source-pill is-selected" data-quiz-source="all" aria-pressed="true">כל השנה · מעורבב</button>
-        <button type="button" class="source-pill" data-quiz-source="A" aria-pressed="false">בוחן א׳</button>
-        <button type="button" class="source-pill" data-quiz-source="B" aria-pressed="false">בוחן ב׳</button>
       </div>
 
       <button type="button" id="btnPlaySmart" class="btn-primary-tactile">
         <span>התחל לשחק</span>
-        <span class="btn-primary-sub">20 שאלות מעורבבות + אתגר בוס ←</span>
+        <span class="btn-primary-sub">20 שאלות מיקס + 5 אתגרי בוס ←</span>
       </button>
 
       <div class="lobby-tiles" aria-label="כלים מרכזיים">
@@ -1522,12 +1477,12 @@ small{font-weight:600}
 
         <button type="button" id="btnOpenConcepts" class="lobby-tile">
           <span class="tile-name">מושגים</span>
-          <span class="tile-hint">מרכיבים תשובה מלאה</span>
+          <span class="tile-hint">תרגול מושגים ממאגרי הקורס</span>
         </button>
 
         <button type="button" id="btnOpenCheat" class="lobby-tile">
-          <span class="tile-name">שליף</span>
-          <span class="tile-hint">סיכום מהיר</span>
+          <span class="tile-name">שליפים</span>
+          <span class="tile-hint">סיכומים קצרים לפי נושא</span>
         </button>
       </div>
 
@@ -1550,7 +1505,12 @@ small{font-weight:600}
         </div>
         <span id="hudStreak" class="streak-chip" hidden>רצף 2</span>
         <div id="hudHearts" class="hearts-row" role="img" aria-label="לבבות שנותרו" hidden></div>
-        <button type="button" id="btnTimerMode" class="timer-mode-toggle" aria-pressed="false">רגוע · בלי טיימר</button>
+        <button type="button" id="btnTimerMode" class="timer-mode-toggle" aria-label="הפעלת טיימר" title="הפעלת טיימר" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 1.5M9 2h6"></path>
+          </svg>
+        </button>
       </div>
 
       <div id="timerWrap" class="timer-slim studio-timer" role="timer" aria-label="זמן לשאלה" hidden>
@@ -1565,12 +1525,13 @@ small{font-weight:600}
       <div class="open-question-block" aria-live="polite">
         <div class="speech-card-head">
           <span class="speaker-name">א.ה. קאר</span>
-          <button type="button" id="btnSkipSpeech" class="speech-skip">הצג שאלה מלאה</button>
+          <button type="button" id="btnSkipSpeech" class="speech-skip" aria-label="השלמת הקראת השאלה" title="השלמת הקראת השאלה">
+            <span aria-hidden="true">»</span>
+          </button>
         </div>
         <div class="kicker-line">
           <span id="qTopicTag">נושא</span>
           <span id="qRepeatTag" class="kicker-repeat" hidden>· סבב חיזוק</span>
-          <span id="qSourceTag" class="source-reveal" hidden></span>
         </div>
         <h2 id="questionText" class="question-hero-text"></h2>
       </div>
@@ -1584,7 +1545,7 @@ small{font-weight:600}
     </section>
 
     <!-- ============ מסך 4: בונה מושגים (25 נק׳) — פסקה אחת נקייה ============ -->
-    <section id="screen-concepts" class="screen" aria-label="בניית מושג לבוחן">
+    <section id="screen-concepts" class="screen" aria-label="מושגים">
       <div class="picker-top-row">
         <button type="button" id="btnPickConcept" class="clean-picker-pill" aria-label="בחירת מושג אחר">
           <span id="conceptPickerLabel">1 / 10 · החלף מושג</span>
@@ -1607,8 +1568,8 @@ small{font-weight:600}
       <div id="conceptStepArea" style="display:flex;flex-direction:column;gap:11px;">
         <h3 id="conceptPrompt" class="step-question-label"></h3>
         <div id="conceptChoices" class="choices-stack"></div>
-        <p id="conceptHint" class="gentle-hint" aria-live="polite"></p>
       </div>
+      <p id="conceptFeedback" class="concept-feedback" aria-live="polite" hidden></p>
 
       <button type="button" id="btnNextConcept" class="btn-primary-tactile" hidden>
         <span>מושג אקראי נוסף</span>
@@ -1642,8 +1603,13 @@ small{font-weight:600}
     </section>
 
     <!-- ============ מסך 6: שליף ב-9 לשוניות ============ -->
-    <section id="screen-cheat" class="screen" aria-label="שליף ממוקד">
-      <div id="cheatTabs" class="pills-scroll" role="tablist" aria-label="נושאי השליף"></div>
+    <section id="screen-cheat" class="screen" aria-label="שליפים לפי נושא">
+      <label class="cheat-search-row" for="cheatSearch">
+        <span>חיפוש בשליפים</span>
+        <input id="cheatSearch" type="search" autocomplete="off" placeholder="חפש נושא או מונח">
+      </label>
+      <p id="cheatSearchStatus" class="cheat-search-status" aria-live="polite"></p>
+      <div id="cheatTabs" class="pills-scroll" role="tablist" aria-label="נושאי השליפים"></div>
       <div id="cheatBody" style="display:flex;flex-direction:column;gap:14px;" role="tabpanel"></div>
     </section>
 
@@ -1887,6 +1853,98 @@ window.SoundFX = (function () {
     return Object.assign({}, question, { sourceQuiz: "B" });
   }).concat(quizAQuestions);
 
+  const pairConcepts = DATA.pairs.map(function (pair) {
+    const distractors = DATA.pairs
+      .filter(function (other) { return other.topicId === pair.topicId && other.id !== pair.id; })
+      .map(function (other) { return other.left; })
+      .filter(function (text, index, list) { return text !== pair.left && list.indexOf(text) === index; })
+      .slice(0, 3);
+    return {
+      id: "concept-pair-" + pair.id,
+      topicId: pair.topicId,
+      term: pair.right,
+      sourceQuiz: "B",
+      steps: [{
+        prompt: "בחר את ההגדרה המתאימה למושג.",
+        options: [pair.left].concat(distractors),
+        correct: 0,
+        explain: pair.note
+      }]
+    };
+  });
+  const quizAConceptItems = [
+    ...QUIZ_A.histQuestions,
+    ...QUIZ_A.cultureQuestions,
+    ...QUIZ_A.scholarsBioQuestions
+  ].map(function (item, index) {
+    return {
+      id: "concept-a-question-" + (index + 1),
+      term: item.badge || item.q,
+      pickerHint: item.q,
+      sourceQuiz: "A",
+      steps: [{
+        prompt: item.q,
+        options: [item.correct].concat(item.wrong),
+        correct: 0,
+        explain: item.exp
+      }]
+    };
+  });
+  const quizAThinkerConcepts = QUIZ_A.westThinkers.map(function (thinker) {
+    const distractors = QUIZ_A.westThinkers
+      .filter(function (other) { return other.id !== thinker.id; })
+      .map(function (other) { return other.shortClaim; })
+      .slice(0, 3);
+    return {
+      id: "concept-a-thinker-" + thinker.id,
+      term: thinker.name,
+      pickerHint: thinker.shortClaim,
+      sourceQuiz: "A",
+      steps: [{
+        prompt: "איזו טענה מתאימה לחוקר?",
+        options: [thinker.shortClaim].concat(distractors),
+        correct: 0,
+        explain: thinker.fullClaim
+      }]
+    };
+  });
+  const quizAPeriodConcepts = QUIZ_A.periods.map(function (period, index) {
+    return {
+      id: "concept-a-period-" + period.id,
+      term: period.name,
+      pickerHint: "ציר זמן",
+      sourceQuiz: "A",
+      steps: [{
+        prompt: "מהו טווח הזמן שמופיע לצד התקופה?",
+        options: QUIZ_A.periods.map(function (item) { return item.rangeText; }),
+        correct: index,
+        explain: "הטווח המופיע במאגר: " + period.rangeText + "."
+      }]
+    };
+  });
+  const quizAMapConcepts = QUIZ_A.mapItems.map(function (item, index) {
+    const typeLabel = item.type === "continent" ? "יבשת" : "אוקיינוס";
+    return {
+      id: "concept-a-map-" + item.id,
+      term: item.name,
+      pickerHint: "מפת העולם",
+      sourceQuiz: "A",
+      steps: [{
+        prompt: "איזה סוג מקום מסומן?",
+        options: ["יבשת", "אוקיינוס"],
+        correct: item.type === "continent" ? 0 : 1,
+        explain: item.name + " מסומנת כ" + typeLabel + "."
+      }]
+    };
+  });
+  const conceptDeck = DATA.concepts.concat(
+    pairConcepts,
+    quizAConceptItems,
+    quizAThinkerConcepts,
+    quizAPeriodConcepts,
+    quizAMapConcepts
+  );
+
   const topicById = {};
   const questionsByTopic = {};
   const questionById = {};
@@ -1918,6 +1976,7 @@ window.SoundFX = (function () {
     lastRunQuestionIds: [],
     lastMatchBoardKey: "",
     activeCheatTopicId: DATA.topics[0].id,
+    cheatSearch: "",
 
     match: {
       topicFilter: "all",
@@ -1938,6 +1997,7 @@ window.SoundFX = (function () {
       index: 0,
       stepIndex: 0,
       sentences: [],
+      feedback: "",
       started: false
     },
 
@@ -1951,21 +2011,21 @@ window.SoundFX = (function () {
   const el = {};
   function cacheDom() {
     const ids = [
-      "btnBackLobby", "lobbyWordmark", "modeTopLabel",
+      "btnBackLobby",
       "btnTheme", "iconSun", "iconMoon", "btnSound", "iconSoundOn", "iconSoundOff",
-      "battleLobby", "lobbyBadgeProgress", "btnPlaySmart",
+      "battleLobby", "btnPlaySmart",
       "btnOpenTopics", "btnOpenConcepts", "btnOpenCheat", "btnOpenMoreSheet",
       "topicsContainer",
       "flightBar", "flightBarFill", "hudStreak", "hudHearts",
-      "timerWrap", "timerFill", "battle",
+      "timerWrap", "timerFill", "btnTimerMode", "battle",
       "qTopicTag", "qRepeatTag", "questionText", "answersContainer",
       "feedbackBox", "explainText", "btnNextGate",
       "btnPickConcept", "conceptPickerLabel", "conceptSegments",
       "conceptTitle", "conceptParagraph", "conceptDraft", "conceptDraftCount", "conceptStepArea",
-      "conceptPrompt", "conceptChoices", "conceptHint", "btnNextConcept",
+      "conceptPrompt", "conceptChoices", "conceptFeedback", "btnNextConcept",
       "btnPickLab", "labPickerLabel", "labSegments", "labExcerpt",
       "labStepKicker", "labPrompt", "labChoices", "labFeedback", "labExplain", "btnLabContinue",
-      "cheatTabs", "cheatBody",
+      "cheatSearch", "cheatSearchStatus", "cheatTabs", "cheatBody",
       "matchFilterPills", "matchRightCol", "matchLeftCol", "matchStatus", "btnNewMatchRound",
       "cardsFilterPills", "cardMeta", "cardQuestion", "cardAnswerArea", "cardAnswer", "cardExplain",
       "btnRevealCard", "cardJudgeBtns", "btnCardKnew", "btnCardAgain",
@@ -2081,14 +2141,14 @@ window.SoundFX = (function () {
   // ועם עדיפות למה שטרם הושלם.
   function randomConceptIndex(includeCurrent) {
     const current = appState.conceptForge.index;
-    let candidates = DATA.concepts
+    let candidates = conceptDeck
       .map(function (con, idx) { return idx; })
       .filter(function (idx) {
         return (includeCurrent || idx !== current) &&
-          !appState.completedConceptIds.has(DATA.concepts[idx].id);
+          !appState.completedConceptIds.has(conceptDeck[idx].id);
       });
     if (candidates.length === 0) {
-      candidates = DATA.concepts
+      candidates = conceptDeck
         .map(function (con, idx) { return idx; })
         .filter(function (idx) { return includeCurrent || idx !== current; });
     }
@@ -2112,18 +2172,7 @@ window.SoundFX = (function () {
   }
 
   // ============ ניווט מסכים נקי וללא כותרות כפולות ============
-  const MODE_LABELS = {
-    topics: "9 נושאי הבוחן",
-    game: "תרגול משולב · בוחן א׳ וב׳",
-    concepts: "בונה מושגים · 25 נק׳",
-    lab: "מעבדת דיון · 45 נק׳",
-    cheat: "שליף מהיר",
-    match: "התאמת זוגות",
-    cards: "כרטיסיות זיכרון",
-    summary: "סיכום גיחה"
-  };
-
-  function showScreen(name, customLabel) {
+  function showScreen(name) {
     closeSheet();
     stopMarathonTimer();
     appState.screen = name;
@@ -2136,14 +2185,8 @@ window.SoundFX = (function () {
 
     const inLobby = name === "lobby";
     el.btnBackLobby.hidden = inLobby;
-    el.lobbyWordmark.hidden = !inLobby;
-    el.modeTopLabel.hidden = inLobby;
-    if (!inLobby) {
-      el.modeTopLabel.textContent = customLabel || MODE_LABELS[name] || "";
-    }
 
     if (inLobby) {
-      updateLobbyUI();
       resizeCanvas(el.battleLobby, lobbyScene);
     } else if (name === "topics") {
       renderTopicsScreen();
@@ -2162,10 +2205,6 @@ window.SoundFX = (function () {
       renderCardsFilterPills();
     }
     window.scrollTo(0, 0);
-  }
-
-  function updateLobbyUI() {
-    el.lobbyBadgeProgress.textContent = appState.masteredIds.size + " / " + allQuestions.length + " שאלות";
   }
 
   // ============ מגירה תחתונה (Bottom Sheet) ============
@@ -2350,19 +2389,6 @@ window.SoundFX = (function () {
     };
     const queue = buildDeckForRun(config);
     appState.lastRunQuestionIds = queue.map(function (entry) { return entry.q.id; });
-    let label = config.sourceQuiz === "A"
-      ? "תרגול · בוחן א׳"
-      : config.sourceQuiz === "B"
-        ? "תרגול · בוחן ב׳"
-        : "כל השנה · מעורבב";
-    if (config.mode === "topic" && topicById[config.topicId]) {
-      label = topicById[config.topicId].shortTitle;
-    } else if (config.mode === "marathon") {
-      label = "מרתון על זמן";
-    } else if (config.mode === "mistakes") {
-      label = "תיקון טעויות";
-    }
-
     appState.run = {
       mode: config.mode,
       topicId: config.topicId || null,
@@ -2379,7 +2405,7 @@ window.SoundFX = (function () {
       repeatCountById: {}
     };
 
-    showScreen("game", label);
+    showScreen("game");
     resetGameSceneForRun();
     presentCurrentQuestion();
   }
@@ -2466,7 +2492,7 @@ window.SoundFX = (function () {
     renderHud();
     prepareGateOnCanvas();
 
-    el.qTopicTag.textContent = (q.isBoss ? "אתגר בוס" : topic ? topic.shortTitle : "תרגול משולב") +
+    el.qTopicTag.textContent = (q.isBoss ? "אתגר בוס" : topic ? topic.shortTitle : "שאלה חדשה") +
       " · " + (run.index + 1) + "/" + run.queue.length;
     el.qRepeatTag.hidden = !entry.isRepeat;
     el.questionText.textContent = "";
@@ -2526,10 +2552,14 @@ window.SoundFX = (function () {
     el.feedbackBox.hidden = false;
     const rawExplanation = String(q.explain || "").trim();
     const explanation = rawExplanation.replace(/^(.+?)\s+\1$/u, "$1");
-    const answerLine = "התשובה הנכונה: " + q.options[q.correct] + ".";
+    const correctAnswer = String(q.options[q.correct] || "").trim();
+    const answerLine = "התשובה הנכונה: " + correctAnswer + ".";
+    const explanationIncludesAnswer = correctAnswer && explanation.includes(correctAnswer);
     el.explainText.textContent = isCorrect || /התשובה הנכונה\s*:/u.test(explanation)
       ? explanation
-      : answerLine + " " + explanation;
+      : explanationIncludesAnswer
+        ? "התשובה הנכונה: " + explanation
+        : answerLine + " " + explanation;
 
     if (isCorrect) {
       run.passed++;
@@ -2617,13 +2647,13 @@ window.SoundFX = (function () {
         else counts[entry.q.sourceQuiz] = (counts[entry.q.sourceQuiz] || 0) + 1;
       });
       el.summaryCoverage.innerHTML =
-        "<tr><td>בוחן א׳</td><td>" + counts.A + "</td><td>" + (counts.boss || "-") + "</td></tr>" +
-        "<tr><td>בוחן ב׳</td><td>" + counts.B + "</td><td>—</td></tr>";
+        "<tr><td>חצי ראשון</td><td>" + counts.A + "</td><td>" + (counts.boss || "-") + "</td></tr>" +
+        "<tr><td>חצי שני</td><td>" + counts.B + "</td><td>—</td></tr>";
     }
 
     if (run.bossCorrect >= 3) {
       el.summaryTitle.textContent = "ניצחון באולפן! 🏆";
-      el.summarySubtitle.textContent = "השלמת את אתגרי הבוס. הטוש חוגג — וכל השאלות נשארות זמינות לתרגול.";
+      el.summarySubtitle.textContent = "השלמת את אתגרי הבוס. יש חגיגה — וכל השאלות נשארות זמינות לתרגול.";
     } else if (missedList.length === 0) {
       el.summaryTitle.textContent = "מעוף חלק בלי אף טעות";
       el.summarySubtitle.textContent = "כל השערים בגיחה הזו נפתחו בניסיון הראשון.";
@@ -2700,23 +2730,24 @@ window.SoundFX = (function () {
 
   // ============ מסך 4: בונה מושגים (25 נק׳) — פסקה רציפה אחת! ============
   function startConceptAt(index) {
-    const total = DATA.concepts.length;
+    const total = conceptDeck.length;
     const safeIdx = ((index % total) + total) % total;
     appState.conceptForge.index = safeIdx;
     appState.conceptForge.stepIndex = 0;
     appState.conceptForge.sentences = [];
+    appState.conceptForge.feedback = "";
     appState.conceptForge.started = true;
     if (el.conceptDraft) el.conceptDraft.open = false;
     if (appState.screen === "concepts") renderConceptScreen();
   }
 
   function openConceptPickerSheet() {
-    const rows = DATA.concepts.map(function (con, idx) {
+    const rows = conceptDeck.map(function (con, idx) {
       const topic = topicById[con.topicId];
       const done = appState.completedConceptIds.has(con.id);
       return {
         title: (idx + 1) + ". " + con.term,
-        sub: topic ? topic.shortTitle : "",
+        sub: topic ? topic.shortTitle : con.pickerHint || "",
         badge: done ? "הושלם" : null,
         active: idx === appState.conceptForge.index,
         onSelect: function () {
@@ -2729,10 +2760,12 @@ window.SoundFX = (function () {
 
   function renderConceptScreen() {
     const cf = appState.conceptForge;
-    const con = DATA.concepts[cf.index];
+    const con = conceptDeck[cf.index];
 
-    el.conceptPickerLabel.textContent = "מושג " + (cf.index + 1) + " מתוך " + DATA.concepts.length;
+    el.conceptPickerLabel.textContent = "מושג " + (cf.index + 1) + " מתוך " + conceptDeck.length;
     el.conceptTitle.textContent = con.term;
+    el.conceptFeedback.hidden = !cf.feedback;
+    el.conceptFeedback.textContent = cf.feedback;
 
     // 4 קווי התקדמות שקטים
     el.conceptSegments.innerHTML = "";
@@ -2755,13 +2788,20 @@ window.SoundFX = (function () {
 
     // פסקה אנושית רציפה על הדף
     if (cf.sentences.length === 0) {
-      el.conceptParagraph.innerHTML = '<span class="notebook-empty">בחר את המשפט הנכון למטה — כל בחירה תתחבר כאן לפסקת תשובה מלאה לבוחן.</span>';
+      const empty = document.createElement("span");
+      empty.className = "notebook-empty";
+      empty.textContent = "בחר את המשפט הנכון למטה — כל בחירה תתחבר כאן לפסקת תשובה מלאה לבוחן.";
+      el.conceptParagraph.replaceChildren(empty);
     } else {
-      const htmlParts = cf.sentences.map(function (sent, idx) {
+      el.conceptParagraph.replaceChildren();
+      cf.sentences.forEach(function (sent, idx) {
+        if (idx > 0) el.conceptParagraph.appendChild(document.createTextNode(" "));
+        const sentence = document.createElement("span");
         const isLast = idx === cf.sentences.length - 1 && cf.stepIndex < con.steps.length;
-        return isLast ? ('<span class="sentence-fresh">' + sent + "</span>") : sent;
+        if (isLast) sentence.className = "sentence-fresh";
+        sentence.textContent = sent;
+        el.conceptParagraph.appendChild(sentence);
       });
-      el.conceptParagraph.innerHTML = htmlParts.join(" ");
     }
 
     if (cf.stepIndex >= con.steps.length) {
@@ -2772,7 +2812,6 @@ window.SoundFX = (function () {
 
     el.conceptStepArea.hidden = false;
     el.btnNextConcept.hidden = true;
-    el.conceptHint.textContent = "";
 
     const step = con.steps[cf.stepIndex];
     el.conceptPrompt.textContent = step.prompt;
@@ -2791,6 +2830,7 @@ window.SoundFX = (function () {
         SFX.unlock();
         if (opt.isCorrect) {
           cf.sentences.push(opt.text);
+          cf.feedback = "נכון. " + (step.explain || opt.text);
           cf.stepIndex++;
           if (cf.stepIndex >= con.steps.length) {
             appState.completedConceptIds.add(con.id);
@@ -2803,7 +2843,12 @@ window.SoundFX = (function () {
           SFX.mismatch();
           btn.classList.add("is-wrong");
           btn.disabled = true;
-          el.conceptHint.textContent = "לא מדויק למושג הזה — נסה אפשרות אחרת.";
+          const answer = step.options[step.correct];
+          const explanation = step.explain || answer;
+          cf.feedback = "לא מדויק. " +
+            (explanation.indexOf(answer) >= 0 ? explanation : answer + " — " + explanation);
+          el.conceptFeedback.hidden = false;
+          el.conceptFeedback.textContent = cf.feedback;
         }
       });
       el.conceptChoices.appendChild(btn);
@@ -2905,10 +2950,36 @@ window.SoundFX = (function () {
     });
   }
 
-  // ============ מסך 6: שליף ב-9 לשוניות (בולטים קצרים וסריקים) ============
+  // ============ מסך 6: שליפים לפי נושא ============
+  function getCheatTopics() {
+    const query = appState.cheatSearch.trim().toLocaleLowerCase();
+    if (!query) return DATA.topics;
+
+    return DATA.topics.filter(function (topic) {
+      const cheat = topic.cheat;
+      const searchable = [
+        topic.title,
+        topic.shortTitle,
+        cheat.coreIdea,
+        cheat.trap
+      ];
+      (cheat.sections || []).forEach(function (section) {
+        searchable.push(section.heading);
+        searchable.push.apply(searchable, section.bullets);
+      });
+      return searchable.join(" ").toLocaleLowerCase().includes(query);
+    });
+  }
+
   function renderCheatTabs() {
     el.cheatTabs.innerHTML = "";
-    DATA.topics.forEach(function (t) {
+    const topics = getCheatTopics();
+    if (!topics.some(function (topic) { return topic.id === appState.activeCheatTopicId; })) {
+      appState.activeCheatTopicId = topics.length ? topics[0].id : null;
+    }
+    el.cheatSearchStatus.textContent = topics.length + " מתוך " + DATA.topics.length + " נושאים";
+
+    topics.forEach(function (t) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "pill-tab";
@@ -2922,7 +2993,7 @@ window.SoundFX = (function () {
         renderCheatBody();
       });
       el.cheatTabs.appendChild(btn);
-      if (active) {
+      if (active && document.activeElement !== el.cheatSearch) {
         setTimeout(function () {
           btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
         }, 20);
@@ -2931,7 +3002,13 @@ window.SoundFX = (function () {
   }
 
   function renderCheatBody() {
-    const topic = topicById[appState.activeCheatTopicId] || DATA.topics[0];
+    const topic = getCheatTopics().find(function (item) {
+      return item.id === appState.activeCheatTopicId;
+    });
+    if (!topic) {
+      el.cheatBody.textContent = "לא נמצאו שליפים מתאימים לחיפוש.";
+      return;
+    }
     const c = topic.cheat;
 
     let blocksHtml = "";
@@ -4154,6 +4231,16 @@ window.SoundFX = (function () {
       el.btnSound.setAttribute("aria-label", muted ? "הפעלת צלילים" : "כיבוי צלילים");
     });
 
+    el.btnTimerMode.addEventListener("click", function () {
+      const enabled = !appState.timerEnabled;
+      el.btnTimerMode.setAttribute("aria-pressed", String(enabled));
+      el.btnTimerMode.setAttribute("aria-label", enabled ? "כיבוי טיימר" : "הפעלת טיימר");
+      el.btnTimerMode.title = enabled ? "כיבוי טיימר" : "הפעלת טיימר";
+      document.dispatchEvent(new CustomEvent("quiz-timer-mode", {
+        detail: { enabled: enabled }
+      }));
+    });
+
     document.addEventListener("quiz-source-change", function (event) {
       selectedSourceQuiz = event.detail.source === "all" ? null : event.detail.source;
     });
@@ -4181,6 +4268,11 @@ window.SoundFX = (function () {
 
     el.btnOpenCheat.addEventListener("click", function () {
       showScreen("cheat");
+    });
+    el.cheatSearch.addEventListener("input", function () {
+      appState.cheatSearch = el.cheatSearch.value;
+      renderCheatTabs();
+      renderCheatBody();
     });
 
     el.btnOpenMoreSheet.addEventListener("click", function () {
@@ -4318,7 +4410,6 @@ window.SoundFX = (function () {
     cacheDom();
     applyTheme("dark");
     bindEvents();
-    updateLobbyUI();
     /* battle module loads below */
   }
 
@@ -4330,6 +4421,9 @@ window.SoundFX = (function () {
 })();
 
   </script>
+<script type="importmap">
+  {"imports":{"three":"./vendor/three.module.min.js"}}
+</script>
 <script type="module" src="./studio.js"></script>
 </body>
 </html>
